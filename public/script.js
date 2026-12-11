@@ -187,3 +187,17 @@ formularioConsulta.addEventListener("submit", function(event) {
             "Se ha producido un error al consultar la solicitud.";
     }
 });
+
+
+ // ==========================================
+ // OBTENER TODAS LAS INCIDENCIAS REGISTRADAS
+ // ==========================================
+
+function mostrarTodasLasIncidencias() {
+    const incidencias = obtenerIncidencias();
+
+    console.log("Total de incidencias:", incidencias.length);
+    console.table(incidencias);
+
+    return incidencias;
+}

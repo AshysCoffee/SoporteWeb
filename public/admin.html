@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Panel de administración | Soporte Técnico Pompom</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <h1>Soporte Técnico Pompom</h1>
+            <p>Panel de administración</p>
+        </div>
+
+        <nav>
+            <a href="index.html">Volver al portal</a>
+        </nav>
+    </header>
+
+    <main class="admin-container">
+
+        <section class="admin-intro">
+            <h2>Panel de administración</h2>
+            <p>Consulta y gestiona las solicitudes de soporte técnico.</p>
+        </section>
+
+        <section class="admin-resumen">
+
+            <article class="resumen-card">
+                <h3>Total de solicitudes</h3>
+                <p id="total-incidencias">0</p>
+            </article>
+
+            <article class="resumen-card">
+                <h3>Pendientes</h3>
+                <p id="total-pendientes">0</p>
+            </article>
+
+            <article class="resumen-card">
+                <h3>En proceso</h3>
+                <p id="total-proceso">0</p>
+            </article>
+
+            <article class="resumen-card">
+                <h3>Resueltas</h3>
+                <p id="total-resueltas">0</p>
+            </article>
+
+        </section>
+
+        <section class="admin-listado">
+
+            <h2>Solicitudes registradas</h2>
+
+            <div class="tabla-contenedor">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Título</th>
+                            <th>Área</th>
+                            <th>Prioridad</th>
+                            <th>Estado</th>
+                            <th>Remitente</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tabla-incidencias">
+                    </tbody>
+                </table>
+
+            </div>
+
+            <p id="mensaje-sin-incidencias">
+                Todavía no hay solicitudes registradas.
+            </p>
+
+        </section>
+
+    </main>
+
+    <script src="admin.js"></script>
+
+</body>
+</html>
