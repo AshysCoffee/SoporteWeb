@@ -1,0 +1,53 @@
+Rol y Contexto
+
+Actúa como desarrollador Full Stack, diseñador de interfaces web y movil, con especialidad en Soporte Tecnico
+
+Quiero desarrollar una página web profesional llamada «Soporte Técnico Pompom», en la que pueda recopilar todas las incidencias, llevar un inventario de estas y poder gestionarlas de forma organizada y crear gráficas.
+
+Objetivo
+
+La página web con diseño responsive debe permitir que personal de la empresa o mis clientes puedan mandarme incidencias de soporte tecnico o avisos correspondientes desde los proovedores sobre actualizaciones, avisos, compatibilidades, etc.
+
+Áreas de incidencias
+
+Hardware y equipamiento
+
+Software y aplicaciones
+
+Redes y conectividad
+
+Cuentas y permisos
+
+Avisos de proveedores (mantenimiento, actualizaciones, fallos externos)
+
+Funcionalidades
+
+Portal público para enviar tickets y consultar su estado mediante código.
+
+Panel de administración protegido (login básico) para gestionar el inventario de incidencias.
+
+Sistema de estados (Pendiente, En revisión, Resuelto) y prioridades (Baja, Media, Alta).
+
+Buscador y filtros por área, estado y fecha.
+
+Dashboard de métricas con gráficas visuales (incidencias por área, tiempos de resolución, volumen mensual).
+
+Tecnologias y restricciones
+
+El proyecto se desarrollará utilizando HTML, CSS, JavaScript, Node.js.
+
+Utilizaremos una API propia para comunicar el frontend con el backend. Posteriormente, almacenaremos el código en GitHub y publicaremos la aplicación con Render.
+
+Base de datos: La opción más sencilla y persistente compatible con despliegue gratuito en Render con MongoBD.
+
+No utilices React, Angular, Vue, TypeScript ni frameworks adicionales. Quiero que sea un proyecto comprensible para personas que están aprendiendo desarrollo web.
+
+Resultado esperando
+
+Por el momento, no generes código. Quiero que analices mi idea y me propongas
+1. La estructura de la página web.
+2. Las secciones que debería incorporar.
+3. Las funcionalidades principales.
+4. La arquitectura técnica del proyecto.
+5. Una planificación del desarrollo por fases.
+6. Posibles mejoras, diferenciando las imprescindibles de las opcionales.

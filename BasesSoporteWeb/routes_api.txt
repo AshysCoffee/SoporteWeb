@@ -1,0 +1,67 @@
+2. Endpoints de la API REST
+Todos los endpoints devolverán respuestas en formato JSON y códigos de estado HTTP claros (200, 201, 400, 401, 404, 500).
+
+Endpoints públicos (Portal de incidencias y avisos)
+POST /api/incidencias
+
+Para qué sirve: registrar una nueva incidencia técnica o un aviso de proveedor desde el formulario público.
+
+Qué recibe: tipo (incidencia o aviso_proveedor), área, prioridad, remitente, título, descripción y campos opcionales del aviso.
+
+Qué devuelve: el registro creado con su codigo de seguimiento único (ej. POM-0024) y estado inicial Pendiente.
+
+GET /api/incidencias/codigo/:codigo
+
+Para qué sirve: consultar el estado de un ticket usando el código de seguimiento.
+
+Qué devuelve: información pública de seguimiento (código, tipo, área, estado, prioridad, fechas y respuesta del soporte), sin exponer notas internas privadas.
+
+Endpoints de administración (Requieren sesión o credencial válida)
+POST /api/auth/login
+
+Para qué sirve: validar las credenciales del administrador para entrar al panel de gestión.
+
+Qué devuelve: confirmación de acceso o token/cookie de sesión para autorizar las siguientes peticiones.
+
+POST /api/auth/logout
+
+Para qué sirve: cerrar la sesión de administración de forma limpia.
+
+GET /api/incidencias
+
+Para qué sirve: obtener el inventario completo para el panel de administración, admitiendo parámetros de consulta (query params) para filtrar.
+
+Filtros recomendados: ?area=...&estado=...&prioridad=...&tipo=...&desde=YYYY-MM-DD&hasta=YYYY-MM-DD&buscar=....
+
+Qué devuelve: lista filtrada y ordenada de incidencias y avisos de proveedores.
+
+GET /api/incidencias/:id
+
+Para qué sirve: consultar el detalle completo de un registro concreto (incluyendo notas_internas y respuesta_soporte) al abrir su ficha en el panel.
+
+PATCH /api/incidencias/:id
+
+Para qué sirve: actualizar parcialmente un ticket sin reenviar todo el documento.
+
+Casos de uso: cambiar estado (Pendiente, En revisión, Resuelto), ajustar prioridad (Baja, Media, Alta), escribir respuesta_soporte o notas_internas, y fijar fecha_resolucion automáticamente cuando pase a Resuelto.
+
+DELETE /api/incidencias/:id
+
+Para qué sirve: eliminar registros duplicados o de prueba desde el panel de administración.
+
+Endpoints de métricas y gráficas
+GET /api/metricas/resumen
+
+Para qué sirve: alimentar las tarjetas superiores del panel (total abiertas, en revisión, resueltas y avisos de proveedores activos).
+
+GET /api/metricas/por-area
+
+Para qué sirve: devolver el conteo de registros agrupados por cada una de las 5 áreas para la gráfica por área.
+
+GET /api/metricas/volumen-mensual
+
+Para qué sirve: agrupar incidencias y avisos por mes para mostrar tendencias de carga de trabajo.
+
+GET /api/metricas/tiempos-resolucion
+
+Para qué sirve: calcular promedios o distribuciones de tiempo entre fecha_creacion y fecha_resolucion (por área o prioridad) para la gráfica de tiempos de resolución.

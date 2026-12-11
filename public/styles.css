@@ -1,0 +1,273 @@
+
+/* =================================
+   1. VARIABLES DE COLOR
+================================= */
+
+:root {
+    --bg-surface: #FFFFFF;
+    --bg-cream-light: #FBF2CF;
+    --bg-cream-warm: #F7E8B5;
+    --accent-duck: #F2C94C;
+    --accent-duck-border: #E5B832;
+    --bg-pink-light: #FCE8E6;
+    --bg-pink-accent: #F9D5D3;
+    --bg-sand: #DFB995;
+    --bg-sand-light: #E6C7A8;
+    --text-primary: #3B2314;
+    --text-dark-contrast: #2C1A0E;
+    --text-secondary: #6E5849;
+    --text-muted: #8C7A6B;
+    --border-subtle: #D8CFC4;
+}
+
+/* =================================
+   2. CONFIGURACIÓN GENERAL
+================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--bg-cream-light);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* =================================
+   3. CABECERA Y NAVEGACIÓN
+================================= */
+
+header {
+    background-color: var(--bg-cream-warm);
+    padding: 25px 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+header h1 {
+    font-size: 25px;
+    color: var(--text-dark-contrast);
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: 600;
+    transition: color 0.3s;
+}
+
+nav a:hover {
+    color: #A47720;
+}
+
+/* =================================
+   4. CONTENIDO PRINCIPAL
+================================= */
+
+main {
+    width: 90%;
+    max-width: 1100px;
+    margin: 40px auto;
+}
+
+section {
+    background-color: var(--bg-surface);
+    padding: 35px;
+    margin-bottom: 30px;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+}
+
+section h2 {
+    font-size: 25px;
+    margin-bottom: 15px;
+    color: var(--text-primary);
+}
+
+section p {
+    color: var(--text-secondary);
+}
+
+/* =================================
+   5. ÁREAS DE SOPORTE
+================================= */
+
+#areas-soporte div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-top: 25px;
+}
+
+#areas-soporte h3 {
+    background-color: var(--bg-pink-light);
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 16px;
+}
+
+/* =================================
+   6. PIE DE PÁGINA
+================================= */
+
+footer {
+    background-color: var(--bg-sand);
+    padding: 25px;
+    text-align: center;
+    color: var(--text-dark-contrast);
+}
+
+/* =================================
+   7. DISEÑO PARA MÓVILES
+================================= */
+
+@media (max-width: 768px) {
+
+    header .container {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 14px;
+    }
+
+    main {
+        margin: 25px auto;
+    }
+
+    section {
+        padding: 22px;
+    }
+
+    section h2 {
+        font-size: 21px;
+    }
+}
+
+
+/* =================================
+   8. FORMULARIO DE INCIDENCIAS
+================================= */
+
+#form-incidencia {
+    margin-top: 30px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: 2px solid var(--accent-duck);
+    border-color: var(--accent-duck-border);
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+#form-incidencia button {
+    background-color: var(--accent-duck);
+    color: var(--text-dark-contrast);
+    border: none;
+    padding: 14px 25px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#form-incidencia button:hover {
+    background-color: var(--accent-duck-border);
+}
+
+
+/* =================================
+   9. CONSULTA DE TICKETS
+================================= */
+
+#form-consulta {
+    margin-top: 25px;
+}
+
+#form-consulta button {
+    background-color: var(--accent-duck);
+    color: var(--text-dark-contrast);
+    border: none;
+    padding: 14px 25px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#form-consulta button:hover {
+    background-color: var(--accent-duck-border);
+}
+
+#resultado-ticket {
+    margin-top: 20px;
+}

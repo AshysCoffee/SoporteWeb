@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portal de soporte técnico Pompom para comunicar incidencias y avisos de mantenimiento.">
+
+    <title>Soporte Técnico Pompom</title>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- CABECERA -->
+    <header>
+        <div class="container">
+            <h1>Soporte Técnico Pompom</h1>
+
+            <nav>
+                <a href="#inicio">Inicio</a>
+                <a href="#nueva-incidencia">Nueva incidencia</a>
+                <a href="#consultar-ticket">Consultar ticket</a>
+                <a href="#acceso-admin">Acceso admin</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main>
+
+        <!-- BIENVENIDA -->
+        <section id="inicio">
+            <h2>Bienvenido al soporte técnico</h2>
+            <p>Estamos aquí para ayudarte. Comunica tus incidencias técnicas y consulta su estado.</p>
+        </section>
+
+        <!-- NUEVA INCIDENCIA -->
+        
+<!-- NUEVA INCIDENCIA -->
+<section id="nueva-incidencia">
+
+    <h2>Comunicar una incidencia</h2>
+
+    <p>
+        Completa el siguiente formulario para comunicar
+        una incidencia técnica o un aviso de proveedor.
+    </p>
+
+    <form id="form-incidencia">
+
+        <!-- TIPO DE SOLICITUD -->
+        <div class="form-group">
+            <label for="tipo">Tipo de solicitud</label>
+
+            <select id="tipo" name="tipo" required>
+                <option value="">Selecciona una opción</option>
+                <option value="incidencia">Incidencia de soporte</option>
+                <option value="aviso_proveedor">Aviso de proveedor</option>
+            </select>
+        </div>
+
+        <!-- ÁREA -->
+        <div class="form-group">
+            <label for="area">Área afectada</label>
+
+            <select id="area" name="area" required>
+                <option value="">Selecciona un área</option>
+                <option value="hardware">Hardware y equipamiento</option>
+                <option value="software">Software y aplicaciones</option>
+                <option value="redes">Redes y conectividad</option>
+                <option value="cuentas">Cuentas y permisos</option>
+                <option value="proveedores">Avisos de proveedores</option>
+            </select>
+        </div>
+
+        <!-- PRIORIDAD -->
+        <div class="form-group">
+            <label for="prioridad">Prioridad estimada</label>
+
+            <select id="prioridad" name="prioridad" required>
+                <option value="">Selecciona una prioridad</option>
+                <option value="Baja">Baja</option>
+                <option value="Media">Media</option>
+                <option value="Alta">Alta</option>
+            </select>
+        </div>
+
+        <!-- REMITENTE -->
+        <div class="form-group">
+            <label for="remitente">Nombre o contacto</label>
+
+            <input
+                type="text"
+                id="remitente"
+                name="remitente"
+                placeholder="Tu nombre o correo electrónico"
+                required
+            >
+        </div>
+
+        <!-- EQUIPO -->
+        <div class="form-group">
+            <label for="equipo_codigo">Código del equipo (opcional)</label>
+
+            <input
+                type="text"
+                id="equipo_codigo"
+                name="equipo_codigo"
+                placeholder="Ej. PC-025"
+            >
+        </div>
+
+        <!-- ASUNTO -->
+        <div class="form-group">
+            <label for="titulo">Asunto</label>
+
+            <input
+                type="text"
+                id="titulo"
+                name="titulo"
+                placeholder="Resume brevemente el problema"
+                required
+            >
+        </div>
+
+        <!-- DESCRIPCIÓN -->
+        <div class="form-group">
+            <label for="descripcion">Descripción detallada</label>
+
+            <textarea
+                id="descripcion"
+                name="descripcion"
+                rows="5"
+                placeholder="Explica qué ha ocurrido..."
+                required
+            ></textarea>
+        </div>
+
+        <!-- BOTÓN -->
+        <button type="submit">
+            Enviar solicitud
+        </button>
+
+    </form>
+
+</section>
+
+
+        <!-- CONSULTAR TICKET -->
+        
+<!-- CONSULTAR TICKET -->
+<section id="consultar-ticket">
+
+    <h2>Consultar estado de mi solicitud</h2>
+
+    <p>
+        Introduce tu código de seguimiento para conocer
+        el estado actual de tu incidencia.
+    </p>
+
+    <form id="form-consulta">
+
+        <div class="form-group">
+            <label for="codigo-ticket">Código de seguimiento</label>
+
+            <input
+                type="text"
+                id="codigo-ticket"
+                name="codigo"
+                placeholder="Ej. POM-0024"
+                required
+            >
+        </div>
+
+        <button type="submit">
+            Consultar solicitud
+        </button>
+
+    </form>
+
+    <!-- AQUÍ MOSTRAREMOS EL RESULTADO -->
+    <div id="resultado-ticket" aria-live="polite"></div>
+
+</section>
+
+
+        <!-- ÁREAS DE SOPORTE -->
+        <section id="areas-soporte">
+            <h2>Nuestras áreas de soporte</h2>
+
+            <div>
+                <h3>Hardware y equipamiento</h3>
+                <h3>Software y aplicaciones</h3>
+                <h3>Redes y conectividad</h3>
+                <h3>Cuentas y permisos</h3>
+                <h3>Avisos de proveedores</h3>
+            </div>
+        </section>
+
+        <!-- ACCESO ADMINISTRADOR -->
+        <section id="acceso-admin">
+            <h2>Administración</h2>
+            <p>Acceso reservado al equipo de soporte técnico.</p>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer>
+        <p>&copy; 2026 Soporte Técnico Pompom. Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

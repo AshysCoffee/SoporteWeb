@@ -1,0 +1,21 @@
+Genera una imagen de alta fidelidad que represente con podia ser la pagina web Soporte Tecnico Pompom
+Quiero que parezca une captura de una pagina web profesional real, no un dibujo ni una presentación.
+
+Estilo visual:
+Moderno, adorable, profesional y cercano
+Diseño limpio y minimalista
+Fondos claros y espacios amplios
+Amarillo pastel, amarillo pato, varios tonos de rosa pastel y tonos arena y marrón chocolate
+Tipografia moderna y legible
+Evita los degradados excesivos, los efectus futuristas y la apariencia génèrica de las páginas generadas con IA
+
+Estructura de la página
+Cabecera con el titulo "Soporte Tecnico Pompom" y menu de navegación
+Sección principal con el formulario de incidencia con los cuadros de texto para nombre del usuario, codigo del equipo, que ha pasado
+Botón para enviar la incidencia
+
+Pie de pagina
+Utiliza iconos sencillos relacionados con cada área tecnológica. No inventes fotografias personales, testimonios, acreditaciones, precios ni cifras de experiencia.
+Genera una imagen vertical de la página en su versión de escritorio, mostrando la composición general y sus principales secciones.
+El diseño debe poder reproducirse posteriormente con HTML, CSS y JavaScript sin utilizar frameworks adicionales.
+No generes código todavía. Quiero únicamente la propuesta visual.

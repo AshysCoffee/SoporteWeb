@@ -1,0 +1,35 @@
+soporte-tecnico-pompom/
+├── .env.example          # Plantilla de variables de entorno (sin secretos)
+├── .gitignore            # Ignora node_modules, .env y archivos temporales
+├── package.json          # Scripts de arranque y dependencias del proyecto
+├── server.js             # Punto de entrada del servidor Node.js y configuración base
+│
+├── config/
+│   └── db.js             # Conexión y gestión del enlace con MongoDB
+│
+├── models/
+│   └── incidenciaModel.js# Esquema o validaciones del documento de incidencia/aviso
+│
+├── controllers/
+│   ├── authController.js       # Lógica de acceso y verificación del administrador
+│   ├── incidenciasController.js# Lógica de creación, consulta, filtros y actualización
+│   └── metricasController.js   # Cálculo de datos para gráficas y resumen del panel
+│
+├── routes/
+│   ├── authRoutes.js       # Rutas de autenticación de administración
+│   ├── incidenciasRoutes.js# Rutas públicas y privadas de incidencias
+│   └── metricasRoutes.js   # Rutas de estadísticas para el dashboard
+│
+├── middleware/
+│   └── authMiddleware.js   # Comprueba si la petición tiene permiso de administrador
+│
+└── public/               # Archivos estáticos servidos al navegador
+    ├── index.html        # Portal público (crear ticket y consultar por código)
+    ├── admin.html        # Acceso y panel de gestión + gráficas
+    ├── css/
+    │   ├── styles.css    # Estilos base, variables, diseño responsive y formularios
+    │   └── admin.css     # Estilos específicos para tabla/inventario, filtros y gráficas
+    └── js/
+        ├── portal.js     # Lógica del formulario público y consulta por código
+        ├── admin.js      # Lógica del login, inventario, filtros y detalle de ticket
+        └── charts.js     # Renderizado de gráficas con los datos de la API

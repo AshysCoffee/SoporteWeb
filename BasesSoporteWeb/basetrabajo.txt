@@ -1,0 +1,16 @@
+Ahora vamos a comenzar el desarrollo de nuestro proyecto en Visual Studio Code.
+Quiero que me propongas una estructura de carpetas y archivos sencilla, teniendo en cuenta que inicialmente desarrollaremos el frontend y posteriormente incorporaremos un backend con Node.js y Express.
+
+Quiero utilizar una carpeta denominada public para almacenar los archivos que podrá recibir el navegador:
+index.html
+
+Quiero utilizar una carpeta denominada public para almacenar los archivos que podrá recibir el navegador:
+- index.html
+-styles.css
+-script.js
+- Una carpeta assets para imágenes y recursos gráficos.
+
+Más adelante incorporaremos el servidor, el archivo de datos JSON y las dependencias necesarias.
+Muéstrame la estructura inicial y la estructura final prevista. Explícame de forma pedagógica para qué sirve cada archivo y carpeta.
+
+Todavía no generes código. Indícame únicamente qué carpetas y archivos debo crear en esta primera fase.

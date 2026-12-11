@@ -1,0 +1,108 @@
+1. Estructura de la página web
+Para que la experiencia sea clara tanto en móvil como en escritorio y no mezcle funciones públicas con gestión interna, conviene dividir Soporte Técnico Pompom en tres vistas principales accesibles desde una navegación limpia:
+
+Portal Público (Inicio / Enviar y Consultar): pensado para empleados, clientes o registro rápido de avisos de proveedores. Prioriza enviar un reporte sin fricciones y consultar el estado usando un código único (ej. POM-1042).
+
+Acceso de Administración (Login): puerta de entrada sencilla pero separada del flujo público, pensada para que tú (o el equipo de soporte) accedas a la gestión completa y a las métricas.
+
+Panel de Gestión y Métricas (Área Privada): espacio de trabajo con inventario de incidencias, filtros avanzados, cambio de estados/prioridades y gráficas visuales.
+
+En diseño responsive, la barra superior se colapsa en móvil a un menú compacto y las tablas de inventario pasan a tarjetas apiladas o con desplazamiento horizontal controlado para que leer y cambiar estados desde el teléfono sea cómodo.
+
+2. Secciones que debería incorporar
+En el Portal Público
+Cabecera con identidad de marca: nombre «Soporte Técnico Pompom», indicador de estado general del servicio y acceso directo a Nueva incidencia, Consultar ticket o Acceso admin.
+
+Formulario de reporte unificado: selector entre Incidencia de soporte y Aviso de proveedor, campos de área, prioridad estimada, remitente/contacto, asunto y descripción detallada (además de campos opcionales útiles en avisos de proveedores, como sistema/versión afectada o ventana de mantenimiento).
+
+Confirmación con código de seguimiento: tarjeta visible al enviar con el código generado, resumen del envío y acceso directo para copiarlo o consultarlo.
+
+Buscador de estado por código: campo dedicado donde el usuario introduce su código y ve estado actual, prioridad, última actualización y respuesta o nota pública del técnico.
+
+En el Panel de Administración
+Barra de filtros y búsqueda: búsqueda por palabra clave o código, más filtros por área (Hardware y equipamiento, Software y aplicaciones, Redes y conectividad, Cuentas y permisos, Avisos de proveedores), estado (Pendiente, En revisión, Resuelto), prioridad (Baja, Media, Alta) y rango de fechas.
+
+Dashboard de gráficas: bloque visual con indicadores clave (total abiertas, resueltas, avisos activos de proveedores) y gráficas para ver distribución por área, volumen mensual y tiempos de resolución.
+
+Inventario / Tabla de incidencias: listado ordenado de tickets y avisos con acceso rápido a ver detalle, cambiar estado o prioridad y añadir notas de seguimiento.
+
+Panel lateral o modal de detalle: vista ampliada de cada registro para leer toda la descripción, registrar resolución y guardar cambios contra la API.
+
+3. Funcionalidades principales
+Creación y codificación automática de registros: cada incidencia o aviso de proveedor recibe un código único, fecha de creación y estado inicial Pendiente.
+
+Consulta pública de seguimiento: permite verificar el avance de un ticket sin exponer el inventario completo ni datos sensibles de otros usuarios.
+
+Gestión de ciclo de vida y prioridades: actualización ágil entre Pendiente, En revisión y Resuelto, ajustando Baja, Media o Alta según impacto y urgencia.
+
+Filtrado combinable en tiempo real: cruce de filtros de área, estado, prioridad, fecha y texto para localizar avisos de proveedores o incidencias críticas al instante.
+
+Analítica visual con gráficas: lectura rápida de dónde se concentran los problemas (por ejemplo, si Software y aplicaciones o Avisos de proveedores concentran más volumen) y cómo evoluciona el cierre de casos.
+
+Autenticación básica de administrador: sesión o credencial verificada en el backend para proteger las rutas de gestión y modificación.
+
+4. Arquitectura técnica del proyecto
+Con HTML, CSS y JavaScript en el frontend, Node.js en el backend, API propia y MongoDB en la nube, una arquitectura didáctica y ordenada separa claramente presentación, lógica de servidor y datos:
+
+Frontend (public/ o carpetas css/, js/, *.html): páginas/vistas estáticas servidas por Node.js. El JavaScript del navegador realiza peticiones (fetch) a tu API propia, renderiza el inventario y las gráficas, y gestiona la interfaz responsive.
+
+Backend (Node.js + API REST propia): expone rutas claras para el frontend (ej. crear ticket, consultar por código, listar con filtros, actualizar estado/prioridad, obtener datos agregados para gráficas y validar acceso de administrador). Centraliza validaciones y generación de códigos.
+
+Base de datos (MongoDB): almacena los documentos de incidencias y avisos de proveedores de forma persistente entre reinicios de Render, manteniendo la misma estructura de campos mientras los avisos de proveedores pueden incluir metadatos propios (como proveedor o fecha de mantenimiento).
+
+Despliegue (GitHub + Render): el repositorio en GitHub aloja el código y Render ejecuta el servicio web de Node.js conectándose a MongoDB mediante variables de entorno (MONGODB_URI, puerto, clave de sesión/acceso).
+
+Modelo de datos sugerido (documento de incidencia / aviso)
+Cada registro en MongoDB puede tener campos consistentes para facilitar filtros y gráficas:
+
+codigo: identificador legible único (ej. POM-0015).
+
+tipo: incidencia o aviso_proveedor.
+
+area: una de las 5 áreas definidas.
+
+prioridad: Baja, Media o Alta.
+
+estado: Pendiente, En revisión o Resuelto.
+
+remitente: nombre o correo de quien reporta (o nombre del proveedor en avisos).
+
+titulo y descripcion: resumen corto y detalle del problema o aviso.
+
+respuesta_soporte: comentario o resolución visible al consultar el estado.
+
+notas_internas: observaciones del equipo técnico (solo visibles en administración).
+
+fecha_creacion, fecha_actualizacion y fecha_resolucion: claves para filtrar por fecha y calcular tiempos de resolución.
+
+5. Planificación del desarrollo por fases
+Fase 1 — Base visual y maquetación responsive: diseñar la interfaz de «Soporte Técnico Pompom» en HTML y CSS con enfoque mobile-first, definiendo paleta, componentes, formulario público, buscador por código y maqueta del panel.
+
+Fase 2 — Servidor Node.js, API propia y conexión a MongoDB: levantar el servidor, conectar MongoDB de forma segura por variable de entorno y crear los endpoints básicos para crear, consultar por código, listar, filtrar y actualizar incidencias.
+
+Fase 3 — Integración frontend-backend y flujo de estados: conectar formularios, filtros, cambio de estado/prioridad y vista de detalle con la API real, probando casos de incidencias y avisos de proveedores.
+
+Fase 4 — Protección del panel y gráficas: añadir el acceso de administración y construir las gráficas de incidencias por área, volumen mensual y tiempos de resolución.
+
+Fase 5 — Despliegue en GitHub y Render: subir el proyecto limpio a GitHub (cuidando .gitignore y variables de entorno), publicar en Render y probar en móvil y escritorio con datos de prueba.
+
+6. Posibles mejoras: imprescindibles vs. opcionales
+Imprescindibles
+Validación de datos tanto en formulario como en API: evitar registros vacíos, estados inválidos o campos corruptos antes de guardar en MongoDB.
+
+Protección de rutas de gestión: impedir que cualquiera pueda cambiar estados o borrar tickets sin pasar por el acceso de administrador.
+
+Cálculo claro de tiempos de resolución: registrar cuándo pasa a Resuelto para que la gráfica de tiempos de resolución tenga datos fiables.
+
+Estados vacíos y mensajes de error amigables: avisar con claridad si un código de seguimiento no existe, si no hay resultados con un filtro o si falla la conexión.
+
+Opcionales
+Exportación de inventario a CSV: descargar las incidencias filtradas para informes puntuales.
+
+Historial de cambios por ticket: guardar un registro cronológico de cada cambio de estado o prioridad.
+
+Modo oscuro / alto contraste: útil para jornadas largas de soporte técnico.
+
+Etiquetas o activos recurrentes: asociar incidencias a un equipo concreto (ej. impresora, portátil, servidor) para detectar fallos repetitivos en inventario.
+
+Notificaciones por correo o webhook: avisar cuando cambia el estado de un ticket o llega un aviso crítico de proveedor.

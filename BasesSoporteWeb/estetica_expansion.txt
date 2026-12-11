@@ -1,0 +1,129 @@
+Analiza las propuestas visuales de escritorio y móvil que acabamos de generar.
+Quiero que las utilicemos como referencia definitiva durante el desarrollo del proyecto.
+Describe las especificaciones visuales necesarias para reproducir el diselioc
+1. Paleta de colores con sus códigos hexadecimales.
+2. Tipografías.
+3. Distribución de las secciones.
+4. Diseño de la cabecera y del menú.
+5. Apariencia de los botones y tarjetas.
+6. Márgenes, espacios y jerarquia visual.
+7. Comportamiento del diseño en escritorio y móvil.
+8. Recomendaciones básicas de accesibilidad.
+9. Recursos gráficos necesarios.
+Indica qué elementos podremos construir con HTML y CSS y cuáles
+
+
+RESPUESTA DEL PROMPT
+1. Paleta de colores con códigos hexadecimales
+El diseño combina fondos claros y cálidos con acentos en amarillo pato, rosa pastel, arena y marrón chocolate para mantener un tono cercano, limpio y legible:
+
+Blanco puro / Superficies de formulario y tarjetas: #FFFFFF
+
+Crema / Amarillo pastel suave (fondo principal en escritorio y cabecera móvil): #FBF2CF / #F7E8B5
+
+Amarillo pato (botón principal de envío y acentos cálidos): #F2C94C (con borde o tono #E5B832 para contraste)
+
+Rosa pastel claro (fondo suave en vista móvil y detalles de acento): #FCE8E6 / #F9D5D3
+
+Arena cálido (pie de página y bloques de apoyo): #DFB995 / #E6C7A8
+
+Marrón chocolate oscuro (textos principales, títulos y enlaces de alto contraste): #3B2314 / #2C1A0E
+
+Marrón medio / Texto secundario y placeholders: #6E5849 / #8C7A6B
+
+Bordes suaves de campos de texto: #D8CFC4
+
+2. Tipografías
+Estilo tipográfico: tipografía sans-serif geométrica y humanista, redondeada y amigable, con buena legibilidad en tamaños pequeños y títulos firmes.
+
+Jerarquía:
+
+Marca y títulos principales (Registra tu Incidencia, Enviar Incidencia, Nuestras Áreas de Soporte): peso Bold (700) o SemiBold (600), con interlineado compacto y buena presencia.
+
+Etiquetas de campo (Nombre del Usuario, Código del Equipo, ¿Qué ha pasado?): peso Medium (500) o SemiBold (600), fáciles de escanear antes de escribir.
+
+Textos descriptivos, placeholders y enlaces de pie de página: peso Regular (400), evitando cursivas recargadas o fuentes decorativas difíciles de leer.
+
+3. Distribución de las secciones
+La página sigue un recorrido vertical claro, de arriba abajo, centrado en resolver el envío de incidencias sin distracciones:
+
+Cabecera superior: identidad de «Soporte Técnico Pompom» a la izquierda y navegación principal a la derecha (o compactada en móvil).
+
+Bloque principal con formulario: centrado en pantalla, con campos apilados y un botón principal destacado para enviar la incidencia.
+
+Sección de áreas de soporte: bloque informativo con iconos sencillos y etiquetas breves para las áreas clave (Hardware y Equipamiento, Software y Aplicaciones, Redes y Conectividad, Cuentas y Permisos, Avisos de Proveedores).
+
+Pie de página: franja cálida en tono arena con el nombre del proyecto, enlaces útiles (Contacto, FAQ, Privacidad o correo de contacto) y aviso de copyright.
+
+4. Diseño de la cabecera y del menú
+En escritorio: barra horizontal limpia con el logotipo/icono y el título «Soporte Técnico Pompom» a la izquierda, y enlaces de navegación claros a la derecha (Inicio, Nueva Incidencia, Consultar Ticket, Acceso Admin), sin saturar con submenús complejos.
+
+En móvil: cabecera compacta que mantiene la marca visible y ofrece acceso rápido a la navegación (enlaces breves o botón de menú tipo hamburguesa), evitando que la barra ocupe demasiado alto de pantalla.
+
+5. Apariencia de los botones y tarjetas
+Campos de texto (inputs y textarea): fondo #FFFFFF, esquinas redondeadas suaves (8px–12px), bordes finos y espacio interior cómodo para escribir sin sensación de apretujamiento.
+
+Botón principal (Enviar Incidencia): botón prominente en amarillo pato (#F2C94C), esquinas redondeadas tipo píldora o bloque suave, texto oscuro de alto contraste y ancho generoso (a toda la columna en móvil y bien definido bajo el formulario en escritorio).
+
+Bloques de áreas y tarjetas: presentación limpia sin sombras pesadas ni efectos glassmorphism o neón; en escritorio se disponen en fila horizontal equilibrada y en móvil se agrupan de forma compacta y legible.
+
+6. Márgenes, espacios y jerarquía visual
+Respiro visual: amplios márgenes laterales y separación vertical clara entre secciones para evitar pantallas saturadas.
+
+Jerarquía de lectura:
+
+Título principal de la sección del formulario.
+
+Etiquetas y campos del formulario (Nombre del Usuario, Código del Equipo, Qué ha pasado, además de Área y Prioridad cuando se incluyan).
+
+Botón de envío.
+
+Áreas de soporte y pie de página.
+
+Coherencia sin artificios: se prescinde de degradados llamativos, ilustraciones recargadas, métricas inventadas, testimonios o fotos falsas.
+
+7. Comportamiento del diseño en escritorio y móvil
+Escritorio: composición centrada con ancho máximo controlado para el formulario, distribución en fila para las áreas tecnológicas y enlaces de navegación visibles en una sola línea.
+
+Móvil: disposición en una sola columna, mayor tamaño táctil en campos y botones para facilitar la escritura con el pulgar, ajuste de tamaños de fuente y reorganización de las áreas en filas compactas para evitar el desplazamiento horizontal.
+
+8. Recomendaciones básicas de accesibilidad
+Contraste de texto: mantener texto marrón oscuro sobre fondos crema, rosa pastel o blanco para garantizar buena lectura.
+
+Etiquetas asociadas a cada campo: vincular cada <label> con su campo mediante for / id y no depender solo del texto placeholder.
+
+Áreas táctiles y foco visible: asegurar que botones y enlaces tengan tamaño cómodo en móvil y muestren un indicador claro al navegar con teclado (:focus-visible).
+
+Texto alternativo en iconos: dar descripciones claras o marcar como decorativos los iconos cuando ya van acompañados de su etiqueta de texto.
+
+9. Recursos gráficos necesarios
+Logotipo / emblema de «Soporte Técnico Pompom»: icono sencillo y amigable en estilo lineal o plano acorde a la paleta.
+
+Iconos de áreas tecnológicas: iconos limpios y uniformes en trazo o relleno sencillo para:
+
+Hardware y equipamiento
+
+Software y aplicaciones
+
+Redes y conectividad
+
+Cuentas y permisos
+
+Avisos de proveedores
+
+No se necesitan fotografías de personas, insignias inventadas ni gráficos complejos de marketing.
+
+Qué se construye con HTML y CSS vs. qué se hace con JavaScript
+Con HTML y CSS
+Estructura semántica: cabecera (<header>), navegación (<nav>), contenido principal (<main>), secciones (<section>) y pie (<footer>).
+
+Estilos y paleta: variables CSS con los códigos hexadecimales, tipografías, colores de fondo, bordes, espaciados y estados visuales básicos (:hover, :focus).
+
+Adaptación responsive: rejillas (Grid / Flexbox) y media queries para cambiar de escritorio a móvil sin frameworks.
+
+Con JavaScript
+Validación y envío del formulario: comprobar que nombre, código de equipo y descripción estén completos y enviar los datos a tu API propia (fetch) sin recargar la página si no es necesario.
+
+Generación y consulta de código de seguimiento: mostrar el código asignado al enviar o buscar el estado de una incidencia existente.
+
+Interactividad de la interfaz: abrir o cerrar el menú en móvil, mostrar mensajes de confirmación o error y actualizar vistas dinámicamente.
