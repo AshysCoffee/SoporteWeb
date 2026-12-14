@@ -1,11 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portal de soporte técnico Pompom para comunicar incidencias y avisos de mantenimiento.">
+    <meta name="description"
+        content="Portal de soporte técnico Pompom para comunicar incidencias y avisos de mantenimiento.">
 
     <title>Soporte Técnico Pompom</title>
 
@@ -23,7 +23,7 @@
                 <a href="#inicio">Inicio</a>
                 <a href="#nueva-incidencia">Nueva incidencia</a>
                 <a href="#consultar-ticket">Consultar ticket</a>
-                <a href="#acceso-admin">Acceso admin</a>
+                <a href="login.html">Acceso admin</a>
             </nav>
         </div>
     </header>
@@ -38,153 +38,126 @@
         </section>
 
         <!-- NUEVA INCIDENCIA -->
-        
-<!-- NUEVA INCIDENCIA -->
-<section id="nueva-incidencia">
 
-    <h2>Comunicar una incidencia</h2>
+        <!-- NUEVA INCIDENCIA -->
+        <section id="nueva-incidencia">
 
-    <p>
-        Completa el siguiente formulario para comunicar
-        una incidencia técnica o un aviso de proveedor.
-    </p>
+            <h2>Comunicar una incidencia</h2>
 
-    <form id="form-incidencia">
+            <p>
+                Completa el siguiente formulario para comunicar
+                una incidencia técnica o un aviso de proveedor.
+            </p>
 
-        <!-- TIPO DE SOLICITUD -->
-        <div class="form-group">
-            <label for="tipo">Tipo de solicitud</label>
+            <form id="form-incidencia">
 
-            <select id="tipo" name="tipo" required>
-                <option value="">Selecciona una opción</option>
-                <option value="incidencia">Incidencia de soporte</option>
-                <option value="aviso_proveedor">Aviso de proveedor</option>
-            </select>
-        </div>
+                <!-- TIPO DE SOLICITUD -->
+                <div class="form-group">
+                    <label for="tipo">Tipo de solicitud</label>
 
-        <!-- ÁREA -->
-        <div class="form-group">
-            <label for="area">Área afectada</label>
+                    <select id="tipo" name="tipo" required>
+                        <option value="">Selecciona una opción</option>
+                        <option value="incidencia">Incidencia de soporte</option>
+                        <option value="aviso_proveedor">Aviso de proveedor</option>
+                    </select>
+                </div>
 
-            <select id="area" name="area" required>
-                <option value="">Selecciona un área</option>
-                <option value="hardware">Hardware y equipamiento</option>
-                <option value="software">Software y aplicaciones</option>
-                <option value="redes">Redes y conectividad</option>
-                <option value="cuentas">Cuentas y permisos</option>
-                <option value="proveedores">Avisos de proveedores</option>
-            </select>
-        </div>
+                <!-- ÁREA -->
+                <div class="form-group">
+                    <label for="area">Área afectada</label>
 
-        <!-- PRIORIDAD -->
-        <div class="form-group">
-            <label for="prioridad">Prioridad estimada</label>
+                    <select id="area" name="area" required>
+                        <option value="">Selecciona un área</option>
+                        <option value="hardware">Hardware y equipamiento</option>
+                        <option value="software">Software y aplicaciones</option>
+                        <option value="redes">Redes y conectividad</option>
+                        <option value="cuentas">Cuentas y permisos</option>
+                        <option value="proveedores">Avisos de proveedores</option>
+                    </select>
+                </div>
 
-            <select id="prioridad" name="prioridad" required>
-                <option value="">Selecciona una prioridad</option>
-                <option value="Baja">Baja</option>
-                <option value="Media">Media</option>
-                <option value="Alta">Alta</option>
-            </select>
-        </div>
+                <!-- PRIORIDAD -->
+                <div class="form-group">
+                    <label for="prioridad">Prioridad estimada</label>
 
-        <!-- REMITENTE -->
-        <div class="form-group">
-            <label for="remitente">Nombre o contacto</label>
+                    <select id="prioridad" name="prioridad" required>
+                        <option value="">Selecciona una prioridad</option>
+                        <option value="Baja">Baja</option>
+                        <option value="Media">Media</option>
+                        <option value="Alta">Alta</option>
+                    </select>
+                </div>
 
-            <input
-                type="text"
-                id="remitente"
-                name="remitente"
-                placeholder="Tu nombre o correo electrónico"
-                required
-            >
-        </div>
+                <!-- REMITENTE -->
+                <div class="form-group">
+                    <label for="remitente">Nombre o contacto</label>
 
-        <!-- EQUIPO -->
-        <div class="form-group">
-            <label for="equipo_codigo">Código del equipo (opcional)</label>
+                    <input type="text" id="remitente" name="remitente" placeholder="Tu nombre o correo electrónico"
+                        required>
+                </div>
 
-            <input
-                type="text"
-                id="equipo_codigo"
-                name="equipo_codigo"
-                placeholder="Ej. PC-025"
-            >
-        </div>
+                <!-- EQUIPO -->
+                <div class="form-group">
+                    <label for="equipo_codigo">Código del equipo (opcional)</label>
 
-        <!-- ASUNTO -->
-        <div class="form-group">
-            <label for="titulo">Asunto</label>
+                    <input type="text" id="equipo_codigo" name="equipo_codigo" placeholder="Ej. PC-025">
+                </div>
 
-            <input
-                type="text"
-                id="titulo"
-                name="titulo"
-                placeholder="Resume brevemente el problema"
-                required
-            >
-        </div>
+                <!-- ASUNTO -->
+                <div class="form-group">
+                    <label for="titulo">Asunto</label>
 
-        <!-- DESCRIPCIÓN -->
-        <div class="form-group">
-            <label for="descripcion">Descripción detallada</label>
+                    <input type="text" id="titulo" name="titulo" placeholder="Resume brevemente el problema" required>
+                </div>
 
-            <textarea
-                id="descripcion"
-                name="descripcion"
-                rows="5"
-                placeholder="Explica qué ha ocurrido..."
-                required
-            ></textarea>
-        </div>
+                <!-- DESCRIPCIÓN -->
+                <div class="form-group">
+                    <label for="descripcion">Descripción detallada</label>
 
-        <!-- BOTÓN -->
-        <button type="submit">
-            Enviar solicitud
-        </button>
+                    <textarea id="descripcion" name="descripcion" rows="5" placeholder="Explica qué ha ocurrido..."
+                        required></textarea>
+                </div>
 
-    </form>
+                <!-- BOTÓN -->
+                <button type="submit">
+                    Enviar solicitud
+                </button>
 
-</section>
+            </form>
+
+        </section>
 
 
         <!-- CONSULTAR TICKET -->
-        
-<!-- CONSULTAR TICKET -->
-<section id="consultar-ticket">
 
-    <h2>Consultar estado de mi solicitud</h2>
+        <!-- CONSULTAR TICKET -->
+        <section id="consultar-ticket">
 
-    <p>
-        Introduce tu código de seguimiento para conocer
-        el estado actual de tu incidencia.
-    </p>
+            <h2>Consultar estado de mi solicitud</h2>
 
-    <form id="form-consulta">
+            <p>
+                Introduce tu código de seguimiento para conocer
+                el estado actual de tu incidencia.
+            </p>
 
-        <div class="form-group">
-            <label for="codigo-ticket">Código de seguimiento</label>
+            <form id="form-consulta">
 
-            <input
-                type="text"
-                id="codigo-ticket"
-                name="codigo"
-                placeholder="Ej. POM-0024"
-                required
-            >
-        </div>
+                <div class="form-group">
+                    <label for="codigo-ticket">Código de seguimiento</label>
 
-        <button type="submit">
-            Consultar solicitud
-        </button>
+                    <input type="text" id="codigo-ticket" name="codigo" placeholder="Ej. POM-0024" required>
+                </div>
 
-    </form>
+                <button type="submit">
+                    Consultar solicitud
+                </button>
 
-    <!-- AQUÍ MOSTRAREMOS EL RESULTADO -->
-    <div id="resultado-ticket" aria-live="polite"></div>
+            </form>
 
-</section>
+            <!-- AQUÍ MOSTRAREMOS EL RESULTADO -->
+            <div id="resultado-ticket" aria-live="polite"></div>
+
+        </section>
 
 
         <!-- ÁREAS DE SOPORTE -->
@@ -216,4 +189,5 @@
     <script src="script.js"></script>
 
 </body>
+
 </html>

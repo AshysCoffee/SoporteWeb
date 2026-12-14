@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -22,6 +21,7 @@
 
         <nav>
             <a href="index.html">Volver al portal</a>
+            <button type="button" id="cerrar-sesion">Cerrar sesión</button>
         </nav>
     </header>
 
@@ -32,24 +32,25 @@
             <p>Consulta y gestiona las solicitudes de soporte técnico.</p>
         </section>
 
+
         <section class="admin-resumen">
 
-            <article class="resumen-card">
+            <article class="resumen-card resumen-total">
                 <h3>Total de solicitudes</h3>
                 <p id="total-incidencias">0</p>
             </article>
 
-            <article class="resumen-card">
+            <article class="resumen-card resumen-pendiente">
                 <h3>Pendientes</h3>
                 <p id="total-pendientes">0</p>
             </article>
 
-            <article class="resumen-card">
+            <article class="resumen-card resumen-proceso">
                 <h3>En proceso</h3>
                 <p id="total-proceso">0</p>
             </article>
 
-            <article class="resumen-card">
+            <article class="resumen-card resumen-resuelta">
                 <h3>Resueltas</h3>
                 <p id="total-resueltas">0</p>
             </article>
@@ -62,15 +63,47 @@
 
             <div class="tabla-contenedor">
 
+                <div class="admin-filtros">
+
+                    <div class="filtro-buscador">
+                        <input type="text" id="buscar-incidencia"
+                            placeholder="Buscar por código, título o remitente...">
+                    </div>
+
+                    <div class="filtro-estado">
+                        <select id="filtro-estado">
+                            <option value="Todas">Todos los estados</option>
+                            <option value="Pendiente">Pendientes</option>
+                            <option value="En proceso">En proceso</option>
+                            <option value="Resuelta">Resueltas</option>
+                        </select>
+                    </div>
+
+
+                    <div class="filtro-area">
+                        <select id="filtro-area">
+                            <option value="Todas">Todas las áreas</option>
+                        </select>
+                    </div>
+
+
+                </div>
+
                 <table>
                     <thead>
                         <tr>
-                            <th>Código</th>
+
+                            <th>
+                                <button type="button" id="ordenar-codigo" class="btn-ordenar">
+                                    Código ↓
+                                </button>
+                            </th>
                             <th>Título</th>
                             <th>Área</th>
                             <th>Prioridad</th>
                             <th>Estado</th>
                             <th>Remitente</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
 
@@ -88,7 +121,141 @@
 
     </main>
 
+
+    <!-- ==========================================
+     MODAL: DETALLE DE INCIDENCIA
+========================================== -->
+
+    <dialog id="modal-incidencia" class="modal-incidencia">
+
+        <div class="modal-contenido">
+
+            <!-- CABECERA -->
+            <div class="modal-header">
+
+                <div>
+                    <h2>Detalle de la incidencia</h2>
+                    <p id="modal-codigo">Código: —</p>
+                </div>
+
+                <button type="button" id="cerrar-modal" class="btn-cerrar-modal" aria-label="Cerrar ventana">
+                    &times;
+                </button>
+
+            </div>
+
+            <!-- INFORMACIÓN GENERAL -->
+            <section class="modal-seccion">
+
+                <h3>Información general</h3>
+
+                <div class="modal-grid">
+
+                    <div>
+                        <label>Título</label>
+                        <p id="modal-titulo">—</p>
+                    </div>
+
+                    <div>
+                        <label>Tipo de solicitud</label>
+                        <p id="modal-tipo">—</p>
+                    </div>
+
+                    <div>
+                        <label>Área</label>
+                        <p id="modal-area">—</p>
+                    </div>
+
+                    <div>
+                        <label>Prioridad</label>
+                        <p id="modal-prioridad">—</p>
+                    </div>
+
+                    <div>
+                        <label>Estado</label>
+                        <p id="modal-estado">—</p>
+                    </div>
+
+                    <div>
+                        <label>Fecha de creación</label>
+                        <p id="modal-fecha">—</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- INFORMACIÓN DEL SOLICITANTE -->
+            <section class="modal-seccion">
+
+                <h3>Datos del solicitante</h3>
+
+                <div class="modal-grid">
+
+                    <div>
+                        <label>Remitente</label>
+                        <p id="modal-remitente">—</p>
+                    </div>
+
+                    <div>
+                        <label>Equipo</label>
+                        <p id="modal-equipo">—</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- DESCRIPCIÓN -->
+            <section class="modal-seccion">
+
+                <h3>Descripción del problema</h3>
+
+                <p id="modal-descripcion">—</p>
+
+            </section>
+
+            <!-- RESPUESTA DEL SOPORTE -->
+            <section class="modal-seccion">
+
+                <h3>Respuesta del soporte</h3>
+
+                <textarea id="modal-respuesta" rows="4"
+                    placeholder="Escribe aquí la respuesta que recibirá el usuario..."></textarea>
+
+            </section>
+
+            <!-- NOTAS INTERNAS -->
+            <section class="modal-seccion">
+
+                <h3>Notas internas</h3>
+
+                <textarea id="modal-notas" rows="4" placeholder="Añade aquí observaciones internas..."></textarea>
+
+            </section>
+
+            <!-- PIE -->
+            <div class="modal-footer">
+
+                <button type="button" id="cerrar-modal-footer" class="btn-cerrar-footer">
+                    Cerrar
+                </button>
+
+
+                <button type="button" id="guardar-cambios-modal">
+                    Guardar cambios
+                </button>
+
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+    <script src="auth-guard.js"></script>
     <script src="admin.js"></script>
 
 </body>
+
 </html>

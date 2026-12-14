@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso administración | Soporte Técnico Pompom</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+    <main class="login-contenedor">
+        <section class="login-tarjeta">
+            <div class="login-marca">
+                <h1>Soporte Técnico Pompom</h1>
+                <p>Área de administración</p>
+            </div>
+
+            <div class="login-intro">
+                <h2>¡Hola de nuevo!</h2>
+                <p>Introduce tus credenciales para acceder al panel.</p>
+            </div>
+
+            <form id="form-login">
+                <div class="login-campo">
+                    <label for="usuario">Usuario</label>
+                    <input
+                        type="text"
+                        id="usuario"
+                        name="usuario"
+                        placeholder="Introduce tu usuario"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="login-campo">
+                    <label for="contrasena">Contraseña</label>
+                    <input
+                        type="password"
+                        id="contrasena"
+                        name="contrasena"
+                        placeholder="Introduce tu contraseña"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <p id="mensaje-login" role="alert" aria-live="polite"></p>
+
+                <button type="submit">Iniciar sesión</button>
+            </form>
+
+            <a class="login-volver" href="index.html">
+                Volver al portal principal
+            </a>
+        </section>
+    </main>
+
+    <script src="login.js"></script>
+</body>
+</html>

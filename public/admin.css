@@ -1,4 +1,3 @@
-
 /* ==========================================
    PANEL DE ADMINISTRACIÓN
 ========================================== */
@@ -70,7 +69,8 @@ table {
     min-width: 700px;
 }
 
-th, td {
+th,
+td {
     padding: 14px;
     text-align: left;
     border-bottom: 1px solid #E5D8C8;
@@ -107,4 +107,457 @@ td {
     .admin-container {
         width: 95%;
     }
+}
+
+
+/* ==========================================
+   AJUSTES DEL HEADER DEL ADMINISTRADOR
+========================================== */
+
+body>header {
+    width: 100%;
+    padding: 20px 5%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+body>header .logo {
+    margin: 0;
+}
+
+body>header nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+body>header nav a {
+    text-decoration: none;
+    color: #5C4033;
+    font-weight: bold;
+}
+
+
+/* ==========================================
+   SELECTOR DE ESTADOS
+========================================== */
+
+.selector-estado {
+    padding: 8px 10px;
+    border: 1px solid #DFB995;
+    border-radius: 6px;
+    background-color: #FBF2CF;
+    color: #5C4033;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    outline: none;
+}
+
+.selector-estado:focus {
+    border-color: #F2C94C;
+    box-shadow: 0 0 4px rgba(242, 201, 76, 0.5);
+}
+
+
+/* ==========================================
+   COLORES DE LOS ESTADOS
+========================================== */
+/* Pendiente: amarillo */
+.selector-estado.estado-pendiente {
+    background-color: #FFF0B3;
+    border: 1px solid #E5B93F;
+    color: #80621A;
+}
+
+/* En proceso: azul */
+.selector-estado.estado-proceso {
+    background-color: #DCEBFA;
+    border: 1px solid #75A9DF;
+    color: #245A8D;
+}
+
+/* Resuelta: verde */
+.selector-estado.estado-resuelta {
+    background-color: #DDF2DF;
+    border: 1px solid #83BE88;
+    color: #286334;
+}
+
+
+/* ==========================================
+   COLORES DE LAS TARJETAS DE RESUMEN
+========================================== */
+
+/* Total de solicitudes: neutro */
+.resumen-total {
+    background-color: #F1E8DD;
+    border: 1px solid #D8C6B4;
+}
+
+.resumen-total h3,
+.resumen-total p {
+    color: #5C4033;
+}
+
+/* Pendientes: amarillo */
+.resumen-pendiente {
+    background-color: #FFF0B3;
+    border: 1px solid #E5B93F;
+}
+
+.resumen-pendiente h3,
+.resumen-pendiente p {
+    color: #80621A;
+}
+
+/* En proceso: azul */
+.resumen-proceso {
+    background-color: #DCEBFA;
+    border: 1px solid #75A9DF;
+}
+
+.resumen-proceso h3,
+.resumen-proceso p {
+    color: #245A8D;
+}
+
+/* Resueltas: verde */
+.resumen-resuelta {
+    background-color: #DDF2DF;
+    border: 1px solid #83BE88;
+}
+
+.resumen-resuelta h3,
+.resumen-resuelta p {
+    color: #286334;
+}
+
+/* Efecto visual al pasar el ratón */
+.resumen-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.resumen-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+
+
+/* ==========================================
+   FILTROS DEL PANEL
+========================================== */
+
+.admin-filtros {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.filtro-buscador {
+    flex: 1;
+    min-width: 220px;
+}
+
+.admin-filtros input,
+.admin-filtros select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #DFB995;
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    color: #5C4033;
+    font-size: 14px;
+    outline: none;
+}
+
+.admin-filtros input:focus,
+.admin-filtros select:focus {
+    border-color: #F2C94C;
+    box-shadow: 0 0 4px rgba(242, 201, 76, 0.4);
+}
+
+.filtro-estado {
+    min-width: 190px;
+}
+
+@media (max-width: 600px) {
+    .admin-filtros {
+        flex-direction: column;
+    }
+
+    .filtro-estado {
+        width: 100%;
+    }
+}
+
+.btn-ver-detalle {
+    background-color: #F2C94C;
+    color: #5C4033;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-ver-detalle:hover {
+    background-color: #DFB995;
+}
+
+
+
+/* ==========================================
+   MODAL: DETALLE DE INCIDENCIA
+========================================== */
+
+/* Fondo y ventana principal */
+.modal-incidencia {
+    width: 90%;
+    max-width: 750px;
+    max-height: 85vh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    overflow: hidden;
+}
+
+/* Fondo oscuro detrás del modal */
+.modal-incidencia::backdrop {
+    background-color: rgba(44, 26, 14, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+/* Contenido con desplazamiento */
+.modal-contenido {
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 30px;
+}
+
+/* Cabecera */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--bg-cream-warm);
+}
+
+.modal-header h2 {
+    color: var(--text-primary);
+    margin-bottom: 5px;
+}
+
+.modal-header p {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+/* Botón de cerrar */
+.btn-cerrar-modal {
+    background-color: var(--bg-pink-light);
+    color: var(--text-primary);
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    font-size: 25px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.btn-cerrar-modal:hover {
+    background-color: var(--bg-pink-accent);
+}
+
+/* Secciones de información */
+.modal-seccion {
+    padding: 20px 0;
+    margin: 0;
+    border: none;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    background: transparent;
+}
+
+.modal-seccion h3 {
+    color: var(--text-primary);
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+/* Distribución de los datos */
+.modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.modal-grid label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.modal-grid p,
+.modal-seccion>p {
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+/* Descripción y notas */
+#modal-descripcion,
+#modal-respuesta,
+#modal-notas {
+    padding: 14px;
+    background-color: var(--bg-cream-light);
+    border-radius: 9px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Pie del modal */
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 20px;
+}
+
+.btn-cerrar-footer {
+    background-color: var(--accent-duck);
+    color: var(--text-dark-contrast);
+    border: none;
+    padding: 11px 22px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-cerrar-footer:hover {
+    background-color: var(--accent-duck-border);
+}
+
+/* Adaptación a móviles */
+@media (max-width: 600px) {
+
+    .modal-incidencia {
+        width: 95%;
+        max-height: 90vh;
+    }
+
+    .modal-contenido {
+        padding: 20px;
+        max-height: 90vh;
+    }
+
+    .modal-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .modal-header h2 {
+        font-size: 20px;
+    }
+}
+
+
+/* ==========================================
+   CAMPOS EDITABLES DEL MODAL
+========================================== */
+
+.modal-seccion textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    margin-top: 8px;
+    margin-bottom: 18px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.modal-seccion textarea:focus {
+    outline: none;
+    border-color: var(--accent-duck-border);
+    box-shadow: 0 0 0 3px rgba(242, 201, 76, 0.2);
+}
+
+#guardar-cambios-modal {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--accent-duck);
+    color: var(--text-dark-contrast);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#guardar-cambios-modal:hover {
+    background-color: var(--accent-duck-border);
+}
+
+
+
+/* ==========================================
+   FILTROS Y ORDENACIÓN DE LA TABLA
+========================================== */
+
+.btn-ordenar {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-ordenar:hover {
+    color: var(--accent-duck-border);
+}
+
+.admin-filtros select {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+}
+
+
+#cerrar-sesion {
+    padding: 9px 15px;
+    background-color: #F2C94C;
+    color: #2C1A0E;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#cerrar-sesion:hover {
+    background-color: #E5B92F;
+}
+
+#cerrar-sesion:focus-visible {
+    outline: 3px solid #967A68;
+    outline-offset: 3px;
 }

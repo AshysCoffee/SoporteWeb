@@ -1,0 +1,137 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background-color: #FFF9EF;
+    color: #5C4033;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login-contenedor {
+    width: 100%;
+    max-width: 440px;
+}
+
+.login-tarjeta {
+    background-color: #FFFFFF;
+    padding: 40px;
+    border-radius: 18px;
+    border: 1px solid #D8CFC4;
+    box-shadow: 0 8px 25px rgba(92, 64, 51, 0.10);
+}
+
+.login-marca {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.login-marca h1 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.login-marca p {
+    color: #967A68;
+    font-size: 14px;
+}
+
+.login-intro {
+    margin-bottom: 25px;
+}
+
+.login-intro h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.login-intro p {
+    color: #806B5C;
+    line-height: 1.5;
+}
+
+.login-campo {
+    margin-bottom: 20px;
+}
+
+.login-campo label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.login-campo input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #D8CFC4;
+    border-radius: 9px;
+    font-size: 15px;
+    background-color: #FFFFFF;
+    color: #5C4033;
+}
+
+.login-campo input:focus-visible {
+    outline: 3px solid rgba(242, 201, 76, 0.45);
+    border-color: #D5A900;
+}
+
+.login-tarjeta button {
+    width: 100%;
+    padding: 14px;
+    background-color: #F2C94C;
+    color: #2C1A0E;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.login-tarjeta button:hover {
+    background-color: #E5B92F;
+}
+
+.login-tarjeta button:focus-visible,
+.login-volver:focus-visible {
+    outline: 3px solid #967A68;
+    outline-offset: 3px;
+}
+
+#mensaje-login {
+    min-height: 22px;
+    margin-bottom: 12px;
+    color: #B3261E;
+    font-size: 14px;
+}
+
+.login-volver {
+    display: block;
+    text-align: center;
+    margin-top: 25px;
+    color: #806B5C;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.login-volver:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .login-tarjeta {
+        padding: 28px 22px;
+    }
+
+    .login-marca h1 {
+        font-size: 21px;
+    }
+}
