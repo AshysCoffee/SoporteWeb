@@ -561,3 +561,19 @@ body>header nav a {
     outline: 3px solid #967A68;
     outline-offset: 3px;
 }
+
+#modal-mensaje {
+    margin-right: auto;
+    align-self: center;
+    font-size: 14px;
+    color: #286334;
+}
+
+#modal-mensaje.mensaje-error {
+    color: #B3261E;
+}
+
+.modal-footer {
+    gap: 10px;
+    align-items: center;
+}

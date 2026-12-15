@@ -106,7 +106,8 @@ body {
     outline-offset: 3px;
 }
 
-#mensaje-login {
+#mensaje-login,
+#mensaje-cambio {
     min-height: 22px;
     margin-bottom: 12px;
     color: #B3261E;

@@ -90,10 +90,14 @@
 
                 <!-- REMITENTE -->
                 <div class="form-group">
-                    <label for="remitente">Nombre o contacto</label>
+                    <label for="remitente">Nombre completo</label>
+                    <input type="text" id="remitente" name="remitente" placeholder="Tu nombre" required>
+                </div>
 
-                    <input type="text" id="remitente" name="remitente" placeholder="Tu nombre o correo electrónico"
-                        required>
+                <!-- CORREO ELECTRÓNICO -->
+                <div class="form-group">
+                    <label for="correo">Correo electrónico</label>
+                    <input type="email" id="correo" name="correo" placeholder="Tu correo electrónico" required>
                 </div>
 
                 <!-- EQUIPO -->
@@ -125,6 +129,8 @@
 
             </form>
 
+            <div id="confirmacion-ticket" aria-live="polite" hidden></div>
+
         </section>
 
 
@@ -145,7 +151,11 @@
                 <div class="form-group">
                     <label for="codigo-ticket">Código de seguimiento</label>
 
-                    <input type="text" id="codigo-ticket" name="codigo" placeholder="Ej. POM-0024" required>
+                    <input type="text" id="codigo-ticket" name="codigo" placeholder="Ej. 0024" inputmode="numeric"
+                        maxlength="8" required aria-describedby="ayuda-codigo">
+
+                    <small id="ayuda-codigo">Escribe solo los 4 números de tu código (el prefijo POM- se añade
+                        solo).</small>
                 </div>
 
                 <button type="submit">
@@ -172,13 +182,6 @@
                 <h3>Avisos de proveedores</h3>
             </div>
         </section>
-
-        <!-- ACCESO ADMINISTRADOR -->
-        <section id="acceso-admin">
-            <h2>Administración</h2>
-            <p>Acceso reservado al equipo de soporte técnico.</p>
-        </section>
-
     </main>
 
     <!-- PIE DE PÁGINA -->

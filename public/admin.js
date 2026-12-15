@@ -9,8 +9,25 @@ let ordenCodigo = "desc";
 const CLAVE_ALMACENAMIENTO = "pompom_incidencias";
 
 function obtenerIncidencias() {
-    const datos = localStorage.getItem(CLAVE_ALMACENAMIENTO);
-    return datos ? JSON.parse(datos) : [];
+    try {
+        const datos = localStorage.getItem(CLAVE_ALMACENAMIENTO);
+        return datos ? JSON.parse(datos) : [];
+    } catch (error) {
+        console.error("Datos corruptos en localStorage:", error);
+        return [];
+    }
+}
+
+const NOMBRES_AREAS = {
+    hardware: "Hardware y equipamiento",
+    software: "Software y aplicaciones",
+    redes: "Redes y conectividad",
+    cuentas: "Cuentas y permisos",
+    proveedores: "Avisos de proveedores"
+};
+
+function nombreArea(clave) {
+    return NOMBRES_AREAS[clave] || clave;
 }
 
 function guardarIncidencias(incidencias) {
@@ -72,14 +89,6 @@ const filtroArea = document.getElementById("filtro-area");
 
 const areaActual = filtroArea.value;
 
-const nombresAreas = {
-    hardware: "Hardware y equipamiento",
-    software: "Software y aplicaciones",
-    redes: "Redes y conectividad",
-    cuentas: "Cuentas y permisos",
-    proveedores: "Avisos de proveedores"
-};
-
 const areasDisponibles = [
     ...new Set(incidencias.map(item => item.area))
 ].sort();
@@ -94,7 +103,7 @@ filtroArea.appendChild(opcionTodas);
 areasDisponibles.forEach(area => {
     const opcion = document.createElement("option");
     opcion.value = area;
-    opcion.textContent = nombresAreas[area] || area;
+    opcion.textContent = nombreArea(area);
     filtroArea.appendChild(opcion);
 });
 
@@ -165,7 +174,7 @@ const incidenciasFiltradas = incidencias
         titulo.textContent = incidencia.titulo;
 
         const area = document.createElement("td");
-        area.textContent = incidencia.area;
+        area.textContent = nombreArea(incidencia.area);
 
         const prioridad = document.createElement("td");
         prioridad.textContent = incidencia.prioridad;
@@ -243,6 +252,11 @@ const incidenciasFiltradas = incidencias
     });
 }
 
+function mostrarMensajeModal(texto, esError = false) {
+    const mensaje = document.getElementById("modal-mensaje");
+    mensaje.textContent = texto;
+    mensaje.classList.toggle("mensaje-error", esError);
+}
 
 // ==========================================
 // MODAL: DETALLE DE INCIDENCIA
@@ -276,7 +290,7 @@ function abrirModalIncidencia(codigo) {
         incidencia.tipo || "—";
 
     document.getElementById("modal-area").textContent =
-        incidencia.area || "—";
+        nombreArea(incidencia.area) || "—";
 
     document.getElementById("modal-prioridad").textContent =
         incidencia.prioridad || "—";
@@ -317,6 +331,8 @@ function abrirModalIncidencia(codigo) {
     document.getElementById("modal-fecha").textContent =
         fechaFormateada;
 
+
+    mostrarMensajeModal("");
     // Abrir el modal
     modalIncidencia.showModal();
 }
@@ -392,21 +408,38 @@ document.getElementById("guardar-cambios-modal").addEventListener(
         );
 
         if (!incidencia) {
-            alert("No se ha encontrado la incidencia.");
+            mostrarMensajeModal("No se ha encontrado la incidencia.", true);    
             return;
         }
 
         // Actualizar los datos
         incidencia.respuesta_soporte = respuesta;
         incidencia.notas_internas = notas;
+        incidencia.fecha_actualizacion = new Date().toISOString();
 
         // Guardar en localStorage
         guardarIncidencias(incidencias);
 
-        alert("Los cambios se han guardado correctamente.");
+        mostrarMensajeModal("Cambios guardados correctamente.");
     }
 );
 
+function aplicarCambioEstado(incidencia, nuevoEstado) {
+    const ahora = new Date().toISOString();
+
+    incidencia.estado = nuevoEstado;
+    incidencia.fecha_actualizacion = ahora;
+
+    if (nuevoEstado === "Resuelta") {
+        // Solo se fija la primera vez que se resuelve
+        if (!incidencia.fecha_resolucion) {
+            incidencia.fecha_resolucion = ahora;
+        }
+    } else {
+        // Si se reabre, se anula la fecha de resolución
+        incidencia.fecha_resolucion = null;
+    }
+}
 
 // ==========================================
 // CAMBIAR ESTADO DE UNA INCIDENCIA
@@ -434,7 +467,7 @@ document.getElementById("tabla-incidencias").addEventListener(
             return;
         }
 
-        incidencia.estado = nuevoEstado;
+        aplicarCambioEstado(incidencia, nuevoEstado);
 
         guardarIncidencias(incidencias);
 

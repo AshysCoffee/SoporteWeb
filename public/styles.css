@@ -271,3 +271,54 @@ footer {
 #resultado-ticket {
     margin-top: 20px;
 }
+
+/* =================================
+   10. CONFIRMACIÓN DE INCIDENCIA
+================================= */
+
+#confirmacion-ticket {
+    margin-top: 25px;
+    padding: 25px;
+    background-color: var(--bg-cream-light);
+    border: 2px solid var(--accent-duck);
+    border-radius: 12px;
+    text-align: center;
+}
+
+#confirmacion-ticket[hidden] {
+    display: none;
+}
+
+.confirmacion-codigo {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-dark-contrast);
+    margin: 10px 0;
+}
+
+#confirmacion-ticket button {
+    margin-top: 15px;
+    background-color: var(--accent-duck);
+    color: var(--text-dark-contrast);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#confirmacion-ticket button:hover {
+    background-color: var(--accent-duck-border);
+}
+
+/* Foco visible en teclado */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+nav a:focus-visible {
+    outline: 3px solid var(--text-secondary);
+    outline-offset: 2px;
+}
