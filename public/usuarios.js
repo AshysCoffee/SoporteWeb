@@ -76,7 +76,7 @@ async function inicializarDatosDemo() {
     }
 
     try {
-        const respuesta = await fetch("mockdata.json");
+        const respuesta = await fetch("pompom-mockdata.json");
         if (respuesta.ok) {
             const datos = await respuesta.json();
             if (Array.isArray(datos.usuarios)) {
