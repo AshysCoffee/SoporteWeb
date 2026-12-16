@@ -370,11 +370,6 @@ function abrirModalIncidencia(codigo) {
             : nombreSolicitante(incidencia);
     }
 
-    document.getElementById("modal-remitente").textContent = solicitante
-        ? solicitante.nombre_completo + " · " +
-        solicitante.email_empresa + " · " +
-        solicitante.telefono_empresa
-        : nombreSolicitante(incidencia);
 
     const ubicacion = solicitante
         ? [solicitante.empresa, solicitante.sede, solicitante.seccion]
