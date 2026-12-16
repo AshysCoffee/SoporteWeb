@@ -69,4 +69,29 @@ function asegurarAdminInicial() {
     guardarUsuarios(usuarios);
 }
 
-asegurarAdminInicial();
+async function inicializarDatosDemo() {
+    if (localStorage.getItem(CLAVE_USUARIOS) || localStorage.getItem("pompom_incidencias")) {
+        asegurarAdminInicial();
+        return;
+    }
+
+    try {
+        const respuesta = await fetch("mockdata.json");
+        if (respuesta.ok) {
+            const datos = await respuesta.json();
+            if (Array.isArray(datos.usuarios)) {
+                guardarUsuarios(datos.usuarios);
+            }
+            if (Array.isArray(datos.incidencias)) {
+                localStorage.setItem("pompom_incidencias", JSON.stringify(datos.incidencias));
+            }
+            return;
+        }
+    } catch (error) {
+        console.warn("No se pudo cargar mockdata.json:", error);
+    }
+
+    asegurarAdminInicial();
+}
+
+inicializarDatosDemo();
