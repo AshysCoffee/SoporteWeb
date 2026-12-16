@@ -1,2 +1,5 @@
 #Carpetas importantes
 /BasesSoporteWeb
+node_modules/
+.env
+*.log
