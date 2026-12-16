@@ -6,6 +6,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Acceso administración | Soporte Técnico Pompom</title>
     <link rel="stylesheet" href="login.css">
+    <script src="usuarios.js"></script>
+    <script>
+        // Si ya hay sesión, el login no se muestra nunca
+        (function () {
+            function redirigirSiHaySesion() {
+                const usuario = obtenerUsuarioSesion();
+
+                if (usuario) {
+                    window.location.replace(
+                        usuario.rol === "admin" ? "admin.html" : "index.html"
+                    );
+                }
+            }
+
+            redirigirSiHaySesion();
+
+            // También cuando el navegador restaura la página con «atrás/adelante»
+            window.addEventListener("pageshow", redirigirSiHaySesion);
+        })();
+    </script>
 </head>
 
 <body>
@@ -68,7 +88,6 @@
         </section>
     </main>
 
-    <script src="usuarios.js"></script>
     <script src="login.js"></script>
 </body>
 
