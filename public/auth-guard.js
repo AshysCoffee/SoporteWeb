@@ -1,6 +1,7 @@
 (function () {
 
-    const rolesPermitidos = (document.currentScript.dataset.roles || "")
+    const scriptActual = document.currentScript;
+    const rolesPermitidos = ((scriptActual && scriptActual.dataset && scriptActual.dataset.roles) || "")
         .split(",")
         .map(rol => rol.trim())
         .filter(Boolean);

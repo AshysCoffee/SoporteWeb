@@ -19,6 +19,11 @@ function entrarSegunRol(usuario) {
     const usuarios = obtenerUsuarios();
     const registro = usuarios.find(item => item.id === usuario.id);
 
+    if (!registro) {
+        mensajeLogin.textContent = "No se pudo iniciar la sesión del usuario.";
+        return;
+    }
+
     registro.ultimo_acceso = new Date().toISOString();
     guardarUsuarios(usuarios);
 
