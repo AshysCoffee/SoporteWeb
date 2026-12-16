@@ -61,19 +61,24 @@
 
         <section class="admin-listado">
 
-            <h2>Solicitudes registradas</h2>
+            <div class="admin-cabecera-seccion">
+                <h2>Solicitudes registradas</h2>
+                <button type="button" id="nuevo-aviso" class="btn-principal">
+                    Nuevo aviso de proveedor
+                </button>
+            </div>
 
             <div class="tabla-contenedor">
 
                 <div class="admin-filtros">
 
                     <div class="filtro-buscador">
-                        <input type="text" id="buscar-incidencia"
+                        <input type="text" id="buscar-incidencia" aria-label="Buscar incidencias"
                             placeholder="Buscar por código, título o remitente...">
                     </div>
 
                     <div class="filtro-estado">
-                        <select id="filtro-estado">
+                        <select id="filtro-estado" aria-label="Filtrar por estado">
                             <option value="Todas">Todos los estados</option>
                             <option value="Pendiente">Pendientes</option>
                             <option value="En proceso">En proceso</option>
@@ -83,7 +88,7 @@
 
 
                     <div class="filtro-area">
-                        <select id="filtro-area">
+                        <select id="filtro-area" aria-label="Filtrar por área">
                             <option value="Todas">Todas las áreas</option>
                         </select>
                     </div>
@@ -95,17 +100,17 @@
                     <thead>
                         <tr>
 
-                            <th>
+                            <th scope="col">
                                 <button type="button" id="ordenar-codigo" class="btn-ordenar">
                                     Código ↓
                                 </button>
                             </th>
-                            <th>Título</th>
-                            <th>Área</th>
-                            <th>Prioridad</th>
-                            <th>Estado</th>
-                            <th>Remitente</th>
-                            <th>Acciones</th>
+                            <th scope="col">Título</th>
+                            <th scope="col">Área</th>
+                            <th scope="col">Prioridad</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Remitente</th>
+                            <th scope="col">Acciones</th>
                         </tr>
                     </thead>
 
@@ -120,6 +125,34 @@
             </p>
 
         </section>
+
+        <section class="admin-listado" id="seccion-usuarios">
+
+            <div class="admin-cabecera-seccion">
+                <h2>Usuarios</h2>
+                <button type="button" id="nuevo-usuario" class="btn-principal">
+                    Nuevo usuario
+                </button>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Correo</th>
+                            <th scope="col">Rol</th>
+                            <th scope="col">Sede / sección</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-usuarios"></tbody>
+                </table>
+            </div>
+
+        </section>
+
 
     </main>
 
@@ -154,32 +187,32 @@
                 <div class="modal-grid">
 
                     <div>
-                        <label>Título</label>
+                        <span class="modal-etiqueta">Título</span>
                         <p id="modal-titulo">—</p>
                     </div>
 
                     <div>
-                        <label>Tipo de solicitud</label>
+                        <span class="modal-etiqueta">Tipo de solicitud</span>
                         <p id="modal-tipo">—</p>
                     </div>
 
                     <div>
-                        <label>Área</label>
+                        <span class="modal-etiqueta">Área</span>
                         <p id="modal-area">—</p>
                     </div>
 
                     <div>
-                        <label>Prioridad</label>
+                        <span class="modal-etiqueta">Prioridad</span>
                         <p id="modal-prioridad">—</p>
                     </div>
 
                     <div>
-                        <label>Estado</label>
+                        <span class="modal-etiqueta">Estado</span>
                         <p id="modal-estado">—</p>
                     </div>
 
                     <div>
-                        <label>Fecha de creación</label>
+                        <span class="modal-etiqueta">Fecha de creación</span>
                         <p id="modal-fecha">—</p>
                     </div>
 
@@ -195,12 +228,12 @@
                 <div class="modal-grid">
 
                     <div>
-                        <label>Remitente</label>
+                        <span class="modal-etiqueta">Remitente</span>
                         <p id="modal-remitente">—</p>
                     </div>
 
                     <div>
-                        <label>Equipo</label>
+                        <span class="modal-etiqueta">Equipo</span>
                         <p id="modal-equipo">—</p>
                     </div>
 
@@ -222,7 +255,7 @@
 
                 <h3>Respuesta del soporte</h3>
 
-                <textarea id="modal-respuesta" rows="4"
+                <textarea id="modal-respuesta" rows="4" aria-label="Respuesta del soporte"
                     placeholder="Escribe aquí la respuesta que recibirá el usuario..."></textarea>
 
             </section>
@@ -232,29 +265,171 @@
 
                 <h3>Notas internas</h3>
 
-                <textarea id="modal-notas" rows="4" placeholder="Añade aquí observaciones internas..."></textarea>
+                <textarea id="modal-notas" rows="4" aria-label="Notas internas"
+                    placeholder="Añade aquí observaciones internas..."></textarea>
 
             </section>
 
             <!-- PIE -->
             <div class="modal-footer">
 
-                
+                <p id="modal-mensaje" role="status" aria-live="polite"></p>
 
                 <button type="button" id="cerrar-modal-footer" class="btn-cerrar-footer">
                     Cerrar
                 </button>
 
-
                 <button type="button" id="guardar-cambios-modal">
                     Guardar cambios
                 </button>
-
 
             </div>
 
         </div>
 
+    </dialog>
+
+    <dialog id="modal-usuario" class="modal-incidencia">
+        <div class="modal-contenido">
+
+            <div class="modal-header">
+                <div>
+                    <h2 id="modal-usuario-titulo">Nuevo usuario</h2>
+                    <p>Estos datos solo son visibles para administración.</p>
+                </div>
+
+                <button type="button" id="cerrar-modal-usuario" class="btn-cerrar-modal"
+                    aria-label="Cerrar ventana">&times;</button>
+            </div>
+
+            <form id="form-usuario">
+
+                <div class="form-usuario-grid">
+
+                    <div class="form-group ancho-completo">
+                        <label for="usuario-nombre">Nombre completo</label>
+                        <input type="text" id="usuario-nombre" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="usuario-email">Correo de empresa</label>
+                        <input type="email" id="usuario-email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="usuario-telefono">Teléfono de empresa</label>
+                        <input type="tel" id="usuario-telefono" placeholder="+34 600 000 000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="usuario-empresa">Empresa</label>
+                        <input type="text" id="usuario-empresa" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="usuario-sede">Sede</label>
+                        <input type="text" id="usuario-sede" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="usuario-seccion">Sección</label>
+                        <input type="text" id="usuario-seccion" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="usuario-equipo">Código de equipo (opcional)</label>
+                        <input type="text" id="usuario-equipo" placeholder="Ej. PC-025">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="usuario-rol">Rol</label>
+                        <select id="usuario-rol" required>
+                            <option value="empleado">Empleado</option>
+                            <option value="cliente">Cliente</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="usuario-password">Contraseña temporal</label>
+                        <input type="text" id="usuario-password" autocomplete="off" aria-describedby="ayuda-password">
+                        <small id="ayuda-password"></small>
+                    </div>
+
+                </div>
+
+                <div class="form-usuario-acciones">
+                    <p id="mensaje-usuario" role="alert" aria-live="polite"></p>
+                    <button type="submit" class="btn-principal">Guardar usuario</button>
+                </div>
+
+            </form>
+
+        </div>
+    </dialog>
+
+    <dialog id="modal-aviso" class="modal-incidencia">
+        <div class="modal-contenido">
+
+            <div class="modal-header">
+                <div>
+                    <h2>Nuevo aviso de proveedor</h2>
+                    <p>Registra mantenimientos, actualizaciones o fallos comunicados por un proveedor.</p>
+                </div>
+
+                <button type="button" id="cerrar-modal-aviso" class="btn-cerrar-modal"
+                    aria-label="Cerrar ventana">&times;</button>
+            </div>
+
+            <form id="form-aviso">
+
+                <div class="form-usuario-grid">
+
+                    <div class="form-group">
+                        <label for="aviso-proveedor">Proveedor</label>
+                        <input type="text" id="aviso-proveedor" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="aviso-contacto">Contacto del proveedor</label>
+                        <input type="text" id="aviso-contacto" placeholder="Correo o teléfono" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="aviso-prioridad">Prioridad</label>
+                        <select id="aviso-prioridad" required>
+                            <option value="">Selecciona una prioridad</option>
+                            <option value="Baja">Baja</option>
+                            <option value="Media">Media</option>
+                            <option value="Alta">Alta</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="aviso-equipo">Sistema o equipo afectado (opcional)</label>
+                        <input type="text" id="aviso-equipo">
+                    </div>
+
+                    <div class="form-group ancho-completo">
+                        <label for="aviso-titulo">Asunto</label>
+                        <input type="text" id="aviso-titulo" required>
+                    </div>
+
+                    <div class="form-group ancho-completo">
+                        <label for="aviso-descripcion">Descripción</label>
+                        <textarea id="aviso-descripcion" rows="4" required></textarea>
+                    </div>
+
+                </div>
+
+                <div class="form-usuario-acciones">
+                    <p id="mensaje-aviso" role="alert" aria-live="polite"></p>
+                    <button type="submit" class="btn-principal">Registrar aviso</button>
+                </div>
+
+            </form>
+
+        </div>
     </dialog>
 
     <script src="admin.js"></script>

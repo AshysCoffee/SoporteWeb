@@ -26,8 +26,50 @@ const NOMBRES_AREAS = {
     proveedores: "Avisos de proveedores"
 };
 
+const NOMBRES_TIPOS = {
+    incidencia: "Incidencia de soporte",
+    aviso_proveedor: "Aviso de proveedor"
+};
+
+// Código secuencial: POM-0001, POM-0002...
+// (provisional: en el backend lo generará el servidor)
+function generarCodigo(incidencias) {
+    const numeros = incidencias
+        .map(item => parseInt(item.codigo.replace("POM-", ""), 10))
+        .filter(numero => !isNaN(numero));
+
+    const siguiente = numeros.length ? Math.max(...numeros) + 1 : 1;
+
+    return "POM-" + String(siguiente).padStart(4, "0");
+}
+
 function nombreArea(clave) {
     return NOMBRES_AREAS[clave] || clave;
+}
+
+// Devuelve el usuario solicitante de una incidencia
+function solicitanteDe(incidencia) {
+
+    const usuario = obtenerUsuarios().find(
+        item => item.id === incidencia.usuario_id
+    );
+
+    return usuario || null;
+}
+
+function nombreSolicitante(incidencia) {
+
+    if (incidencia.tipo === "aviso_proveedor") {
+        return incidencia.proveedor_nombre
+            ? "Proveedor: " + incidencia.proveedor_nombre
+            : "Proveedor";
+    }
+
+    const usuario = solicitanteDe(incidencia);
+
+    return usuario
+        ? usuario.nombre_completo
+        : (incidencia.remitente || "Usuario eliminado");
 }
 
 function guardarIncidencias(incidencias) {
@@ -79,37 +121,37 @@ function mostrarIncidencias() {
         .getElementById("filtro-estado")
         .value;
 
-    
-const areaSeleccionada = document
-    .getElementById("filtro-area")
-    .value;
 
-// Actualizar las opciones del filtro de área
-const filtroArea = document.getElementById("filtro-area");
+    const areaSeleccionada = document
+        .getElementById("filtro-area")
+        .value;
 
-const areaActual = filtroArea.value;
+    // Actualizar las opciones del filtro de área
+    const filtroArea = document.getElementById("filtro-area");
 
-const areasDisponibles = [
-    ...new Set(incidencias.map(item => item.area))
-].sort();
+    const areaActual = filtroArea.value;
 
-filtroArea.replaceChildren();
+    const areasDisponibles = [
+        ...new Set(incidencias.map(item => item.area))
+    ].sort();
 
-const opcionTodas = document.createElement("option");
-opcionTodas.value = "Todas";
-opcionTodas.textContent = "Todas las áreas";
-filtroArea.appendChild(opcionTodas);
+    filtroArea.replaceChildren();
 
-areasDisponibles.forEach(area => {
-    const opcion = document.createElement("option");
-    opcion.value = area;
-    opcion.textContent = nombreArea(area);
-    filtroArea.appendChild(opcion);
-});
+    const opcionTodas = document.createElement("option");
+    opcionTodas.value = "Todas";
+    opcionTodas.textContent = "Todas las áreas";
+    filtroArea.appendChild(opcionTodas);
 
-filtroArea.value = areasDisponibles.includes(areaActual)
-    ? areaActual
-    : "Todas";
+    areasDisponibles.forEach(area => {
+        const opcion = document.createElement("option");
+        opcion.value = area;
+        opcion.textContent = nombreArea(area);
+        filtroArea.appendChild(opcion);
+    });
+
+    filtroArea.value = areasDisponibles.includes(areaActual)
+        ? areaActual
+        : "Todas";
 
 
     tabla.replaceChildren();
@@ -118,34 +160,34 @@ filtroArea.value = areasDisponibles.includes(areaActual)
     actualizarResumen(incidencias);
 
     // Aplicar filtros
-    
-const incidenciasFiltradas = incidencias
-    .filter(incidencia => {
 
-        const coincideEstado =
-            estadoSeleccionado === "Todas" ||
-            incidencia.estado === estadoSeleccionado;
+    const incidenciasFiltradas = incidencias
+        .filter(incidencia => {
 
-        const coincideArea =
-            areaSeleccionada === "Todas" ||
-            incidencia.area === areaSeleccionada;
+            const coincideEstado =
+                estadoSeleccionado === "Todas" ||
+                incidencia.estado === estadoSeleccionado;
 
-        const coincideBusqueda =
-            incidencia.codigo.toLowerCase().includes(textoBusqueda) ||
-            incidencia.titulo.toLowerCase().includes(textoBusqueda) ||
-            incidencia.remitente.toLowerCase().includes(textoBusqueda);
+            const coincideArea =
+                areaSeleccionada === "Todas" ||
+                incidencia.area === areaSeleccionada;
 
-        return coincideEstado && coincideArea && coincideBusqueda;
-    })
-    .sort((a, b) => {
+            const coincideBusqueda =
+                incidencia.codigo.toLowerCase().includes(textoBusqueda) ||
+                incidencia.titulo.toLowerCase().includes(textoBusqueda) ||
+                nombreSolicitante(incidencia).toLowerCase().includes(textoBusqueda);
 
-        const numeroA = parseInt(a.codigo.replace("POM-", ""), 10);
-        const numeroB = parseInt(b.codigo.replace("POM-", ""), 10);
+            return coincideEstado && coincideArea && coincideBusqueda;
+        })
+        .sort((a, b) => {
 
-        return ordenCodigo === "asc"
-            ? numeroA - numeroB
-            : numeroB - numeroA;
-    });
+            const numeroA = parseInt(a.codigo.replace("POM-", ""), 10);
+            const numeroB = parseInt(b.codigo.replace("POM-", ""), 10);
+
+            return ordenCodigo === "asc"
+                ? numeroA - numeroB
+                : numeroB - numeroA;
+        });
 
 
     // Comprobar si existen resultados
@@ -187,6 +229,11 @@ const incidenciasFiltradas = incidencias
         selectorEstado.className = "selector-estado";
         selectorEstado.dataset.codigo = incidencia.codigo;
 
+        selectorEstado.setAttribute(
+            "aria-label",
+            "Estado de la solicitud " + incidencia.codigo
+        );
+
         // Colores según el estado
         const clasesEstado = {
             "Pendiente": "estado-pendiente",
@@ -224,7 +271,7 @@ const incidenciasFiltradas = incidencias
         celdaEstado.appendChild(selectorEstado);
 
         const remitente = document.createElement("td");
-        remitente.textContent = incidencia.remitente;
+        remitente.textContent = nombreSolicitante(incidencia);
 
         fila.append(
             codigo,
@@ -245,6 +292,10 @@ const incidenciasFiltradas = incidencias
         botonDetalle.type = "button";
         botonDetalle.classList.add("btn-ver-detalle");
         botonDetalle.dataset.codigo = incidencia.codigo;
+        botonDetalle.setAttribute(
+            "aria-label",
+            "Ver detalle de " + incidencia.codigo
+        );
 
         celdaAcciones.appendChild(botonDetalle);
         fila.appendChild(celdaAcciones);
@@ -254,10 +305,14 @@ const incidenciasFiltradas = incidencias
 
 function mostrarMensajeModal(texto, esError = false) {
     const mensaje = document.getElementById("modal-mensaje");
+
+    if (!mensaje) {
+        return;
+    }
+
     mensaje.textContent = texto;
     mensaje.classList.toggle("mensaje-error", esError);
 }
-
 // ==========================================
 // MODAL: DETALLE DE INCIDENCIA
 // ==========================================
@@ -287,7 +342,7 @@ function abrirModalIncidencia(codigo) {
         incidencia.titulo || "—";
 
     document.getElementById("modal-tipo").textContent =
-        incidencia.tipo || "—";
+        NOMBRES_TIPOS[incidencia.tipo] || incidencia.tipo || "—";
 
     document.getElementById("modal-area").textContent =
         nombreArea(incidencia.area) || "—";
@@ -298,11 +353,38 @@ function abrirModalIncidencia(codigo) {
     document.getElementById("modal-estado").textContent =
         incidencia.estado || "—";
 
-    document.getElementById("modal-remitente").textContent =
-        incidencia.remitente || "—";
+    const solicitante = solicitanteDe(incidencia);
+
+    if (incidencia.tipo === "aviso_proveedor") {
+
+        document.getElementById("modal-remitente").textContent =
+            "Proveedor: " + (incidencia.proveedor_nombre || "—") +
+            " · " + (incidencia.proveedor_contacto || "—");
+
+    } else {
+
+        document.getElementById("modal-remitente").textContent = solicitante
+            ? solicitante.nombre_completo + " · " +
+            solicitante.email_empresa + " · " +
+            solicitante.telefono_empresa
+            : nombreSolicitante(incidencia);
+    }
+
+    document.getElementById("modal-remitente").textContent = solicitante
+        ? solicitante.nombre_completo + " · " +
+        solicitante.email_empresa + " · " +
+        solicitante.telefono_empresa
+        : nombreSolicitante(incidencia);
+
+    const ubicacion = solicitante
+        ? [solicitante.empresa, solicitante.sede, solicitante.seccion]
+            .filter(Boolean)
+            .join(" / ")
+        : "";
 
     document.getElementById("modal-equipo").textContent =
-        incidencia.equipo_codigo || "No especificado";
+        (incidencia.equipo_codigo || "No especificado") +
+        (ubicacion ? " · " + ubicacion : "");
 
     document.getElementById("modal-descripcion").textContent =
         incidencia.descripcion || "Sin descripción.";
@@ -390,7 +472,7 @@ modalIncidencia.addEventListener("click", function (event) {
 
 document.getElementById("guardar-cambios-modal").addEventListener(
     "click",
-    function() {
+    function () {
 
         // Obtener el código de la incidencia abierta
         const codigo = modalIncidencia.dataset.codigo;
@@ -408,7 +490,7 @@ document.getElementById("guardar-cambios-modal").addEventListener(
         );
 
         if (!incidencia) {
-            mostrarMensajeModal("No se ha encontrado la incidencia.", true);    
+            mostrarMensajeModal("No se ha encontrado la incidencia.", true);
             return;
         }
 
@@ -502,7 +584,7 @@ document.getElementById("filtro-area").addEventListener(
 // Ordenar por código
 document.getElementById("ordenar-codigo").addEventListener(
     "click",
-    function() {
+    function () {
 
         ordenCodigo = ordenCodigo === "desc" ? "asc" : "desc";
 
@@ -518,8 +600,8 @@ document.getElementById("ordenar-codigo").addEventListener(
 const botonCerrarSesion = document.getElementById("cerrar-sesion");
 
 if (botonCerrarSesion) {
-    botonCerrarSesion.addEventListener("click", function() {
-        sessionStorage.removeItem("pompom_sesion_admin");
+    botonCerrarSesion.addEventListener("click", function () {
+        sessionStorage.removeItem(CLAVE_SESION);
 
         sessionStorage.setItem(
             "pompom_mensaje_login",
@@ -530,6 +612,359 @@ if (botonCerrarSesion) {
     });
 }
 
+// ==========================================
+// AVISOS DE PROVEEDOR
+// ==========================================
+
+const modalAviso = document.getElementById("modal-aviso");
+const formularioAviso = document.getElementById("form-aviso");
+
+function mostrarMensajeAviso(texto) {
+    document.getElementById("mensaje-aviso").textContent = texto;
+}
+
+document.getElementById("nuevo-aviso").addEventListener(
+    "click",
+    function () {
+        formularioAviso.reset();
+        mostrarMensajeAviso("");
+        modalAviso.showModal();
+    }
+);
+
+document.getElementById("cerrar-modal-aviso").addEventListener(
+    "click",
+    function () {
+        modalAviso.close();
+    }
+);
+
+formularioAviso.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    const proveedor = document.getElementById("aviso-proveedor").value.trim();
+    const contacto = document.getElementById("aviso-contacto").value.trim();
+    const prioridad = document.getElementById("aviso-prioridad").value;
+    const equipo = document.getElementById("aviso-equipo").value.trim();
+    const titulo = document.getElementById("aviso-titulo").value.trim();
+    const descripcion = document.getElementById("aviso-descripcion").value.trim();
+
+    if (!proveedor || !contacto || !prioridad || !titulo || !descripcion) {
+        mostrarMensajeAviso("Completa todos los campos obligatorios.");
+        return;
+    }
+
+    const incidencias = obtenerIncidencias();
+    const ahora = new Date().toISOString();
+
+    incidencias.push({
+        codigo: generarCodigo(incidencias),
+        tipo: "aviso_proveedor",
+        area: "proveedores",
+        prioridad: prioridad,
+        estado: "Pendiente",
+        usuario_id: null,
+        proveedor_nombre: proveedor,
+        proveedor_contacto: contacto,
+        equipo_codigo: equipo,
+        titulo: titulo,
+        descripcion: descripcion,
+        respuesta_soporte: "",
+        notas_internas: "",
+        fecha_creacion: ahora,
+        fecha_actualizacion: ahora,
+        fecha_resolucion: null
+    });
+
+    guardarIncidencias(incidencias);
+
+    modalAviso.close();
+    mostrarIncidencias();
+});
+
+// ==========================================
+// USUARIOS
+// ==========================================
+
+const NOMBRES_ROLES = {
+    empleado: "Empleado",
+    cliente: "Cliente",
+    admin: "Administrador"
+};
+
+const modalUsuario = document.getElementById("modal-usuario");
+const formularioUsuario = document.getElementById("form-usuario");
+
+function crearCelda(texto) {
+    const celda = document.createElement("td");
+    celda.textContent = texto || "—";
+    return celda;
+}
+
+function mostrarMensajeUsuario(texto) {
+    document.getElementById("mensaje-usuario").textContent = texto;
+}
+
+function mostrarUsuarios() {
+
+    const usuarios = obtenerUsuarios();
+    const sesion = obtenerUsuarioSesion();
+    const tabla = document.getElementById("tabla-usuarios");
+
+    tabla.replaceChildren();
+
+    usuarios.forEach(usuario => {
+
+        const fila = document.createElement("tr");
+
+        const lugar = [usuario.sede, usuario.seccion]
+            .filter(Boolean)
+            .join(" / ");
+
+        // Estado
+        const celdaEstado = document.createElement("td");
+        const etiqueta = document.createElement("span");
+
+        etiqueta.className = usuario.activo
+            ? "etiqueta-activo"
+            : "etiqueta-inactivo";
+
+        etiqueta.textContent = usuario.activo ? "Activo" : "Desactivado";
+        celdaEstado.appendChild(etiqueta);
+
+        // Acciones
+        const celdaAcciones = document.createElement("td");
+
+        const botonEditar = document.createElement("button");
+        botonEditar.type = "button";
+        botonEditar.className = "btn-secundario";
+        botonEditar.textContent = "Editar";
+        botonEditar.dataset.accion = "editar";
+        botonEditar.dataset.id = usuario.id;
+
+        const botonEstado = document.createElement("button");
+        botonEstado.type = "button";
+        botonEstado.className = "btn-secundario";
+        botonEstado.textContent = usuario.activo ? "Desactivar" : "Activar";
+        botonEstado.dataset.accion = "alternar";
+        botonEstado.dataset.id = usuario.id;
+
+        // Un administrador no puede desactivar su propia cuenta
+        if (sesion && sesion.id === usuario.id) {
+            botonEstado.disabled = true;
+            botonEstado.title = "No puedes desactivar tu propia cuenta.";
+        }
+
+        celdaAcciones.append(botonEditar, botonEstado);
+
+        fila.append(
+            crearCelda(usuario.nombre_completo),
+            crearCelda(usuario.email_empresa),
+            crearCelda(NOMBRES_ROLES[usuario.rol] || usuario.rol),
+            crearCelda(lugar),
+            celdaEstado,
+            celdaAcciones
+        );
+
+        tabla.appendChild(fila);
+    });
+}
+
+// id = null para crear; un número para editar
+function abrirModalUsuario(id) {
+
+    formularioUsuario.reset();
+    mostrarMensajeUsuario("");
+
+    const campoPassword = document.getElementById("usuario-password");
+    const ayuda = document.getElementById("ayuda-password");
+    const titulo = document.getElementById("modal-usuario-titulo");
+
+    if (id === null) {
+
+        modalUsuario.dataset.id = "";
+        titulo.textContent = "Nuevo usuario";
+        campoPassword.required = true;
+        ayuda.textContent =
+            "Mínimo 8 caracteres. El usuario deberá cambiarla en su primer acceso.";
+
+    } else {
+
+        const usuario = obtenerUsuarios().find(item => item.id === id);
+
+        if (!usuario) {
+            return;
+        }
+
+        modalUsuario.dataset.id = String(id);
+        titulo.textContent = "Editar usuario";
+
+        document.getElementById("usuario-nombre").value = usuario.nombre_completo;
+        document.getElementById("usuario-email").value = usuario.email_empresa;
+        document.getElementById("usuario-telefono").value = usuario.telefono_empresa;
+        document.getElementById("usuario-empresa").value = usuario.empresa;
+        document.getElementById("usuario-sede").value = usuario.sede;
+        document.getElementById("usuario-seccion").value = usuario.seccion;
+        document.getElementById("usuario-equipo").value = usuario.equipo_codigo || "";
+        document.getElementById("usuario-rol").value = usuario.rol;
+
+        campoPassword.required = false;
+        ayuda.textContent =
+            "Déjala vacía para no cambiarla. Si escribes una, será temporal y deberá cambiarse en el siguiente acceso.";
+    }
+
+    modalUsuario.showModal();
+}
+
+// Botón «Nuevo usuario»
+document.getElementById("nuevo-usuario").addEventListener(
+    "click",
+    function () {
+        abrirModalUsuario(null);
+    }
+);
+
+// Cerrar el modal de usuario
+document.getElementById("cerrar-modal-usuario").addEventListener(
+    "click",
+    function () {
+        modalUsuario.close();
+    }
+);
+
+// Editar o activar/desactivar desde la tabla
+document.getElementById("tabla-usuarios").addEventListener(
+    "click",
+    function (event) {
+
+        const boton = event.target.closest("button[data-accion]");
+
+        if (!boton) {
+            return;
+        }
+
+        const id = parseInt(boton.dataset.id, 10);
+
+        if (boton.dataset.accion === "editar") {
+            abrirModalUsuario(id);
+            return;
+        }
+
+        if (boton.dataset.accion === "alternar") {
+
+            const usuarios = obtenerUsuarios();
+            const usuario = usuarios.find(item => item.id === id);
+            const sesion = obtenerUsuarioSesion();
+
+            if (!usuario || (sesion && sesion.id === id)) {
+                return;
+            }
+
+            usuario.activo = !usuario.activo;
+            usuario.fecha_actualizacion = new Date().toISOString();
+
+            guardarUsuarios(usuarios);
+            mostrarUsuarios();
+        }
+    }
+);
+
+// Guardar (crear o editar)
+formularioUsuario.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    const idEdicion = modalUsuario.dataset.id
+        ? parseInt(modalUsuario.dataset.id, 10)
+        : null;
+
+    const datos = {
+        nombre_completo: document.getElementById("usuario-nombre").value.trim(),
+        email_empresa: document.getElementById("usuario-email").value.trim(),
+        telefono_empresa: document.getElementById("usuario-telefono").value.trim(),
+        empresa: document.getElementById("usuario-empresa").value.trim(),
+        sede: document.getElementById("usuario-sede").value.trim(),
+        seccion: document.getElementById("usuario-seccion").value.trim(),
+        equipo_codigo: document.getElementById("usuario-equipo").value.trim(),
+        rol: document.getElementById("usuario-rol").value
+    };
+
+    const password = document.getElementById("usuario-password").value;
+
+    const usuarios = obtenerUsuarios();
+    const sesion = obtenerUsuarioSesion();
+
+    // Correo único
+    const correoRepetido = usuarios.some(
+        item =>
+            item.id !== idEdicion &&
+            item.email_empresa.toLowerCase() === datos.email_empresa.toLowerCase()
+    );
+
+    if (correoRepetido) {
+        mostrarMensajeUsuario("Ya existe un usuario con ese correo.");
+        return;
+    }
+
+    if (!/^\+?[\d\s-]{6,20}$/.test(datos.telefono_empresa)) {
+        mostrarMensajeUsuario("Introduce un teléfono válido.");
+        return;
+    }
+
+    if ((idEdicion === null || password) && password.length < 8) {
+        mostrarMensajeUsuario(
+            "La contraseña temporal debe tener al menos 8 caracteres."
+        );
+        return;
+    }
+
+    // Un administrador no puede quitarse a sí mismo el rol
+    if (sesion && idEdicion === sesion.id && datos.rol !== "admin") {
+        mostrarMensajeUsuario(
+            "No puedes quitarte a ti mismo el rol de administrador."
+        );
+        return;
+    }
+
+    const ahora = new Date().toISOString();
+
+    if (idEdicion === null) {
+
+        usuarios.push({
+            id: generarIdUsuario(usuarios),
+            ...datos,
+            activo: true,
+            password_provisional: password,
+            debe_cambiar_password: true,
+            fecha_creacion: ahora,
+            fecha_actualizacion: ahora,
+            ultimo_acceso: null
+        });
+
+    } else {
+
+        const usuario = usuarios.find(item => item.id === idEdicion);
+
+        if (!usuario) {
+            mostrarMensajeUsuario("No se ha encontrado el usuario.");
+            return;
+        }
+
+        Object.assign(usuario, datos);
+        usuario.fecha_actualizacion = ahora;
+
+        if (password) {
+            usuario.password_provisional = password;
+            usuario.debe_cambiar_password = true;
+        }
+    }
+
+    guardarUsuarios(usuarios);
+
+    modalUsuario.close();
+    mostrarUsuarios();
+});
 
 // ==========================================
 // INICIALIZAR PANEL
@@ -537,3 +972,4 @@ if (botonCerrarSesion) {
 
 // Cargar las incidencias al abrir la página
 mostrarIncidencias();
+mostrarUsuarios();

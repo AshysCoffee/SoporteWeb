@@ -1,3 +1,10 @@
+@font-face {
+    font-family: "Nunito";
+    src: url("assets/fonts/Nunito.ttf") format("truetype");
+    font-weight: 200 1000;
+    font-style: normal;
+    font-display: swap;
+}
 
 * {
     box-sizing: border-box;
@@ -7,13 +14,20 @@
 
 body {
     min-height: 100vh;
-    font-family: Arial, sans-serif;
-    background-color: #FFF9EF;
-    color: #5C4033;
+    font-family: "Nunito", "Segoe UI", system-ui, Arial, sans-serif;
+    background-color: #FBF2CF;
+    color: #3B2314;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
 }
 
 .login-contenedor {
@@ -135,4 +149,9 @@ body {
     .login-marca h1 {
         font-size: 21px;
     }
+}
+
+.login-marca img {
+    display: block;
+    margin: 0 auto 12px;
 }

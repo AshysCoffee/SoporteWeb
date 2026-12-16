@@ -10,6 +10,8 @@
     <title>Soporte Técnico Pompom</title>
 
     <link rel="stylesheet" href="styles.css">
+    <script src="usuarios.js"></script>
+    <script src="auth-guard.js" data-roles="empleado,cliente"></script>
 </head>
 
 <body>
@@ -17,14 +19,25 @@
     <!-- CABECERA -->
     <header>
         <div class="container">
-            <h1>Soporte Técnico Pompom</h1>
 
-            <nav>
+            <a class="marca" href="#inicio">
+                <img src="assets/images/logo.svg" alt="" width="42" height="42">
+                <h1>Soporte Técnico Pompom</h1>
+            </a>
+
+            <button type="button" class="btn-menu" id="btn-menu" aria-expanded="false" aria-controls="menu-principal"
+                aria-label="Abrir menú">
+                <span class="btn-menu-barras" aria-hidden="true"></span>
+            </button>
+
+            <nav id="menu-principal">
                 <a href="#inicio">Inicio</a>
                 <a href="#nueva-incidencia">Nueva incidencia</a>
-                <a href="#consultar-ticket">Consultar ticket</a>
-                <a href="login.html">Acceso admin</a>
+                <a href="#mis-incidencias">Mis incidencias</a>
+                <span id="nombre-usuario"></span>
+                <button type="button" id="cerrar-sesion">Cerrar sesión</button>
             </nav>
+
         </div>
     </header>
 
@@ -33,8 +46,8 @@
 
         <!-- BIENVENIDA -->
         <section id="inicio">
-            <h2>Bienvenido al soporte técnico</h2>
-            <p>Estamos aquí para ayudarte. Comunica tus incidencias técnicas y consulta su estado.</p>
+            <h2 id="saludo">Bienvenido al soporte técnico</h2>
+            <p id="frase-saludo">Cuéntanos qué ocurre y sigue el estado de tus solicitudes desde aquí.</p>
         </section>
 
         <!-- NUEVA INCIDENCIA -->
@@ -52,28 +65,21 @@
             <form id="form-incidencia">
 
                 <!-- TIPO DE SOLICITUD -->
-                <div class="form-group">
-                    <label for="tipo">Tipo de solicitud</label>
-
-                    <select id="tipo" name="tipo" required>
-                        <option value="">Selecciona una opción</option>
-                        <option value="incidencia">Incidencia de soporte</option>
-                        <option value="aviso_proveedor">Aviso de proveedor</option>
-                    </select>
-                </div>
+                <p id="enviando-como" class="aviso-remitente"></p>
 
                 <!-- ÁREA -->
                 <div class="form-group">
                     <label for="area">Área afectada</label>
 
-                    <select id="area" name="area" required>
+                    <select id="area" name="area" required aria-describedby="descripcion-area">
                         <option value="">Selecciona un área</option>
                         <option value="hardware">Hardware y equipamiento</option>
                         <option value="software">Software y aplicaciones</option>
                         <option value="redes">Redes y conectividad</option>
                         <option value="cuentas">Cuentas y permisos</option>
-                        <option value="proveedores">Avisos de proveedores</option>
                     </select>
+
+                    <small id="descripcion-area" aria-live="polite"></small>
                 </div>
 
                 <!-- PRIORIDAD -->
@@ -88,22 +94,9 @@
                     </select>
                 </div>
 
-                <!-- REMITENTE -->
-                <div class="form-group">
-                    <label for="remitente">Nombre completo</label>
-                    <input type="text" id="remitente" name="remitente" placeholder="Tu nombre" required>
-                </div>
-
-                <!-- CORREO ELECTRÓNICO -->
-                <div class="form-group">
-                    <label for="correo">Correo electrónico</label>
-                    <input type="email" id="correo" name="correo" placeholder="Tu correo electrónico" required>
-                </div>
-
                 <!-- EQUIPO -->
                 <div class="form-group">
                     <label for="equipo_codigo">Código del equipo (opcional)</label>
-
                     <input type="text" id="equipo_codigo" name="equipo_codigo" placeholder="Ej. PC-025">
                 </div>
 
@@ -134,54 +127,15 @@
         </section>
 
 
-        <!-- CONSULTAR TICKET -->
+        <!-- MIS INCIDENCIAS -->
+        <section id="mis-incidencias">
 
-        <!-- CONSULTAR TICKET -->
-        <section id="consultar-ticket">
-
-            <h2>Consultar estado de mi solicitud</h2>
-
-            <p>
-                Introduce tu código de seguimiento para conocer
-                el estado actual de tu incidencia.
-            </p>
-
-            <form id="form-consulta">
-
-                <div class="form-group">
-                    <label for="codigo-ticket">Código de seguimiento</label>
-
-                    <input type="text" id="codigo-ticket" name="codigo" placeholder="Ej. 0024" inputmode="numeric"
-                        maxlength="8" required aria-describedby="ayuda-codigo">
-
-                    <small id="ayuda-codigo">Escribe solo los 4 números de tu código (el prefijo POM- se añade
-                        solo).</small>
-                </div>
-
-                <button type="submit">
-                    Consultar solicitud
-                </button>
-
-            </form>
-
-            <!-- AQUÍ MOSTRAREMOS EL RESULTADO -->
-            <div id="resultado-ticket" aria-live="polite"></div>
+            <h2>Mis incidencias</h2>
+            <p>Aquí puedes seguir el estado de las solicitudes que has enviado.</p>
+            <div id="lista-mis-incidencias" aria-live="polite"></div>
 
         </section>
 
-
-        <!-- ÁREAS DE SOPORTE -->
-        <section id="areas-soporte">
-            <h2>Nuestras áreas de soporte</h2>
-
-            <div>
-                <h3>Hardware y equipamiento</h3>
-                <h3>Software y aplicaciones</h3>
-                <h3>Redes y conectividad</h3>
-                <h3>Cuentas y permisos</h3>
-                <h3>Avisos de proveedores</h3>
-            </div>
-        </section>
     </main>
 
     <!-- PIE DE PÁGINA -->

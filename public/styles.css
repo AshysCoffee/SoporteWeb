@@ -1,3 +1,10 @@
+@font-face {
+    font-family: "Nunito";
+    src: url("assets/fonts/Nunito.ttf") format("truetype");
+    font-weight: 200 1000;
+    font-style: normal;
+    font-display: swap;
+}   
 
 /* =================================
    1. VARIABLES DE COLOR
@@ -35,10 +42,17 @@ html {
 }
 
 body {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: "Nunito", "Segoe UI", system-ui, Arial, sans-serif;
     background-color: var(--bg-cream-light);
     color: var(--text-primary);
     line-height: 1.6;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
 }
 
 .container {
@@ -118,21 +132,6 @@ section p {
 /* =================================
    5. ÁREAS DE SOPORTE
 ================================= */
-
-#areas-soporte div {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 15px;
-    margin-top: 25px;
-}
-
-#areas-soporte h3 {
-    background-color: var(--bg-pink-light);
-    padding: 20px;
-    border-radius: 12px;
-    text-align: center;
-    font-size: 16px;
-}
 
 /* =================================
    6. PIE DE PÁGINA
@@ -321,4 +320,227 @@ button:focus-visible,
 nav a:focus-visible {
     outline: 3px solid var(--text-secondary);
     outline-offset: 2px;
+}
+
+/* =================================
+   11. USUARIO CON SESIÓN
+================================= */
+
+#nombre-usuario {
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+nav button#cerrar-sesion {
+    background-color: var(--accent-duck);
+    color: var(--text-dark-contrast);
+    border: none;
+    padding: 9px 15px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+nav button#cerrar-sesion:hover {
+    background-color: var(--accent-duck-border);
+}
+
+nav {
+    align-items: center;
+}
+
+.aviso-remitente {
+    margin-bottom: 20px;
+    padding: 12px 15px;
+    background-color: var(--bg-cream-light);
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+/* =================================
+   12. MIS INCIDENCIAS
+================================= */
+
+#lista-mis-incidencias {
+    margin-top: 25px;
+    display: grid;
+    gap: 15px;
+}
+
+.tarjeta-incidencia {
+    padding: 20px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background-color: var(--bg-surface);
+}
+
+.tarjeta-incidencia-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 12px;
+}
+
+.tarjeta-incidencia h3 {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.tarjeta-incidencia p {
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+.etiqueta-estado {
+    flex-shrink: 0;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    border: 1px solid transparent;
+}
+
+.etiqueta-estado.estado-pendiente {
+    background-color: #FFF0B3;
+    border-color: #E5B93F;
+    color: #80621A;
+}
+
+.etiqueta-estado.estado-proceso {
+    background-color: #DCEBFA;
+    border-color: #75A9DF;
+    color: #245A8D;
+}
+
+.etiqueta-estado.estado-resuelta {
+    background-color: #DDF2DF;
+    border-color: #83BE88;
+    color: #286334;
+}
+
+.respuesta-soporte {
+    margin-top: 12px !important;
+    padding: 12px;
+    background-color: var(--bg-cream-light);
+    border-radius: 9px;
+}
+
+/* =================================
+   13. MARCA Y MENÚ MÓVIL
+================================= */
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    text-decoration: none;
+    color: inherit;
+}
+
+.btn-menu {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--accent-duck);
+    cursor: pointer;
+}
+
+.btn-menu:hover {
+    background-color: var(--accent-duck-border);
+}
+
+.btn-menu-barras,
+.btn-menu-barras::before,
+.btn-menu-barras::after {
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    background-color: var(--text-dark-contrast);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-menu-barras {
+    display: block;
+    position: relative;
+}
+
+.btn-menu-barras::before,
+.btn-menu-barras::after {
+    content: "";
+    position: absolute;
+    left: 0;
+}
+
+.btn-menu-barras::before { top: -7px; }
+.btn-menu-barras::after  { top: 7px; }
+
+/* Icono de cierre (X) con el menú abierto */
+.btn-menu[aria-expanded="true"] .btn-menu-barras {
+    background-color: transparent;
+}
+
+.btn-menu[aria-expanded="true"] .btn-menu-barras::before {
+    top: 0;
+    transform: rotate(45deg);
+}
+
+.btn-menu[aria-expanded="true"] .btn-menu-barras::after {
+    top: 0;
+    transform: rotate(-45deg);
+}
+
+@media (max-width: 768px) {
+
+    header .container {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+        gap: 12px;
+    }
+
+    .marca h1 {
+        font-size: 19px;
+    }
+
+    .btn-menu {
+        display: flex;
+    }
+
+    #menu-principal {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+    }
+
+    #menu-principal.abierto {
+        display: flex;
+    }
+
+    #menu-principal a,
+    #nombre-usuario {
+        padding: 12px 4px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 16px;
+    }
+
+    nav button#cerrar-sesion {
+        width: 100%;
+        margin-top: 10px;
+        padding: 12px;
+    }
+}
+
+#descripcion-area {
+    min-height: 1.4em;
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--text-secondary);
 }

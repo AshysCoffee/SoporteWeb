@@ -24,9 +24,9 @@ function entrarSegunRol(usuario) {
 
     sessionStorage.setItem(CLAVE_SESION, String(usuario.id));
 
-    window.location.href = usuario.rol === "admin"
-        ? "admin.html"
-        : "index.html";
+    window.location.replace(
+        usuario.rol === "admin" ? "admin.html" : "index.html"
+    );
 }
 
 formularioLogin.addEventListener("submit", function (event) {
@@ -104,4 +104,11 @@ formularioCambio.addEventListener("submit", function (event) {
     guardarUsuarios(usuarios);
 
     entrarSegunRol(registro);
-});S
+});
+
+
+window.addEventListener("pageshow", function (event) {
+    if (event.persisted && obtenerUsuarioSesion()) {
+        window.location.reload();
+    }
+});

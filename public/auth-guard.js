@@ -1,14 +1,3 @@
-const sesionAdmin = sessionStorage.getItem("pompom_sesion_admin");
-
-if (sesionAdmin !== "activa") {
-    sessionStorage.setItem(
-        "pompom_mensaje_login",
-        "Tu sesión ha finalizado o necesitas iniciar sesión para acceder."
-    );
-
-    window.location.replace("login.html");
-}
-
 (function () {
 
     const rolesPermitidos = (document.currentScript.dataset.roles || "")
@@ -35,9 +24,10 @@ if (sesionAdmin !== "activa") {
         );
     }
 
-    // Si se vuelve con el botón «atrás» tras cerrar sesión, se revalida
+    // Si la página se restaura desde la memoria del navegador (botón «atrás»),
+    // se recarga para que el guard vuelva a comprobar la sesión
     window.addEventListener("pageshow", function (event) {
-        if (event.persisted && !obtenerUsuarioSesion()) {
+        if (event.persisted) {
             window.location.reload();
         }
     });
