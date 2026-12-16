@@ -69,29 +69,40 @@ function asegurarAdminInicial() {
     guardarUsuarios(usuarios);
 }
 
-async function inicializarDatosDemo() {
-    if (localStorage.getItem(CLAVE_USUARIOS) || localStorage.getItem("pompom_incidencias")) {
-        asegurarAdminInicial();
-        return;
+
+let promesaInicializacionDemo = null;
+
+function inicializarDatosDemo() {
+    if (promesaInicializacionDemo) {
+        return promesaInicializacionDemo;
     }
 
-    try {
-        const respuesta = await fetch("pompom-mockdata.json");
-        if (respuesta.ok) {
-            const datos = await respuesta.json();
-            if (Array.isArray(datos.usuarios)) {
-                guardarUsuarios(datos.usuarios);
-            }
-            if (Array.isArray(datos.incidencias)) {
-                localStorage.setItem("pompom_incidencias", JSON.stringify(datos.incidencias));
-            }
+    promesaInicializacionDemo = (async () => {
+        if (localStorage.getItem(CLAVE_USUARIOS) || localStorage.getItem("pompom_incidencias")) {
+            asegurarAdminInicial();
             return;
         }
-    } catch (error) {
-        console.warn("No se pudo cargar mockdata.json:", error);
-    }
 
-    asegurarAdminInicial();
+        try {
+            const respuesta = await fetch("pompom-mockdata.json");
+            if (respuesta.ok) {
+                const datos = await respuesta.json();
+                if (Array.isArray(datos.usuarios) && datos.usuarios.length > 0) {
+                    guardarUsuarios(datos.usuarios);
+                }
+                if (Array.isArray(datos.incidencias)) {
+                    localStorage.setItem("pompom_incidencias", JSON.stringify(datos.incidencias));
+                }
+                return;
+            }
+        } catch (error) {
+            console.warn("No se pudo cargar pompom-mockdata.json:", error);
+        }
+
+        asegurarAdminInicial();
+    })();
+
+    return promesaInicializacionDemo;
 }
 
 inicializarDatosDemo();
