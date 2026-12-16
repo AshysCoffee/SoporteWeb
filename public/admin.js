@@ -971,5 +971,7 @@ formularioUsuario.addEventListener("submit", function (event) {
 // ==========================================
 
 // Cargar las incidencias al abrir la página
-mostrarIncidencias();
-mostrarUsuarios();
+inicializarDatosDemo().then(() => {
+    mostrarIncidencias();
+    mostrarUsuarios();
+});

@@ -29,8 +29,10 @@ function entrarSegunRol(usuario) {
     );
 }
 
-formularioLogin.addEventListener("submit", function (event) {
+formularioLogin.addEventListener("submit", async function (event) {
     event.preventDefault();
+
+    await inicializarDatosDemo();
 
     const correo = document
         .getElementById("usuario")
