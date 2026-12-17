@@ -544,3 +544,12 @@ nav {
     font-size: 14px;
     color: var(--text-secondary);
 }
+
+
+.banda-demo {
+    padding: 6px 10px;
+    background-color: var(--text-primary);
+    color: var(--bg-cream-light);
+    font-size: 13px;
+    text-align: center;
+}

@@ -967,6 +967,78 @@ formularioUsuario.addEventListener("submit", function (event) {
 });
 
 // ==========================================
+// RESTAURAR DATOS DE DEMOSTRACIÓN
+// ==========================================
+
+const modalRestaurar = document.getElementById("modal-restaurar");
+
+function mostrarMensajeRestaurar(texto) {
+    document.getElementById("mensaje-restaurar").textContent = texto;
+}
+
+document.getElementById("restaurar-demo").addEventListener(
+    "click",
+    function () {
+        mostrarMensajeRestaurar("");
+        modalRestaurar.showModal();
+    }
+);
+
+["cerrar-modal-restaurar", "cancelar-restaurar"].forEach(id => {
+    document.getElementById(id).addEventListener("click", function () {
+        modalRestaurar.close();
+    });
+});
+
+document.getElementById("confirmar-restaurar").addEventListener(
+    "click",
+    async function () {
+
+        try {
+            const respuesta = await fetch(
+                "pompom-mockdata.json",
+                { cache: "no-store" }
+            );
+
+            if (!respuesta.ok) {
+                throw new Error("No se pudo leer el archivo de datos.");
+            }
+
+            const datos = await respuesta.json();
+
+            if (!Array.isArray(datos.usuarios) || !Array.isArray(datos.incidencias)) {
+                throw new Error("El archivo de datos no tiene el formato esperado.");
+            }
+
+            guardarUsuarios(datos.usuarios);
+            guardarIncidencias(datos.incidencias);
+
+        } catch (error) {
+            console.error("Error al restaurar los datos:", error);
+            mostrarMensajeRestaurar(
+                "No se han podido restaurar los datos. Inténtalo de nuevo."
+            );
+            return;
+        }
+
+        // Si el administrador actual ya no existe, hay que volver a iniciar sesión
+        if (!obtenerUsuarioSesion()) {
+            sessionStorage.setItem(
+                "pompom_mensaje_login",
+                "Datos restaurados. Inicia sesión de nuevo."
+            );
+            window.location.replace("login.html");
+            return;
+        }
+
+        modalRestaurar.close();
+        mostrarIncidencias();
+        mostrarUsuarios();
+    }
+);
+
+
+// ==========================================
 // INICIALIZAR PANEL
 // ==========================================
 

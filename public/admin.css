@@ -678,7 +678,8 @@ body>header nav a {
 }
 
 #mensaje-usuario,
-#mensaje-aviso{
+#mensaje-aviso,
+#mensaje-restaurar {
     margin-right: auto;
     font-size: 14px;
     color: #B3261E;
@@ -712,4 +713,12 @@ body>header nav a {
     color: var(--text-muted);
     font-size: 13px;
     font-weight: bold;
+}
+
+.texto-confirmacion {
+    padding: 20px 0;
+}
+
+#restaurar-demo {
+    margin-top: 12px;
 }

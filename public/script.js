@@ -389,6 +389,9 @@ function mostrarMisIncidencias() {
 
 mostrarMisIncidencias();
 
+//=========================================
+//DEPURACIÓN: Mostrar todas las incidencias en la consola
+//=========================================
 /*function mostrarTodasLasIncidencias() {
     const incidencias = obtenerIncidencias();
 
