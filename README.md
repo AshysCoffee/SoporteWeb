@@ -4,7 +4,7 @@ Aplicación web de gestión de incidencias de soporte técnico. Los **empleados*
 
 > **Versión de demostración.** Esta versión funciona solo en el navegador, con datos **ficticios** guardados en `localStorage`. No hay servidor ni base de datos todavía, así que **no debe usarse con datos reales**. Ver [Estado del proyecto](#estado-del-proyecto).
 
-**Demo en línea:** `https://TU-USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/`
+**Demo en línea:** [Soporte técnico Pompom](https://ashyscoffee.github.io/SoporteWeb)
 
 ## Qué incluye
 
