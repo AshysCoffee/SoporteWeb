@@ -80,9 +80,11 @@ function pintarSupervision() {
     const texto = q("sup-buscar").value.trim().toLowerCase();
     const estado = q("sup-estado").value;
     const tecnico = q("sup-tecnico").value;
+    const prioridad = q("sup-prioridad").value;
 
     const lista = obtenerIncidenciasDatos()
-        .filter(i => estado === "Todas" || esAbierta(i))
+        .filter(i => estado === "Abiertas" ? esAbierta(i) : estadoCoincide(i.estado, estado))
+        .filter(i => prioridad === "Todas" || i.prioridad === prioridad)
         .filter(i => tecnico === "Todos" ||
             (tecnico === "Ninguno" ? i.tecnico_asignado_id === null : String(i.tecnico_asignado_id) === tecnico))
         .filter(i => !texto ||
@@ -106,6 +108,47 @@ function pintarSupervision() {
         "</tr>"
     ).join("");
     q("vacio-supervision").style.display = lista.length ? "none" : "block";
+    marcarTarjetaResponsable();
+}
+
+// ---------- Tarjetas de resumen ----------
+// Cada tarjeta lleva a la pestaña y al filtro que muestran exactamente sus incidencias.
+
+let pestanaActual = "panel-cola";
+let seleccionarPestana = null;
+
+const FILTROS_TARJETA = {
+    escaladas: { estado: "Escalada", prioridad: "Todas" },
+    "en-curso": { estado: "grupo:en-curso", prioridad: "Todas" },
+    alta: { estado: "Abiertas", prioridad: "Alta" }
+};
+
+// Deduce qué tarjeta corresponde a la vista actual (o ninguna)
+function marcarTarjetaResponsable() {
+    let activa = null;
+    if (pestanaActual === "panel-cola") activa = "cola";
+    else if (pestanaActual === "panel-equipo") activa = "equipo";
+    else if (!q("sup-buscar").value.trim() && q("sup-tecnico").value === "Todos") {
+        activa = Object.keys(FILTROS_TARJETA).find(clave =>
+            FILTROS_TARJETA[clave].estado === q("sup-estado").value &&
+            FILTROS_TARJETA[clave].prioridad === q("sup-prioridad").value) || null;
+    }
+    marcarTarjetaActiva(q("resumen-tarjetas"), activa);
+}
+
+function pulsarTarjeta(filtro) {
+    let panel = "panel-supervision";
+    if (filtro === "cola") panel = "panel-cola";
+    else if (filtro === "equipo") panel = "panel-equipo";
+    else {
+        q("sup-buscar").value = "";
+        q("sup-tecnico").value = "Todos";
+        q("sup-estado").value = FILTROS_TARJETA[filtro].estado;
+        q("sup-prioridad").value = FILTROS_TARJETA[filtro].prioridad;
+        pintarSupervision();
+    }
+    seleccionarPestana(panel);
+    desplazarHasta(q("pestanas"));
 }
 
 // ---------- Equipo ----------
@@ -269,11 +312,16 @@ q("mg-form-comentario").addEventListener("submit", function (e) {
 q("sup-buscar").addEventListener("input", pintarSupervision);
 q("sup-estado").addEventListener("change", pintarSupervision);
 q("sup-tecnico").addEventListener("change", pintarSupervision);
+q("sup-prioridad").addEventListener("change", pintarSupervision);
 
 modalGestion.addEventListener("close", refrescarTodo);
 activarCierreModal(modalGestion, q("mg-cerrar"), q("mg-cerrar-pie"));
 activarCierreSesionEquipo();
-activarPestanas(q("pestanas"));
+seleccionarPestana = activarPestanas(q("pestanas"), function (id) {
+    pestanaActual = id;
+    marcarTarjetaResponsable();
+});
+activarTarjetasFiltro(q("resumen-tarjetas"), pulsarTarjeta);
 
 inicializarDatosDemo().then(() => {
     responsable = obtenerUsuarioSesion();

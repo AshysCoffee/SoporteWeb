@@ -64,7 +64,7 @@ function mostrarConfirmacion(incidencia) {
 
   const aviso = document.createElement("p");
   aviso.textContent =
-    "Guarda este código para consultar el estado de tu solicitud.";
+    "Puedes seguir su estado en «Mis incidencias».";
 
   const botonCopiar = document.createElement("button");
   botonCopiar.type = "button";
@@ -355,14 +355,9 @@ function mostrarMisIncidencias() {
     estado.className = "etiqueta-estado";
     estado.textContent = incidencia.estado;
 
-    const clasesEstado = {
-      Pendiente: "estado-pendiente",
-      "En proceso": "estado-proceso",
-      Resuelta: "estado-resuelta",
-    };
-
-    if (clasesEstado[incidencia.estado]) {
-      estado.classList.add(clasesEstado[incidencia.estado]);
+    // Clases de los 8 estados, definidas en datos.js
+    if (CLASES_ESTADO[incidencia.estado]) {
+      estado.classList.add(CLASES_ESTADO[incidencia.estado]);
     }
 
     cabecera.append(titulo, estado);
@@ -385,24 +380,251 @@ function mostrarMisIncidencias() {
       tarjeta.appendChild(respuesta);
     }
 
+    if (incidencia.estado === "Pendiente del usuario") {
+      const aviso = document.createElement("p");
+      aviso.className = "aviso-espera-usuario";
+      aviso.textContent =
+        "El equipo de soporte necesita más información. Respóndele en la conversación de abajo.";
+      tarjeta.appendChild(aviso);
+    }
+
+    tarjeta.appendChild(crearBloqueConversacion(incidencia, usuario));
+
+    const bloqueValoracion = crearBloqueValoracion(incidencia);
+    if (bloqueValoracion) {
+      tarjeta.appendChild(bloqueValoracion);
+    }
+
     contenedor.appendChild(tarjeta);
   });
 
 }
+
+// Mensaje pendiente de mostrar en una tarjeta tras volver a pintar la lista
+let mensajeTarjeta = null;
+
+function crearMensajeTarjeta(codigo) {
+  const mensaje = document.createElement("p");
+  mensaje.className = "mensaje-tarjeta";
+  mensaje.setAttribute("role", "status");
+
+  if (mensajeTarjeta && mensajeTarjeta.codigo === codigo) {
+    mensaje.textContent = mensajeTarjeta.texto;
+    mensaje.classList.add(mensajeTarjeta.tipo);
+    mensajeTarjeta = null;
+  }
+
+  return mensaje;
+}
+
+// Comentarios públicos (nunca los internos) y formulario de respuesta
+function crearBloqueConversacion(incidencia, usuario) {
+  const bloque = document.createElement("div");
+  bloque.className = "bloque-tarjeta";
+
+  const titulo = document.createElement("h4");
+  titulo.textContent = "Conversación con soporte";
+  bloque.appendChild(titulo);
+
+  const comentarios = comentariosDe(incidencia.codigo, false);
+
+  if (comentarios.length) {
+    const lista = document.createElement("ul");
+    lista.className = "lista-conversacion";
+
+    comentarios.forEach((comentario) => {
+      const propio = comentario.autor_id === usuario.id;
+      const elemento = document.createElement("li");
+      if (propio) {
+        elemento.classList.add("propio");
+      }
+
+      const meta = document.createElement("span");
+      meta.className = "meta-comentario";
+      meta.textContent =
+        (propio ? "Tú" : nombreUsuarioPorId(comentario.autor_id) + " (soporte)") +
+        " · " + formatearFecha(comentario.fecha);
+
+      const texto = document.createElement("p");
+      texto.textContent = comentario.texto;
+
+      elemento.append(meta, texto);
+      lista.appendChild(elemento);
+    });
+
+    bloque.appendChild(lista);
+  } else {
+    const vacio = document.createElement("p");
+    vacio.textContent = "Todavía no hay mensajes.";
+    bloque.appendChild(vacio);
+  }
+
+  // Solo se puede escribir mientras la incidencia sigue abierta
+  if (!ESTADOS_FINALES.includes(incidencia.estado)) {
+    const formulario = document.createElement("form");
+    formulario.className = "form-tarjeta form-comentario-usuario";
+    formulario.dataset.codigo = incidencia.codigo;
+
+    const grupo = document.createElement("div");
+    grupo.className = "form-group";
+
+    const idCampo = "comentario-" + incidencia.codigo;
+    const etiqueta = document.createElement("label");
+    etiqueta.htmlFor = idCampo;
+    etiqueta.textContent = "Añadir un mensaje para soporte";
+
+    const campo = document.createElement("textarea");
+    campo.id = idCampo;
+    campo.name = "texto";
+    campo.rows = 3;
+    campo.maxLength = 1000;
+    campo.required = true;
+
+    grupo.append(etiqueta, campo);
+
+    const boton = document.createElement("button");
+    boton.type = "submit";
+    boton.textContent = "Enviar mensaje";
+
+    formulario.append(grupo, boton, crearMensajeTarjeta(incidencia.codigo));
+    bloque.appendChild(formulario);
+  }
+
+  return bloque;
+}
+
+// Valoración: formulario si está resuelta, resumen si ya está valorada
+function crearBloqueValoracion(incidencia) {
+  if (incidencia.valoracion) {
+    const bloque = document.createElement("div");
+    bloque.className = "bloque-tarjeta";
+
+    const titulo = document.createElement("h4");
+    titulo.textContent = "Tu valoración";
+
+    const nota = document.createElement("p");
+    nota.textContent = incidencia.valoracion.puntuacion + " de 5" +
+      (incidencia.valoracion.comentario ? " · " + incidencia.valoracion.comentario : "");
+
+    bloque.append(titulo, nota);
+    return bloque;
+  }
+
+  if (incidencia.estado !== "Resuelta") {
+    return null;
+  }
+
+  const formulario = document.createElement("form");
+  formulario.className = "bloque-tarjeta form-tarjeta form-valoracion";
+  formulario.dataset.codigo = incidencia.codigo;
+
+  const titulo = document.createElement("h4");
+  titulo.textContent = "¿Qué tal ha ido?";
+
+  const explicacion = document.createElement("p");
+  explicacion.textContent =
+    "Valora la atención recibida. Al enviar la valoración la incidencia se cierra.";
+
+  const grupoNotas = document.createElement("fieldset");
+  grupoNotas.className = "opciones-puntuacion";
+
+  const leyenda = document.createElement("legend");
+  leyenda.textContent = "Puntuación";
+  grupoNotas.appendChild(leyenda);
+
+  const textos = ["Muy mala", "Mala", "Correcta", "Buena", "Excelente"];
+  textos.forEach((texto, indice) => {
+    const etiqueta = document.createElement("label");
+    const opcion = document.createElement("input");
+    opcion.type = "radio";
+    opcion.name = "puntuacion-" + incidencia.codigo;
+    opcion.value = String(indice + 1);
+    opcion.required = true;
+    etiqueta.append(opcion, " " + (indice + 1) + " · " + texto);
+    grupoNotas.appendChild(etiqueta);
+  });
+
+  const grupo = document.createElement("div");
+  grupo.className = "form-group";
+
+  const idCampo = "valoracion-" + incidencia.codigo;
+  const etiqueta = document.createElement("label");
+  etiqueta.htmlFor = idCampo;
+  etiqueta.textContent = "Comentario (opcional)";
+
+  const campo = document.createElement("textarea");
+  campo.id = idCampo;
+  campo.name = "comentario";
+  campo.rows = 2;
+  campo.maxLength = 500;
+
+  grupo.append(etiqueta, campo);
+
+  const boton = document.createElement("button");
+  boton.type = "submit";
+  boton.textContent = "Enviar valoración";
+
+  formulario.append(titulo, explicacion, grupoNotas, grupo, boton,
+    crearMensajeTarjeta(incidencia.codigo));
+  return formulario;
+}
+
+// Un único escuchador para los formularios de todas las tarjetas
+document
+  .getElementById("lista-mis-incidencias")
+  .addEventListener("submit", function (event) {
+    const formulario = event.target;
+    const codigo = formulario.dataset.codigo;
+    const usuario = obtenerUsuarioSesion();
+
+    if (!codigo || !usuario) {
+      return;
+    }
+
+    event.preventDefault();
+
+    let resultado = null;
+    let textoOk = "";
+
+    if (formulario.classList.contains("form-comentario-usuario")) {
+      resultado = comentarioSolicitante(codigo, usuario.id, formulario.elements.texto.value);
+      textoOk = "Mensaje enviado al equipo de soporte.";
+    } else if (formulario.classList.contains("form-valoracion")) {
+      const elegida = formulario.querySelector('input[type="radio"]:checked');
+      resultado = valorarIncidencia(
+        codigo,
+        usuario.id,
+        elegida ? elegida.value : "",
+        formulario.elements.comentario.value,
+      );
+      textoOk = "¡Gracias por tu valoración! La incidencia queda cerrada.";
+    } else {
+      return;
+    }
+
+    if (!resultado.ok) {
+      const mensaje = formulario.querySelector(".mensaje-tarjeta");
+      mensaje.textContent = resultado.error;
+      mensaje.className = "mensaje-tarjeta error";
+      return;
+    }
+
+    mensajeTarjeta = { codigo: codigo, texto: textoOk, tipo: "ok" };
+    mostrarMisIncidencias();
+
+    // Tras valorar ya no hay formulario: el aviso se muestra en la lista
+    if (mensajeTarjeta) {
+      mensajeTarjeta = null;
+      const contenedor = document.getElementById("lista-mis-incidencias");
+      const aviso = document.createElement("p");
+      aviso.className = "mensaje-tarjeta ok";
+      aviso.setAttribute("role", "status");
+      aviso.textContent = textoOk;
+      contenedor.prepend(aviso);
+    }
+  });
 // ==========================================
-// OBTENER TODAS LAS INCIDENCIAS REGISTRADAS
+// CARGA INICIAL DE MIS INCIDENCIAS
 // ==========================================
 
 mostrarMisIncidencias();
-
-//=========================================
-//DEPURACIÓN: Mostrar todas las incidencias en la consola
-//=========================================
-/*function mostrarTodasLasIncidencias() {
-    const incidencias = obtenerIncidencias();
-
-    console.log("Total de incidencias:", incidencias.length);
-    console.table(incidencias);
-
-    return incidencias;
-}*/

@@ -59,7 +59,7 @@ function pintarTabla() {
     const filtradas = misIncidencias()
         .filter(i => {
             if (estado === "Activas") return ESTADOS_ACTIVOS.includes(i.estado);
-            return estado === "Todas" || i.estado === estado;
+            return estadoCoincide(i.estado, estado);
         })
         .filter(i => prioridad === "Todas" || i.prioridad === prioridad)
         .filter(i => !texto ||
@@ -83,6 +83,7 @@ function pintarTabla() {
     ).join("");
 
     mensajeVacio.style.display = filtradas.length ? "none" : "block";
+    marcarTarjetaActiva(q("resumen-tarjetas"), estado);
 }
 
 function refrescarTodo() {
@@ -224,6 +225,15 @@ tablaTecnico.addEventListener("click", function (e) {
 
 [buscador, filtroEstado, filtroPrioridad].forEach(el => {
     el.addEventListener(el === buscador ? "input" : "change", pintarTabla);
+});
+
+// Tarjetas de resumen: filtran la tabla por ese estado y limpian el resto de filtros
+activarTarjetasFiltro(q("resumen-tarjetas"), function (filtro) {
+    filtroEstado.value = filtro;
+    buscador.value = "";
+    filtroPrioridad.value = "Todas";
+    pintarTabla();
+    desplazarHasta(tablaTecnico.closest(".admin-listado"));
 });
 
 activarCierreModal(modal, q("mt-cerrar"), q("mt-cerrar-pie"));

@@ -28,6 +28,20 @@ const ESTADOS_ACTIVOS = ["Asignada", "En proceso", "Pendiente del usuario"];
 const ESTADOS_SIN_ASIGNAR = ["Nueva", "Pendiente de asignación", "Escalada"];
 const ESTADOS_FINALES = ["Resuelta", "Cerrada"];
 
+// Grupos de estados que usan las tarjetas de resumen y los filtros
+const GRUPOS_ESTADO = {
+    "grupo:sin-asignar": ESTADOS_SIN_ASIGNAR,
+    "grupo:en-curso": ESTADOS_ACTIVOS,
+    "grupo:finalizadas": ESTADOS_FINALES
+};
+
+// filtro: "Todas", un estado concreto o un grupo ("grupo:...")
+function estadoCoincide(estado, filtro) {
+    if (!filtro || filtro === "Todas") return true;
+    if (GRUPOS_ESTADO[filtro]) return GRUPOS_ESTADO[filtro].includes(estado);
+    return estado === filtro;
+}
+
 const CLASES_ESTADO = {
     "Nueva": "estado-nueva",
     "Pendiente de asignación": "estado-sin-asignar",
@@ -423,6 +437,103 @@ function guardarTextosTecnico(codigo, actorId, textos) {
     if (!hayCambios) return { ok: true, sinCambios: true };
     modificarIncidencia(codigo, nuevos);
     registrarHistorial(codigo, actorId, "edicion", "Actualizados diagnóstico, respuesta o notas.", null, null);
+    return { ok: true };
+}
+
+// El administrador puede mover la incidencia a cualquier estado, pero con
+// las mismas reglas de coherencia que el resto del equipo, y queda en el historial.
+function cambiarEstadoAdmin(codigo, nuevoEstado, actorId) {
+    const incidencia = buscarIncidencia(codigo);
+    if (!incidencia) return { ok: false, error: "La incidencia no existe." };
+    if (!ESTADOS.includes(nuevoEstado)) return { ok: false, error: "Estado no válido." };
+    if (incidencia.estado === nuevoEstado) return { ok: true, sinCambios: true };
+
+    // Los estados de trabajo necesitan un técnico; la asignación la hace la responsable
+    if (ESTADOS_ACTIVOS.includes(nuevoEstado) && !incidencia.tecnico_asignado_id) {
+        return {
+            ok: false,
+            error: "Para pasar a «" + nuevoEstado + "» la incidencia necesita un técnico asignado. Asígnalo desde el panel de la responsable."
+        };
+    }
+    if (nuevoEstado === "Resuelta" && incidencia.tipo !== "aviso_proveedor" &&
+        !String(incidencia.respuesta_soporte || "").trim()) {
+        return { ok: false, error: "Para resolver, escribe y guarda antes la respuesta para el solicitante." };
+    }
+
+    const anterior = incidencia.estado;
+    const cambios = { estado: nuevoEstado };
+    const tecnicoPrevio = incidencia.tecnico_asignado_id;
+
+    // Volver a la cola de asignación libera al técnico
+    if (ESTADOS_SIN_ASIGNAR.includes(nuevoEstado) && tecnicoPrevio) {
+        cambios.tecnico_asignado_id = null;
+    }
+    if (ESTADOS_FINALES.includes(nuevoEstado)) {
+        if (!incidencia.fecha_resolucion) cambios.fecha_resolucion = new Date().toISOString();
+    } else {
+        // Reabrir anula la fecha de resolución
+        cambios.fecha_resolucion = null;
+    }
+
+    modificarIncidencia(codigo, cambios);
+    registrarHistorial(codigo, actorId, "estado",
+        "Estado: " + anterior + " → " + nuevoEstado + " (administración).", anterior, nuevoEstado);
+    if (cambios.tecnico_asignado_id === null) {
+        registrarHistorial(codigo, actorId, "reasignacion",
+            "Se libera a " + nombreUsuarioPorId(tecnicoPrevio) + " al volver a la cola de asignación.",
+            nombreUsuarioPorId(tecnicoPrevio), null);
+    }
+    return { ok: true };
+}
+
+// El solicitante responde desde su portal. Si el técnico esperaba su
+// respuesta, la incidencia vuelve automáticamente a «En proceso».
+function comentarioSolicitante(codigo, usuarioId, texto) {
+    const incidencia = buscarIncidencia(codigo);
+    if (!incidencia || incidencia.usuario_id !== usuarioId) {
+        return { ok: false, error: "No se ha encontrado la incidencia." };
+    }
+    if (ESTADOS_FINALES.includes(incidencia.estado)) {
+        return { ok: false, error: "La incidencia ya está resuelta o cerrada." };
+    }
+    const c = añadirComentario(codigo, usuarioId, "publico", texto);
+    if (!c) return { ok: false, error: "Escribe un comentario." };
+    registrarHistorial(codigo, usuarioId, "comentario", "Comentario del solicitante añadido.", null, null);
+
+    if (incidencia.estado === "Pendiente del usuario") {
+        modificarIncidencia(codigo, { estado: "En proceso" });
+        registrarHistorial(codigo, usuarioId, "estado",
+            "Estado: Pendiente del usuario → En proceso (el solicitante ha respondido).",
+            "Pendiente del usuario", "En proceso");
+    }
+    return { ok: true };
+}
+
+// El solicitante valora una incidencia resuelta, lo que la cierra.
+function valorarIncidencia(codigo, usuarioId, puntuacion, comentario) {
+    const incidencia = buscarIncidencia(codigo);
+    if (!incidencia || incidencia.usuario_id !== usuarioId) {
+        return { ok: false, error: "No se ha encontrado la incidencia." };
+    }
+    if (incidencia.estado !== "Resuelta") {
+        return { ok: false, error: "Solo se pueden valorar incidencias resueltas." };
+    }
+    if (incidencia.valoracion) return { ok: false, error: "Esta incidencia ya está valorada." };
+    const nota = parseInt(puntuacion, 10);
+    if (!(nota >= 1 && nota <= 5)) return { ok: false, error: "Elige una puntuación del 1 al 5." };
+
+    modificarIncidencia(codigo, {
+        estado: "Cerrada",
+        valoracion: {
+            puntuacion: nota,
+            comentario: String(comentario || "").trim().slice(0, 500),
+            fecha: new Date().toISOString()
+        }
+    });
+    registrarHistorial(codigo, usuarioId, "valoracion",
+        "Valorada por el solicitante con " + nota + "/5.", null, String(nota));
+    registrarHistorial(codigo, usuarioId, "estado",
+        "Estado: Resuelta → Cerrada (tras la valoración del solicitante).", "Resuelta", "Cerrada");
     return { ok: true };
 }
 

@@ -120,6 +120,28 @@ function activarPestanas(contenedorBotones, alCambiar) {
     return seleccionar;
 }
 
+// ---------- Tarjetas de resumen que filtran la tabla ----------
+// Cada tarjeta es un <button data-filtro="..."> dentro del contenedor.
+
+function activarTarjetasFiltro(contenedor, alPulsar) {
+    contenedor.addEventListener("click", function (e) {
+        const tarjeta = e.target.closest("button[data-filtro]");
+        if (tarjeta && contenedor.contains(tarjeta)) alPulsar(tarjeta.dataset.filtro);
+    });
+}
+
+// Marca como pulsada la tarjeta del filtro aplicado (null = ninguna)
+function marcarTarjetaActiva(contenedor, filtro) {
+    contenedor.querySelectorAll("button[data-filtro]").forEach(b => {
+        b.setAttribute("aria-pressed", String(b.dataset.filtro === filtro));
+    });
+}
+
+function desplazarHasta(elemento) {
+    const reducir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    elemento.scrollIntoView({ behavior: reducir ? "auto" : "smooth", block: "start" });
+}
+
 function barraCargaHTML(carga, max) {
     const ratio = max ? carga / max : 1;
     const clase = ratio >= 1 ? "llena" : ratio >= 0.6 ? "media" : "";

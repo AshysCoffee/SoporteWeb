@@ -13,6 +13,7 @@
     <script src="usuarios.js"></script>
     <script src="auth-guard.js" data-roles="admin"></script>
     <script src="datos.js"></script>
+    <script src="equipo-ui.js"></script>
 </head>
 
 <body>
@@ -44,27 +45,27 @@
         </section>
 
 
-        <section class="admin-resumen">
+        <section aria-label="Resumen. Pulsa una tarjeta para ver esas incidencias en la tabla." id="resumen-tarjetas" class="admin-resumen">
 
-            <article class="resumen-card resumen-total">
-                <h3>Total de solicitudes</h3>
-                <p id="total-incidencias">0</p>
-            </article>
+            <button type="button" aria-pressed="false" data-filtro="Todas" class="resumen-card resumen-total">
+                <span class="resumen-titulo">Total de solicitudes</span>
+                <span class="resumen-valor" id="total-incidencias">0</span>
+            </button>
 
-            <article class="resumen-card resumen-pendiente">
-                <h3>Pendientes</h3>
-                <p id="total-pendientes">0</p>
-            </article>
+            <button type="button" aria-pressed="false" data-filtro="grupo:sin-asignar" class="resumen-card resumen-pendiente">
+                <span class="resumen-titulo">Pendientes de asignar</span>
+                <span class="resumen-valor" id="total-pendientes">0</span>
+            </button>
 
-            <article class="resumen-card resumen-proceso">
-                <h3>En proceso</h3>
-                <p id="total-proceso">0</p>
-            </article>
+            <button type="button" aria-pressed="false" data-filtro="grupo:en-curso" class="resumen-card resumen-proceso">
+                <span class="resumen-titulo">En curso</span>
+                <span class="resumen-valor" id="total-proceso">0</span>
+            </button>
 
-            <article class="resumen-card resumen-resuelta">
-                <h3>Resueltas</h3>
-                <p id="total-resueltas">0</p>
-            </article>
+            <button type="button" aria-pressed="false" data-filtro="grupo:finalizadas" class="resumen-card resumen-resuelta">
+                <span class="resumen-titulo">Resueltas o cerradas</span>
+                <span class="resumen-valor" id="total-resueltas">0</span>
+            </button>
 
         </section>
 
@@ -89,9 +90,21 @@
                     <div class="filtro-estado">
                         <select id="filtro-estado" aria-label="Filtrar por estado">
                             <option value="Todas">Todos los estados</option>
-                            <option value="Pendiente">Pendientes</option>
+                            <optgroup label="Agrupados">
+                                <option value="grupo:sin-asignar">Pendientes de asignar</option>
+                                <option value="grupo:en-curso">En curso</option>
+                                <option value="grupo:finalizadas">Resueltas o cerradas</option>
+                            </optgroup>
+                            <optgroup label="Por estado">
+                            <option value="Nueva">Nueva</option>
+                            <option value="Pendiente de asignación">Pendiente de asignación</option>
+                            <option value="Asignada">Asignada</option>
                             <option value="En proceso">En proceso</option>
-                            <option value="Resuelta">Resueltas</option>
+                            <option value="Pendiente del usuario">Pendiente del usuario</option>
+                            <option value="Escalada">Escalada</option>
+                            <option value="Resuelta">Resuelta</option>
+                            <option value="Cerrada">Cerrada</option>
+                            </optgroup>
                         </select>
                     </div>
 
@@ -221,6 +234,16 @@
                     </div>
 
                     <div>
+                        <span class="modal-etiqueta">Técnico asignado</span>
+                        <p id="modal-tecnico">—</p>
+                    </div>
+
+                    <div>
+                        <span class="modal-etiqueta">Nivel de soporte</span>
+                        <p id="modal-nivel">—</p>
+                    </div>
+
+                    <div>
                         <span class="modal-etiqueta">Fecha de creación</span>
                         <p id="modal-fecha">—</p>
                     </div>
@@ -277,6 +300,37 @@
                 <textarea id="modal-notas" rows="4" aria-label="Notas internas"
                     placeholder="Añade aquí observaciones internas..."></textarea>
 
+            </section>
+
+            <!-- CAMBIO DE ESTADO -->
+            <section class="modal-seccion">
+
+                <h3>Cambiar estado</h3>
+
+                <div class="form-bloque">
+                    <label for="modal-nuevo-estado">Nuevo estado</label>
+                    <div class="fila-acciones">
+                        <select id="modal-nuevo-estado"></select>
+                        <button type="button" id="aplicar-estado-modal" class="btn-secundario">Aplicar estado</button>
+                    </div>
+                    <p class="texto-suave">
+                        La asignación de técnicos se hace desde el panel de la responsable.
+                        Volver a «Nueva», «Pendiente de asignación» o «Escalada» libera al técnico.
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- COMENTARIOS (solo lectura) -->
+            <section class="modal-seccion">
+                <h3>Comentarios</h3>
+                <div id="modal-comentarios"></div>
+            </section>
+
+            <!-- HISTORIAL -->
+            <section class="modal-seccion">
+                <h3>Historial de cambios</h3>
+                <div id="modal-historial"></div>
             </section>
 
             <!-- PIE -->
@@ -361,11 +415,60 @@
                         </select>
                     </div>
 
-                    <div class="form-group">
+<div class="form-group">
                         <label for="usuario-password">Contraseña temporal</label>
                         <input type="text" id="usuario-password" autocomplete="off" aria-describedby="ayuda-password">
                         <small id="ayuda-password"></small>
                     </div>
+
+                    <fieldset class="ancho-completo datos-tecnico" id="datos-tecnico" hidden>
+                        <legend>Datos del técnico</legend>
+
+                        <div class="form-usuario-grid">
+
+                            <div class="form-group">
+                                <label for="tecnico-nivel">Nivel de soporte</label>
+                                <select id="tecnico-nivel">
+                                    <option value="N1">N1</option>
+                                    <option value="N2">N2</option>
+                                    <option value="N3">N3</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="tecnico-max">Límite de incidencias simultáneas</label>
+                                <input type="number" id="tecnico-max" min="1" max="20" step="1">
+                            </div>
+
+                            <div class="form-group ancho-completo">
+                                <span class="etiqueta-grupo" id="etiqueta-especialidades">Especialidades</span>
+                                <div class="opciones-check" role="group" aria-labelledby="etiqueta-especialidades">
+                                    <label><input type="checkbox" name="tecnico-especialidad" value="hardware"> Hardware y equipamiento</label>
+                                    <label><input type="checkbox" name="tecnico-especialidad" value="software"> Software y aplicaciones</label>
+                                    <label><input type="checkbox" name="tecnico-especialidad" value="redes"> Redes y conectividad</label>
+                                    <label><input type="checkbox" name="tecnico-especialidad" value="cuentas"> Cuentas y permisos</label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="tecnico-horario">Horario</label>
+                                <input type="text" id="tecnico-horario" placeholder="Ej. L-V 08:00-16:00">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="tecnico-certificaciones">Certificaciones (separadas por comas)</label>
+                                <input type="text" id="tecnico-certificaciones" placeholder="Ej. CompTIA A+, ITIL 4">
+                            </div>
+
+                            <div class="form-group ancho-completo">
+                                <label class="opcion-check-unica">
+                                    <input type="checkbox" id="tecnico-disponible">
+                                    Disponible para recibir incidencias
+                                </label>
+                            </div>
+
+                        </div>
+                    </fieldset>
 
                 </div>
 

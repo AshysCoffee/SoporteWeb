@@ -1,3 +1,22 @@
+/* Paleta: mismos valores que el :root de styles.css (login no carga styles.css) */
+:root {
+    --bg-surface: #FFFFFF;
+    --bg-cream-light: #F4F7F5;     /* Gris verdoso casi blanco */
+    --bg-cream-warm: #E6EFE9;      /* Cabecera suave */
+    --accent-duck: #0F766E;        /* Verde azulado / Teal serio y luminoso */
+    --accent-duck-border: #115E59;
+    --text-primary: #1E293B;
+    --text-dark-contrast: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --border-subtle: #CBD5E1;
+
+    /* Derivados de la paleta */
+    --text-on-accent: #FFFFFF;     /* Texto sobre el teal (contraste 5,5:1) */
+    --accent-soft: #D5ECE8;        /* Fondos suaves con el tono del acento */
+    --neutral-soft: #F1F5F9;       /* Fondos grises neutros */
+}
+
 @font-face {
     font-family: "Nunito";
     src: url("assets/fonts/Nunito.ttf") format("truetype");
@@ -15,8 +34,8 @@
 body {
     min-height: 100vh;
     font-family: "Nunito", "Segoe UI", system-ui, Arial, sans-serif;
-    background-color: #FBF2CF;
-    color: #3B2314;
+    background-color: var(--bg-cream-light);
+    color: var(--text-primary);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -39,8 +58,8 @@ textarea {
     background-color: #FFFFFF;
     padding: 40px;
     border-radius: 18px;
-    border: 1px solid #D8CFC4;
-    box-shadow: 0 8px 25px rgba(92, 64, 51, 0.10);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
 }
 
 .login-marca {
@@ -54,7 +73,7 @@ textarea {
 }
 
 .login-marca p {
-    color: #967A68;
+    color: var(--text-muted);
     font-size: 14px;
 }
 
@@ -68,7 +87,7 @@ textarea {
 }
 
 .login-intro p {
-    color: #806B5C;
+    color: var(--text-muted);
     line-height: 1.5;
 }
 
@@ -85,23 +104,23 @@ textarea {
 .login-campo input {
     width: 100%;
     padding: 13px;
-    border: 1px solid #D8CFC4;
+    border: 1px solid var(--border-subtle);
     border-radius: 9px;
     font-size: 15px;
     background-color: #FFFFFF;
-    color: #5C4033;
+    color: var(--text-primary);
 }
 
 .login-campo input:focus-visible {
-    outline: 3px solid rgba(242, 201, 76, 0.45);
-    border-color: #D5A900;
+    outline: 3px solid rgba(15, 118, 110, 0.45);
+    border-color: var(--accent-duck-border);
 }
 
 .login-tarjeta button {
     width: 100%;
     padding: 14px;
-    background-color: #F2C94C;
-    color: #2C1A0E;
+    background-color: var(--accent-duck);
+    color: var(--text-on-accent);
     border: none;
     border-radius: 9px;
     font-size: 16px;
@@ -111,12 +130,12 @@ textarea {
 }
 
 .login-tarjeta button:hover {
-    background-color: #E5B92F;
+    background-color: var(--accent-duck-border);
 }
 
 .login-tarjeta button:focus-visible,
 .login-volver:focus-visible {
-    outline: 3px solid #967A68;
+    outline: 3px solid var(--text-muted);
     outline-offset: 3px;
 }
 
@@ -132,7 +151,7 @@ textarea {
     display: block;
     text-align: center;
     margin-top: 25px;
-    color: #806B5C;
+    color: var(--text-muted);
     text-decoration: none;
     font-size: 14px;
 }
@@ -159,8 +178,8 @@ textarea {
 .login-demo {
     margin-top: 22px;
     padding: 12px 14px;
-    background-color: #FBF2CF;
-    border: 1px solid #D8CFC4;
+    background-color: var(--bg-cream-light);
+    border: 1px solid var(--border-subtle);
     border-radius: 9px;
     font-size: 13px;
 }
@@ -171,7 +190,7 @@ textarea {
 }
 
 .login-demo summary:focus-visible {
-    outline: 3px solid #967A68;
+    outline: 3px solid var(--text-muted);
     outline-offset: 2px;
 }
 

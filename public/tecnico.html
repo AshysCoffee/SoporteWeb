@@ -57,24 +57,24 @@
             </div>
         </section>
 
-        <section class="admin-resumen">
-            <article class="resumen-card resumen-total">
-                <h3>Activas</h3>
-                <p id="res-activas">0</p>
-                <small id="res-limite"></small>
-            </article>
-            <article class="resumen-card resumen-proceso">
-                <h3>En proceso</h3>
-                <p id="res-proceso">0</p>
-            </article>
-            <article class="resumen-card resumen-pendiente">
-                <h3>Esperando al usuario</h3>
-                <p id="res-espera">0</p>
-            </article>
-            <article class="resumen-card resumen-resuelta">
-                <h3>Resueltas</h3>
-                <p id="res-resueltas">0</p>
-            </article>
+        <section aria-label="Resumen. Pulsa una tarjeta para ver esas incidencias en la tabla." id="resumen-tarjetas" class="admin-resumen">
+            <button type="button" aria-pressed="false" data-filtro="Activas" class="resumen-card resumen-total">
+                <span class="resumen-titulo">Activas</span>
+                <span class="resumen-valor" id="res-activas">0</span>
+                <span class="resumen-nota" id="res-limite"></span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="En proceso" class="resumen-card resumen-proceso">
+                <span class="resumen-titulo">En proceso</span>
+                <span class="resumen-valor" id="res-proceso">0</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="Pendiente del usuario" class="resumen-card resumen-pendiente">
+                <span class="resumen-titulo">Esperando al usuario</span>
+                <span class="resumen-valor" id="res-espera">0</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="grupo:finalizadas" class="resumen-card resumen-resuelta">
+                <span class="resumen-titulo">Resueltas o cerradas</span>
+                <span class="resumen-valor" id="res-resueltas">0</span>
+            </button>
         </section>
 
         <section class="admin-listado">
@@ -100,6 +100,7 @@
                             <option value="Pendiente del usuario">Pendientes del usuario</option>
                             <option value="Resuelta">Resueltas</option>
                             <option value="Cerrada">Cerradas</option>
+                            <option value="grupo:finalizadas">Resueltas o cerradas</option>
                         </select>
                     </div>
 

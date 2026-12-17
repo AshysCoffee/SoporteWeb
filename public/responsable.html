@@ -36,27 +36,27 @@
             <p>Asigna las incidencias al técnico más adecuado y supervisa la carga del equipo.</p>
         </section>
 
-        <section class="admin-resumen">
-            <article class="resumen-card resumen-pendiente">
-                <h3>Pendientes de asignar</h3>
-                <p id="kpi-sin-asignar">0</p>
-            </article>
-            <article class="resumen-card resumen-alerta">
-                <h3>Escaladas</h3>
-                <p id="kpi-escaladas">0</p>
-            </article>
-            <article class="resumen-card resumen-proceso">
-                <h3>En curso</h3>
-                <p id="kpi-en-curso">0</p>
-            </article>
-            <article class="resumen-card resumen-neutro">
-                <h3>Alta prioridad abiertas</h3>
-                <p id="kpi-alta">0</p>
-            </article>
-            <article class="resumen-card resumen-resuelta">
-                <h3>Técnicos disponibles</h3>
-                <p id="kpi-tecnicos">0</p>
-            </article>
+        <section aria-label="Resumen. Pulsa una tarjeta para ver esas incidencias en la tabla." id="resumen-tarjetas" class="admin-resumen resumen-en-linea">
+            <button type="button" aria-pressed="false" data-filtro="cola" class="resumen-card resumen-pendiente">
+                <span class="resumen-titulo">Pendientes de asignar</span>
+                <span class="resumen-valor" id="kpi-sin-asignar">0</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="escaladas" class="resumen-card resumen-alerta">
+                <span class="resumen-titulo">Escaladas</span>
+                <span class="resumen-valor" id="kpi-escaladas">0</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="en-curso" class="resumen-card resumen-proceso">
+                <span class="resumen-titulo">En curso</span>
+                <span class="resumen-valor" id="kpi-en-curso">0</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="alta" class="resumen-card resumen-neutro">
+                <span class="resumen-titulo">Alta prioridad abiertas</span>
+                <span class="resumen-valor" id="kpi-alta">0</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="equipo" class="resumen-card resumen-resuelta">
+                <span class="resumen-titulo">Técnicos disponibles</span>
+                <span class="resumen-valor" id="kpi-tecnicos">0</span>
+            </button>
         </section>
 
         <div class="pestanas" id="pestanas" role="tablist" aria-label="Secciones del panel">
@@ -106,6 +106,18 @@
                         <select id="sup-estado" aria-label="Filtrar por estado">
                             <option value="Abiertas">Abiertas</option>
                             <option value="Todas">Todas</option>
+                            <option value="grupo:sin-asignar">Pendientes de asignar</option>
+                            <option value="grupo:en-curso">En curso</option>
+                            <option value="Escalada">Escaladas</option>
+                            <option value="grupo:finalizadas">Resueltas o cerradas</option>
+                        </select>
+                    </div>
+                    <div class="filtro-area">
+                        <select id="sup-prioridad" aria-label="Filtrar por prioridad">
+                            <option value="Todas">Todas las prioridades</option>
+                            <option value="Alta">Alta</option>
+                            <option value="Media">Media</option>
+                            <option value="Baja">Baja</option>
                         </select>
                     </div>
                     <div class="filtro-area">
