@@ -391,8 +391,6 @@ function mostrarMisIncidencias() {
 // OBTENER TODAS LAS INCIDENCIAS REGISTRADAS
 // ==========================================
 
-mostrarMisIncidencias();
-
 /*function mostrarTodasLasIncidencias() {
     const incidencias = obtenerIncidencias();
 
