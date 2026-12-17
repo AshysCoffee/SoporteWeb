@@ -382,17 +382,16 @@ function mostrarMisIncidencias() {
     contenedor.appendChild(tarjeta);
   });
 
-  inicializarDatosDemo().then(() => {
-    mostrarMisIncidencias();
-  });
 }
-
 // ==========================================
 // OBTENER TODAS LAS INCIDENCIAS REGISTRADAS
 // ==========================================
 
 mostrarMisIncidencias();
 
+//=========================================
+//DEPURACIÓN: Mostrar todas las incidencias en la consola
+//=========================================
 /*function mostrarTodasLasIncidencias() {
     const incidencias = obtenerIncidencias();
 

@@ -15,6 +15,10 @@
 
 <body>
 
+    <div class="banda-demo" role="note">
+        Versión de demostración · datos ficticios guardados solo en este navegador
+    </div>
+
     <header>
         <div class="logo">
             <h1>Soporte Técnico Pompom</h1>
@@ -32,6 +36,9 @@
         <section class="admin-intro">
             <h2>Panel de administración</h2>
             <p>Consulta y gestiona las solicitudes de soporte técnico.</p>
+            <button type="button" id="restaurar-demo" class="btn-secundario">
+                Restaurar datos de demostración
+            </button>
         </section>
 
 
@@ -428,6 +435,33 @@
                 </div>
 
             </form>
+
+        </div>
+    </dialog>
+
+    <dialog id="modal-restaurar" class="modal-incidencia">
+        <div class="modal-contenido">
+
+            <div class="modal-header">
+                <div>
+                    <h2>Restaurar datos de demostración</h2>
+                    <p>Se perderán los cambios hechos en este navegador.</p>
+                </div>
+
+                <button type="button" id="cerrar-modal-restaurar" class="btn-cerrar-modal"
+                    aria-label="Cerrar ventana">&times;</button>
+            </div>
+
+            <p class="texto-confirmacion">
+                Los usuarios y las incidencias volverán a los datos iniciales de la demostración.
+                ¿Quieres continuar?
+            </p>
+
+            <div class="form-usuario-acciones">
+                <p id="mensaje-restaurar" role="alert" aria-live="polite"></p>
+                <button type="button" id="cancelar-restaurar" class="btn-secundario">Cancelar</button>
+                <button type="button" id="confirmar-restaurar" class="btn-principal">Restaurar</button>
+            </div>
 
         </div>
     </dialog>
