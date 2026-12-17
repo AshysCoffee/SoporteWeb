@@ -203,6 +203,11 @@ textarea {
     padding-left: 18px;
 }
 
+.login-demo .login-demo-grupo {
+    margin-top: 14px;
+    font-weight: 600;
+}
+
 .login-demo li {
     margin-bottom: 6px;
     overflow-wrap: anywhere;
