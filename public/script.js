@@ -260,7 +260,11 @@ formularioIncidencia.addEventListener("submit", function (event) {
       usuario_id: usuario.id,
       area: area,
       prioridad: prioridad,
-      estado: "Pendiente",
+      estado: "Nueva",
+      nivel_soporte: "N1", 
+      tecnico_asignado_id: null, 
+      diagnostico: "", 
+      valoracion: null,
       equipo_codigo: equipoCodigo,
       titulo: titulo,
       descripcion: descripcion,
@@ -276,6 +280,8 @@ formularioIncidencia.addEventListener("submit", function (event) {
 
     // Guardar los datos actualizados
     guardarIncidencias(incidencias);
+
+    registrarHistorial(nuevaIncidencia.codigo, usuario.id, "creacion", "Incidencia creada por " + usuario.nombre_completo + ".", null, "Nueva");
 
     // Mostrar confirmación
     mostrarConfirmacion(nuevaIncidencia);

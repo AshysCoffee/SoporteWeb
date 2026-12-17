@@ -1,0 +1,130 @@
+// ==========================================
+// COMPONENTES COMUNES DE LAS PÁGINAS DEL EQUIPO (técnico y responsable)
+// Requiere usuarios.js y datos.js cargados antes.
+// ==========================================
+
+function badgeEstado(estado) {
+    return '<span class="badge-estado ' + (CLASES_ESTADO[estado] || "") + '">' + escaparHTML(estado) + "</span>";
+}
+
+function badgePrioridad(prioridad) {
+    return '<span class="badge-prioridad prioridad-' + escaparHTML(String(prioridad || "").toLowerCase()) + '">' +
+        escaparHTML(prioridad || "—") + "</span>";
+}
+
+function chips(lista, clase) {
+    if (!lista || !lista.length) return '<span class="texto-suave">—</span>';
+    return '<span class="chips">' + lista.map(x =>
+        '<span class="chip ' + (clase || "") + '">' + escaparHTML(x) + "</span>"
+    ).join("") + "</span>";
+}
+
+function nombreSolicitanteDatos(incidencia) {
+    if (incidencia.tipo === "aviso_proveedor") {
+        return incidencia.proveedor_nombre || "Proveedor";
+    }
+    return nombreUsuarioPorId(incidencia.usuario_id);
+}
+
+function mostrarAvisoForm(elemento, texto, tipo) {
+    if (!elemento) return;
+    elemento.textContent = texto || "";
+    elemento.className = "aviso-form" + (tipo ? " " + tipo : "");
+}
+
+function renderComentarios(contenedor, codigo, incluirInternos) {
+    const lista = comentariosDe(codigo, incluirInternos);
+    if (!lista.length) {
+        contenedor.innerHTML = '<p class="texto-suave">Todavía no hay comentarios.</p>';
+        return;
+    }
+    contenedor.innerHTML = '<ul class="lista-comentarios">' + lista.map(c =>
+        '<li class="comentario ' + (c.tipo === "interno" ? "interno" : "") + '">' +
+        '<div class="comentario-meta">' + escaparHTML(nombreUsuarioPorId(c.autor_id)) + " · " +
+        escaparHTML(formatearFechaHora(c.fecha)) + " · " +
+        (c.tipo === "interno" ? "Interno (solo soporte)" : "Visible para el solicitante") + "</div>" +
+        "<p>" + escaparHTML(c.texto) + "</p></li>"
+    ).join("") + "</ul>";
+}
+
+function renderHistorial(contenedor, codigo) {
+    const eventos = historialDe(codigo);
+    if (!eventos.length) {
+        contenedor.innerHTML = '<p class="texto-suave">Sin eventos registrados.</p>';
+        return;
+    }
+    contenedor.innerHTML = '<ol class="linea-tiempo">' + eventos.map(h =>
+        "<li>" + escaparHTML(h.detalle) +
+        '<span class="meta">' + escaparHTML(formatearFechaHora(h.fecha)) + " · " +
+        escaparHTML(nombreUsuarioPorId(h.actor_id)) + "</span></li>"
+    ).join("") + "</ol>";
+}
+
+function filaSolicitante(incidencia) {
+    if (incidencia.tipo === "aviso_proveedor") {
+        return [
+            ["Proveedor", incidencia.proveedor_nombre || "—"],
+            ["Contacto del proveedor", incidencia.proveedor_contacto || "—"],
+            ["Equipo o servicio afectado", incidencia.equipo_codigo || "—"]
+        ];
+    }
+    const u = obtenerUsuarios().find(x => x.id === incidencia.usuario_id);
+    if (!u) return [["Solicitante", "No disponible"]];
+    return [
+        ["Solicitante", u.nombre_completo],
+        ["Correo de empresa", u.email_empresa],
+        ["Teléfono de empresa", u.telefono_empresa || "—"],
+        ["Empresa / sede", [u.empresa, u.sede].filter(Boolean).join(" · ") || "—"],
+        ["Sección", u.seccion || "—"],
+        ["Equipo", incidencia.equipo_codigo || u.equipo_codigo || "—"]
+    ];
+}
+
+function htmlGrid(pares) {
+    return '<div class="modal-grid">' + pares.map(p =>
+        '<div><span class="modal-etiqueta">' + escaparHTML(p[0]) + "</span><p>" + escaparHTML(p[1]) + "</p></div>"
+    ).join("") + "</div>";
+}
+
+function activarCierreSesionEquipo() {
+    const boton = document.getElementById("cerrar-sesion");
+    if (!boton) return;
+    boton.addEventListener("click", function () {
+        sessionStorage.removeItem(CLAVE_SESION);
+        sessionStorage.setItem("pompom_mensaje_login", "Has cerrado sesión correctamente.");
+        window.location.replace("login.html");
+    });
+}
+
+function activarCierreModal(dialog, ...botones) {
+    botones.forEach(b => b && b.addEventListener("click", () => dialog.close()));
+    // Cierra al pulsar fuera del contenido
+    dialog.addEventListener("click", function (e) {
+        if (e.target === dialog) dialog.close();
+    });
+}
+
+function activarPestanas(contenedorBotones, alCambiar) {
+    const botones = Array.from(contenedorBotones.querySelectorAll("button[data-panel]"));
+    function seleccionar(id) {
+        botones.forEach(b => {
+            const activo = b.dataset.panel === id;
+            b.setAttribute("aria-selected", activo ? "true" : "false");
+            const panel = document.getElementById(b.dataset.panel);
+            if (panel) panel.hidden = !activo;
+        });
+        if (alCambiar) alCambiar(id);
+    }
+    botones.forEach(b => b.addEventListener("click", () => seleccionar(b.dataset.panel)));
+    if (botones.length) seleccionar(botones[0].dataset.panel);
+    return seleccionar;
+}
+
+function barraCargaHTML(carga, max) {
+    const ratio = max ? carga / max : 1;
+    const clase = ratio >= 1 ? "llena" : ratio >= 0.6 ? "media" : "";
+    const ancho = Math.min(100, Math.round(ratio * 100));
+    return '<div class="barra-carga ' + clase + '" role="img" aria-label="Carga ' + carga + " de " + max + '">' +
+        '<span style="width:' + ancho + '%"></span></div>' +
+        '<div class="texto-carga">' + carga + " / " + max + " incidencias</div>";
+}

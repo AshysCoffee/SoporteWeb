@@ -29,9 +29,7 @@ function entrarSegunRol(usuario) {
 
     sessionStorage.setItem(CLAVE_SESION, String(usuario.id));
 
-    window.location.replace(
-        usuario.rol === "admin" ? "admin.html" : "index.html"
-    );
+    window.location.replace(paginaInicio(usuario));
 }
 
 formularioLogin.addEventListener("submit", async function (event) {

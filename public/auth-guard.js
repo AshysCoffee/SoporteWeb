@@ -20,9 +20,7 @@
 
     // Sesión válida pero sin permiso para esta página
     if (rolesPermitidos.length && !rolesPermitidos.includes(usuario.rol)) {
-        window.location.replace(
-            usuario.rol === "admin" ? "admin.html" : "index.html"
-        );
+        window.location.replace(paginaInicio(usuario));
     }
 
     // Si la página se restaura desde la memoria del navegador (botón «atrás»),

@@ -90,13 +90,13 @@ function actualizarResumen(incidencias) {
         incidencias.length;
 
     document.getElementById("total-pendientes").textContent =
-        incidencias.filter(item => item.estado === "Pendiente").length;
+        incidencias.filter(item => ESTADOS_SIN_ASIGNAR.includes(item.estado)).length
 
     document.getElementById("total-proceso").textContent =
-        incidencias.filter(item => item.estado === "En proceso").length;
+        incidencias.filter(item => ESTADOS_ACTIVOS.includes(item.estado)).length
 
     document.getElementById("total-resueltas").textContent =
-        incidencias.filter(item => item.estado === "Resuelta").length;
+        incidencias.filter(item => ESTADOS_FINALES.includes(item.estado)).length
 }
 
 
@@ -224,81 +224,10 @@ function mostrarIncidencias() {
         // Selector de estado
         const celdaEstado = document.createElement("td");
 
-        const selectorEstado = document.createElement("select");
-
-        selectorEstado.className = "selector-estado";
-        selectorEstado.dataset.codigo = incidencia.codigo;
-
-        selectorEstado.setAttribute(
-            "aria-label",
-            "Estado de la solicitud " + incidencia.codigo
-        );
-
-        // Colores según el estado
-        const clasesEstado = {
-            "Pendiente": "estado-pendiente",
-            "En proceso": "estado-proceso",
-            "Resuelta": "estado-resuelta"
-        };
-
-        if (clasesEstado[incidencia.estado]) {
-            selectorEstado.classList.add(
-                clasesEstado[incidencia.estado]
-            );
-        }
-
-        const estados = [
-            "Pendiente",
-            "En proceso",
-            "Resuelta"
-        ];
-
-        estados.forEach(estado => {
-
-            const opcion = document.createElement("option");
-
-            opcion.value = estado;
-            opcion.textContent = estado;
-
-            if (incidencia.estado === estado) {
-                opcion.selected = true;
-            }
-
-            selectorEstado.appendChild(opcion);
-
-        });
-
-        celdaEstado.appendChild(selectorEstado);
-
-        const remitente = document.createElement("td");
-        remitente.textContent = nombreSolicitante(incidencia);
-
-        fila.append(
-            codigo,
-            titulo,
-            area,
-            prioridad,
-            celdaEstado,
-            remitente
-        );
-
-        tabla.appendChild(fila);
-
-        // Botón para ver el detalle de la incidencia
-        const celdaAcciones = document.createElement("td");
-
-        const botonDetalle = document.createElement("button");
-        botonDetalle.textContent = "Ver detalle";
-        botonDetalle.type = "button";
-        botonDetalle.classList.add("btn-ver-detalle");
-        botonDetalle.dataset.codigo = incidencia.codigo;
-        botonDetalle.setAttribute(
-            "aria-label",
-            "Ver detalle de " + incidencia.codigo
-        );
-
-        celdaAcciones.appendChild(botonDetalle);
-        fila.appendChild(celdaAcciones);
+        const etiquetaEstado = document.createElement("span");
+        etiquetaEstado.className = "badge-estado " + (CLASES_ESTADO[incidencia.estado] || "");
+        etiquetaEstado.textContent = incidencia.estado;
+        celdaEstado.appendChild(etiquetaEstado);
 
     });
 }
@@ -663,7 +592,11 @@ formularioAviso.addEventListener("submit", function (event) {
         tipo: "aviso_proveedor",
         area: "proveedores",
         prioridad: prioridad,
-        estado: "Pendiente",
+        estado: "Nueva",
+        nivel_soporte: "N1",
+        tecnico_asignado_id: null,
+        diagnostico: "",
+        valoracion: null,
         usuario_id: null,
         proveedor_nombre: proveedor,
         proveedor_contacto: contacto,
@@ -679,6 +612,16 @@ formularioAviso.addEventListener("submit", function (event) {
 
     guardarIncidencias(incidencias);
 
+    const sesionAviso = obtenerUsuarioSesion();
+    registrarHistorial(
+        incidencias[incidencias.length - 1].codigo,
+        sesionAviso ? sesionAviso.id : null,
+        "creacion",
+        "Aviso de proveedor registrado por " + (sesionAviso ? sesionAviso.nombre_completo : "el administrador") + ".",
+        null,
+        "Nueva"
+    );
+
     modalAviso.close();
     mostrarIncidencias();
 });
@@ -690,7 +633,9 @@ formularioAviso.addEventListener("submit", function (event) {
 const NOMBRES_ROLES = {
     empleado: "Empleado",
     cliente: "Cliente",
-    admin: "Administrador"
+    admin: "Administrador",
+    tecnico: "Técnico de soporte",
+    responsable: "Responsable de soporte"
 };
 
 const modalUsuario = document.getElementById("modal-usuario");

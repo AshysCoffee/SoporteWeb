@@ -14,9 +14,7 @@
                 const usuario = obtenerUsuarioSesion();
 
                 if (usuario) {
-                    window.location.replace(
-                        usuario.rol === "admin" ? "admin.html" : "index.html"
-                    );
+                    window.location.replace(paginaInicio(usuario));
                 }
             }
 

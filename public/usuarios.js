@@ -27,6 +27,19 @@ function generarIdUsuario(usuarios) {
         : 1;
 }
 
+// Página de inicio de cada rol
+const PAGINAS_INICIO = {
+    admin: "admin.html",
+    responsable: "responsable.html",
+    tecnico: "tecnico.html",
+    empleado: "index.html",
+    cliente: "index.html"
+};
+
+function paginaInicio(usuario) {
+    return (usuario && PAGINAS_INICIO[usuario.rol]) || "index.html";
+}
+
 // Devuelve el usuario de la sesión actual (o null si no hay sesión válida)
 function obtenerUsuarioSesion() {
     const id = parseInt(sessionStorage.getItem(CLAVE_SESION), 10);
@@ -74,13 +87,23 @@ function asegurarAdminInicial() {
 
 let promesaInicializacionDemo = null;
 
+// Versión de los datos de demostración. Si cambia (por ejemplo al añadir
+// técnicos o nuevos estados), los datos guardados se sustituyen por los nuevos.
+const VERSION_DATOS_DEMO = "2";
+const CLAVE_VERSION_DEMO = "pompom_version_datos";
+
 function inicializarDatosDemo() {
     if (promesaInicializacionDemo) {
         return promesaInicializacionDemo;
     }
 
     promesaInicializacionDemo = (async () => {
-        if (localStorage.getItem(CLAVE_USUARIOS) || localStorage.getItem("pompom_incidencias")) {
+        const hayUsuarios = !!localStorage.getItem(CLAVE_USUARIOS);
+        const hayIncidencias = !!localStorage.getItem("pompom_incidencias");
+        const versionActual = localStorage.getItem(CLAVE_VERSION_DEMO);
+
+        // Datos ya cargados y actualizados: no se toca nada
+        if (hayUsuarios && hayIncidencias && versionActual === VERSION_DATOS_DEMO) {
             asegurarAdminInicial();
             return;
         }
@@ -92,9 +115,16 @@ function inicializarDatosDemo() {
                 if (Array.isArray(datos.usuarios) && datos.usuarios.length > 0) {
                     guardarUsuarios(datos.usuarios);
                 }
-                if (Array.isArray(datos.incidencias)) {
-                    localStorage.setItem("pompom_incidencias", JSON.stringify(datos.incidencias));
-                }
+                localStorage.setItem("pompom_incidencias", JSON.stringify(
+                    Array.isArray(datos.incidencias) ? datos.incidencias : []
+                ));
+                localStorage.setItem("pompom_comentarios", JSON.stringify(
+                    Array.isArray(datos.comentarios) ? datos.comentarios : []
+                ));
+                localStorage.setItem("pompom_historial", JSON.stringify(
+                    Array.isArray(datos.historial) ? datos.historial : []
+                ));
+                localStorage.setItem(CLAVE_VERSION_DEMO, VERSION_DATOS_DEMO);
                 return;
             }
         } catch (error) {
