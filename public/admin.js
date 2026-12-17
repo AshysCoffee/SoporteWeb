@@ -1,6 +1,9 @@
 // Orden inicial: códigos de mayor a menor
 let ordenCodigo = "desc";
 
+// Incidencias que muestra la tabla con los filtros actuales (para exportar)
+let incidenciasVisibles = [];
+
 
 // ==========================================
 // ALMACENAMIENTO TEMPORAL
@@ -126,6 +129,10 @@ function mostrarIncidencias() {
         .getElementById("filtro-area")
         .value;
 
+    const slaSeleccionado = document
+        .getElementById("filtro-sla")
+        .value;
+
     // Actualizar las opciones del filtro de área
     const filtroArea = document.getElementById("filtro-area");
 
@@ -176,7 +183,8 @@ function mostrarIncidencias() {
                 incidencia.titulo.toLowerCase().includes(textoBusqueda) ||
                 nombreSolicitante(incidencia).toLowerCase().includes(textoBusqueda);
 
-            return coincideEstado && coincideArea && coincideBusqueda;
+            return coincideEstado && coincideArea && coincideBusqueda &&
+                slaCoincide(incidencia, slaSeleccionado);
         })
         .sort((a, b) => {
 
@@ -188,6 +196,8 @@ function mostrarIncidencias() {
                 : numeroB - numeroA;
         });
 
+
+    incidenciasVisibles = incidenciasFiltradas;
 
     // Comprobar si existen resultados
     if (incidenciasFiltradas.length === 0) {
@@ -232,6 +242,10 @@ function mostrarIncidencias() {
         etiquetaEstado.textContent = incidencia.estado;
         celdaEstado.appendChild(etiquetaEstado);
 
+        // badgeSLA solo inserta textos generados y escapados, no datos del usuario
+        const celdaSLA = document.createElement("td");
+        celdaSLA.innerHTML = badgeSLA(slaResolucion(incidencia));
+
         const remitente = document.createElement("td");
         remitente.textContent = nombreSolicitante(incidencia);
 
@@ -244,7 +258,7 @@ function mostrarIncidencias() {
         botonDetalle.setAttribute("aria-label", "Ver detalle de " + incidencia.codigo);
         celdaAcciones.appendChild(botonDetalle);
 
-        fila.append(codigo, titulo, area, prioridad, celdaEstado, remitente, celdaAcciones);
+        fila.append(codigo, titulo, area, prioridad, celdaEstado, celdaSLA, remitente, celdaAcciones);
         tabla.appendChild(fila);
     });
 }
@@ -307,6 +321,11 @@ function abrirModalIncidencia(codigo) {
     document.getElementById("modal-nivel").textContent =
         incidencia.nivel_soporte || "—";
 
+    document.getElementById("modal-sla-asignacion").innerHTML =
+        badgeSLA(slaAsignacion(incidencia), "asignación");
+    document.getElementById("modal-sla-resolucion").innerHTML =
+        badgeSLA(slaResolucion(incidencia), "resolución");
+
     // Selector de estado con el estado actual marcado
     const selectorEstado = document.getElementById("modal-nuevo-estado");
     selectorEstado.replaceChildren();
@@ -344,8 +363,9 @@ function abrirModalIncidencia(codigo) {
             .join(" / ")
         : "";
 
+    // Datos del equipo tomados del inventario
     document.getElementById("modal-equipo").textContent =
-        (incidencia.equipo_codigo || "No especificado") +
+        descripcionEquipo(incidencia.equipo_codigo) +
         (ubicacion ? " · " + ubicacion : "");
 
     document.getElementById("modal-descripcion").textContent =
@@ -533,6 +553,17 @@ document.getElementById("filtro-area").addEventListener(
     mostrarIncidencias
 );
 
+// Exportar lo que se ve en la tabla
+document.getElementById("exportar-incidencias").addEventListener("click", function () {
+    descargarCSV("incidencias", CABECERAS_CSV_INCIDENCIAS, incidenciasVisibles.map(filaCSVIncidencia));
+});
+
+// Filtrar por SLA
+document.getElementById("filtro-sla").addEventListener(
+    "change",
+    mostrarIncidencias
+);
+
 // Tarjetas de resumen: muestran en la tabla exactamente las incidencias
 // que cuentan, así que se limpian la búsqueda y el área
 activarTarjetasFiltro(
@@ -541,6 +572,7 @@ activarTarjetasFiltro(
         document.getElementById("filtro-estado").value = filtro;
         document.getElementById("buscar-incidencia").value = "";
         document.getElementById("filtro-area").value = "Todas";
+        document.getElementById("filtro-sla").value = "Todos";
         mostrarIncidencias();
         desplazarHasta(document.getElementById("tabla-incidencias").closest(".admin-listado"));
     }
@@ -1096,6 +1128,7 @@ document.getElementById("confirmar-restaurar").addEventListener(
             // se restauran también para no mezclar datos antiguos
             guardarComentarios(Array.isArray(datos.comentarios) ? datos.comentarios : []);
             guardarHistorial(Array.isArray(datos.historial) ? datos.historial : []);
+            guardarEquipos(Array.isArray(datos.equipos) ? datos.equipos : []);
             localStorage.setItem(CLAVE_VERSION_DEMO, VERSION_DATOS_DEMO);
 
         } catch (error) {
@@ -1121,9 +1154,81 @@ document.getElementById("confirmar-restaurar").addEventListener(
             modalIncidencia.close();
         }
         mostrarIncidencias();
+        mostrarEquipos();
         mostrarUsuarios();
     }
 );
+
+
+// ==========================================
+// PLAZOS DE SERVICIO (SLA)
+// ==========================================
+
+const formularioSLA = document.getElementById("form-sla");
+
+function mostrarMensajeSLA(texto, tipo) {
+    const mensaje = document.getElementById("mensaje-sla");
+    mensaje.textContent = texto;
+    mensaje.className = tipo || "";
+}
+
+function pintarFormularioSLA(config) {
+    const tabla = document.getElementById("tabla-sla");
+    tabla.replaceChildren();
+
+    PRIORIDADES.forEach(prioridad => {
+        const fila = document.createElement("tr");
+
+        const nombre = document.createElement("th");
+        nombre.scope = "row";
+        nombre.textContent = prioridad;
+        fila.appendChild(nombre);
+
+        ["asignacion", "resolucion"].forEach(tipo => {
+            const celda = document.createElement("td");
+            const campo = document.createElement("input");
+            campo.type = "number";
+            campo.min = "1";
+            campo.max = "720";
+            campo.step = "1";
+            campo.required = true;
+            campo.value = config[prioridad][tipo];
+            campo.dataset.prioridad = prioridad;
+            campo.dataset.tipo = tipo;
+            campo.setAttribute("aria-label",
+                (tipo === "asignacion" ? "Horas para asignar" : "Horas para resolver") +
+                " una incidencia de prioridad " + prioridad.toLowerCase());
+            celda.appendChild(campo);
+            fila.appendChild(celda);
+        });
+
+        tabla.appendChild(fila);
+    });
+}
+
+formularioSLA.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const config = {};
+    PRIORIDADES.forEach(prioridad => { config[prioridad] = {}; });
+    formularioSLA.querySelectorAll("input[data-prioridad]").forEach(campo => {
+        config[campo.dataset.prioridad][campo.dataset.tipo] = Number(campo.value);
+    });
+
+    const resultado = guardarSLA(config);
+    if (!resultado.ok) {
+        mostrarMensajeSLA(resultado.error, "error");
+        return;
+    }
+
+    mostrarMensajeSLA("Plazos guardados. Se aplican a todas las incidencias.", "ok");
+    mostrarIncidencias();
+});
+
+document.getElementById("sla-por-defecto").addEventListener("click", function () {
+    pintarFormularioSLA(SLA_POR_DEFECTO);
+    mostrarMensajeSLA("Valores por defecto cargados. Pulsa «Guardar plazos» para aplicarlos.", "");
+});
 
 
 // ==========================================
@@ -1134,4 +1239,5 @@ document.getElementById("confirmar-restaurar").addEventListener(
 inicializarDatosDemo().then(() => {
     mostrarIncidencias();
     mostrarUsuarios();
+    pintarFormularioSLA(obtenerSLA());
 });

@@ -89,7 +89,7 @@ let promesaInicializacionDemo = null;
 
 // Versión de los datos de demostración. Si cambia (por ejemplo al añadir
 // técnicos o nuevos estados), los datos guardados se sustituyen por los nuevos.
-const VERSION_DATOS_DEMO = "2";
+const VERSION_DATOS_DEMO = "3";
 const CLAVE_VERSION_DEMO = "pompom_version_datos";
 
 function inicializarDatosDemo() {
@@ -123,6 +123,9 @@ function inicializarDatosDemo() {
                 ));
                 localStorage.setItem("pompom_historial", JSON.stringify(
                     Array.isArray(datos.historial) ? datos.historial : []
+                ));
+                localStorage.setItem("pompom_equipos", JSON.stringify(
+                    Array.isArray(datos.equipos) ? datos.equipos : []
                 ));
                 localStorage.setItem(CLAVE_VERSION_DEMO, VERSION_DATOS_DEMO);
                 return;

@@ -12,6 +12,40 @@ function badgePrioridad(prioridad) {
         escaparHTML(prioridad || "—") + "</span>";
 }
 
+const TEXTOS_SLA = {
+    "en-plazo": "En plazo",
+    "por-vencer": "Por vencer",
+    "vencido": "Vencido",
+    "cumplido": "Cumplido",
+    "incumplido": "Incumplido"
+};
+
+// Etiqueta con el estado de un plazo (resultado de slaResolucion o slaAsignacion)
+function badgeSLA(sla, nombrePlazo) {
+    if (!sla || sla.clave === "sin-sla") return '<span class="texto-suave">Sin SLA</span>';
+    let texto = TEXTOS_SLA[sla.clave];
+    if (sla.clave === "en-plazo" || sla.clave === "por-vencer") {
+        texto += " · quedan " + duracionTexto(sla.restanteMs);
+    } else if (sla.clave === "vencido") {
+        texto += " · hace " + duracionTexto(sla.restanteMs);
+    }
+    const titulo = "Límite de " + (nombrePlazo || "resolución") + ": " + formatearFechaHora(sla.limite.toISOString());
+    return '<span class="badge-sla sla-' + sla.clave + '" title="' + escaparHTML(titulo) + '">' +
+        escaparHTML(texto) + "</span>";
+}
+
+// Líneas de SLA para los detalles de incidencia
+function paresSLA(incidencia) {
+    if (!tieneSLA(incidencia)) return [["SLA", "Los avisos de proveedor no tienen SLA"]];
+    const pares = [];
+    [["Asignación", slaAsignacion(incidencia)], ["Resolución", slaResolucion(incidencia)]].forEach(([nombre, sla]) => {
+        if (sla.clave === "sin-sla") return;
+        pares.push(["SLA de " + nombre.toLowerCase(),
+            TEXTOS_SLA[sla.clave] + " · límite " + formatearFechaHora(sla.limite.toISOString())]);
+    });
+    return pares;
+}
+
 function chips(lista, clase) {
     if (!lista || !lista.length) return '<span class="texto-suave">—</span>';
     return '<span class="chips">' + lista.map(x =>
@@ -65,7 +99,7 @@ function filaSolicitante(incidencia) {
         return [
             ["Proveedor", incidencia.proveedor_nombre || "—"],
             ["Contacto del proveedor", incidencia.proveedor_contacto || "—"],
-            ["Equipo o servicio afectado", incidencia.equipo_codigo || "—"]
+            ["Equipo o servicio afectado", descripcionEquipo(incidencia.equipo_codigo)]
         ];
     }
     const u = obtenerUsuarios().find(x => x.id === incidencia.usuario_id);
@@ -76,7 +110,7 @@ function filaSolicitante(incidencia) {
         ["Teléfono de empresa", u.telefono_empresa || "—"],
         ["Empresa / sede", [u.empresa, u.sede].filter(Boolean).join(" · ") || "—"],
         ["Sección", u.seccion || "—"],
-        ["Equipo", incidencia.equipo_codigo || u.equipo_codigo || "—"]
+        ["Equipo", descripcionEquipo(incidencia.equipo_codigo || u.equipo_codigo)]
     ];
 }
 
@@ -118,6 +152,57 @@ function activarPestanas(contenedorBotones, alCambiar) {
     botones.forEach(b => b.addEventListener("click", () => seleccionar(b.dataset.panel)));
     if (botones.length) seleccionar(botones[0].dataset.panel);
     return seleccionar;
+}
+
+// ---------- Exportación CSV (compatible con Excel en español) ----------
+
+// Las celdas que empiezan por = + - @ se prefijan con ' para que Excel
+// no las ejecute como fórmulas (inyección de CSV).
+function celdaCSV(valor) {
+    let texto = valor === null || valor === undefined ? "" : String(valor);
+    if (/^[=+\-@\t\r]/.test(texto)) texto = "'" + texto;
+    return '"' + texto.replace(/"/g, '""') + '"';
+}
+
+// Separador «;» y marca BOM para que Excel en español abra bien columnas y acentos
+function descargarCSV(nombreBase, cabeceras, filas) {
+    const contenido = "﻿" + [cabeceras].concat(filas)
+        .map(fila => fila.map(celdaCSV).join(";"))
+        .join("\r\n");
+    const fecha = new Date().toISOString().slice(0, 10);
+    const enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(new Blob([contenido], { type: "text/csv;charset=utf-8" }));
+    enlace.download = nombreBase + "_" + fecha + ".csv";
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+}
+
+// Columnas comunes al exportar incidencias (nunca se exportan las notas internas)
+const CABECERAS_CSV_INCIDENCIAS = ["Código", "Tipo", "Título", "Área", "Prioridad", "Estado",
+    "SLA", "Límite de resolución", "Solicitante", "Técnico", "Nivel", "Equipo",
+    "Creada", "Resuelta", "Valoración"];
+
+function filaCSVIncidencia(i) {
+    const sla = slaResolucion(i);
+    return [
+        i.codigo,
+        i.tipo === "aviso_proveedor" ? "Aviso de proveedor" : "Incidencia",
+        i.titulo,
+        nombreAreaDatos(i.area),
+        i.prioridad,
+        i.estado,
+        sla.clave === "sin-sla" ? "Sin SLA" : TEXTOS_SLA[sla.clave],
+        sla.limite ? formatearFechaHora(sla.limite.toISOString()) : "",
+        nombreSolicitanteDatos(i),
+        i.tecnico_asignado_id ? nombreUsuarioPorId(i.tecnico_asignado_id) : "",
+        i.nivel_soporte || "",
+        i.equipo_codigo || "",
+        formatearFechaHora(i.fecha_creacion),
+        i.fecha_resolucion ? formatearFechaHora(i.fecha_resolucion) : "",
+        i.valoracion ? i.valoracion.puntuacion + "/5" : ""
+    ];
 }
 
 // ---------- Tarjetas de resumen que filtran la tabla ----------

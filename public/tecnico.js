@@ -66,7 +66,9 @@ function pintarTabla() {
             i.codigo.toLowerCase().includes(texto) ||
             (i.titulo || "").toLowerCase().includes(texto) ||
             nombreSolicitanteDatos(i).toLowerCase().includes(texto))
+        // Primero lo que vence antes; las cerradas y las que no tienen SLA, al final
         .sort((a, b) =>
+            (limiteResolucionMs(a) - limiteResolucionMs(b)) ||
             (PESO_PRIORIDAD[a.prioridad] - PESO_PRIORIDAD[b.prioridad]) ||
             (new Date(a.fecha_creacion) - new Date(b.fecha_creacion)));
 
@@ -77,6 +79,7 @@ function pintarTabla() {
         "<td>" + escaparHTML(nombreAreaDatos(i.area)) + "</td>" +
         "<td>" + badgePrioridad(i.prioridad) + "</td>" +
         "<td>" + badgeEstado(i.estado) + "</td>" +
+        "<td>" + badgeSLA(slaResolucion(i)) + "</td>" +
         "<td>" + escaparHTML(nombreSolicitanteDatos(i)) + "</td>" +
         '<td><button type="button" class="btn-ver-detalle" data-codigo="' + escaparHTML(i.codigo) + '">Ver detalle</button></td>' +
         "</tr>"
@@ -120,7 +123,7 @@ function pintarModal() {
         ["Nivel requerido", i.nivel_soporte],
         ["Creada", formatearFechaHora(i.fecha_creacion)],
         ["Última actualización", formatearFechaHora(i.fecha_actualizacion)]
-    ]);
+    ].concat(paresSLA(i)));
     q("mt-descripcion").textContent = i.descripcion || "—";
     q("mt-solicitante").innerHTML = htmlGrid(filaSolicitante(i));
 

@@ -38,6 +38,7 @@ function pintarKPIs() {
     q("kpi-escaladas").textContent = todas.filter(i => i.estado === "Escalada").length;
     q("kpi-en-curso").textContent = todas.filter(i => ESTADOS_ACTIVOS.includes(i.estado)).length;
     q("kpi-alta").textContent = todas.filter(i => esAbierta(i) && i.prioridad === "Alta").length;
+    q("kpi-sla").textContent = todas.filter(i => esAbierta(i) && slaCoincide(i, "riesgo")).length;
     q("kpi-tecnicos").textContent = obtenerTecnicos(true).filter(t => t.disponible).length +
         " / " + obtenerTecnicos(true).length;
 }
@@ -57,6 +58,7 @@ function pintarCola() {
         "<td>" + badgePrioridad(i.prioridad) + "</td>" +
         "<td>" + escaparHTML(i.nivel_soporte) + "</td>" +
         "<td>" + badgeEstado(i.estado) + "</td>" +
+        "<td>" + badgeSLA(slaResolucion(i)) + "</td>" +
         "<td>" + escaparHTML(antiguedadTexto(i.fecha_creacion)) + "</td>" +
         '<td><button type="button" class="btn-ver-detalle" data-codigo="' + escaparHTML(i.codigo) + '">Asignar</button></td>' +
         "</tr>"
@@ -81,10 +83,12 @@ function pintarSupervision() {
     const estado = q("sup-estado").value;
     const tecnico = q("sup-tecnico").value;
     const prioridad = q("sup-prioridad").value;
+    const sla = q("sup-sla").value;
 
     const lista = obtenerIncidenciasDatos()
         .filter(i => estado === "Abiertas" ? esAbierta(i) : estadoCoincide(i.estado, estado))
         .filter(i => prioridad === "Todas" || i.prioridad === prioridad)
+        .filter(i => slaCoincide(i, sla))
         .filter(i => tecnico === "Todos" ||
             (tecnico === "Ninguno" ? i.tecnico_asignado_id === null : String(i.tecnico_asignado_id) === tecnico))
         .filter(i => !texto ||
@@ -100,6 +104,7 @@ function pintarSupervision() {
         "<td>" + escaparHTML(i.titulo) + "</td>" +
         "<td>" + badgePrioridad(i.prioridad) + "</td>" +
         "<td>" + badgeEstado(i.estado) + "</td>" +
+        "<td>" + badgeSLA(slaResolucion(i)) + "</td>" +
         "<td>" + (i.tecnico_asignado_id !== null
             ? escaparHTML(nombreUsuarioPorId(i.tecnico_asignado_id))
             : '<span class="sin-asignar-texto">Sin asignar</span>') + "</td>" +
@@ -107,6 +112,7 @@ function pintarSupervision() {
         '<td><button type="button" class="btn-ver-detalle" data-codigo="' + escaparHTML(i.codigo) + '">Gestionar</button></td>' +
         "</tr>"
     ).join("");
+    supervisionVisible = lista;
     q("vacio-supervision").style.display = lista.length ? "none" : "block";
     marcarTarjetaResponsable();
 }
@@ -118,9 +124,10 @@ let pestanaActual = "panel-cola";
 let seleccionarPestana = null;
 
 const FILTROS_TARJETA = {
-    escaladas: { estado: "Escalada", prioridad: "Todas" },
-    "en-curso": { estado: "grupo:en-curso", prioridad: "Todas" },
-    alta: { estado: "Abiertas", prioridad: "Alta" }
+    escaladas: { estado: "Escalada", prioridad: "Todas", sla: "Todos" },
+    "en-curso": { estado: "grupo:en-curso", prioridad: "Todas", sla: "Todos" },
+    alta: { estado: "Abiertas", prioridad: "Alta", sla: "Todos" },
+    riesgo: { estado: "Abiertas", prioridad: "Todas", sla: "riesgo" }
 };
 
 // Deduce qué tarjeta corresponde a la vista actual (o ninguna)
@@ -131,7 +138,8 @@ function marcarTarjetaResponsable() {
     else if (!q("sup-buscar").value.trim() && q("sup-tecnico").value === "Todos") {
         activa = Object.keys(FILTROS_TARJETA).find(clave =>
             FILTROS_TARJETA[clave].estado === q("sup-estado").value &&
-            FILTROS_TARJETA[clave].prioridad === q("sup-prioridad").value) || null;
+            FILTROS_TARJETA[clave].prioridad === q("sup-prioridad").value &&
+            FILTROS_TARJETA[clave].sla === q("sup-sla").value) || null;
     }
     marcarTarjetaActiva(q("resumen-tarjetas"), activa);
 }
@@ -145,11 +153,15 @@ function pulsarTarjeta(filtro) {
         q("sup-tecnico").value = "Todos";
         q("sup-estado").value = FILTROS_TARJETA[filtro].estado;
         q("sup-prioridad").value = FILTROS_TARJETA[filtro].prioridad;
+        q("sup-sla").value = FILTROS_TARJETA[filtro].sla;
         pintarSupervision();
     }
     seleccionarPestana(panel);
     desplazarHasta(q("pestanas"));
 }
+
+// Incidencias que muestra «Supervisión» con los filtros actuales (para exportar)
+let supervisionVisible = [];
 
 // ---------- Equipo ----------
 
@@ -201,7 +213,7 @@ function pintarGestion(reiniciarCampos) {
         ["Nivel requerido", i.nivel_soporte],
         ["Técnico asignado", nombreUsuarioPorId(i.tecnico_asignado_id)],
         ["Creada", formatearFechaHora(i.fecha_creacion)]
-    ]);
+    ].concat(paresSLA(i)));
     q("mg-descripcion").textContent = i.descripcion || "—";
     q("mg-solicitante").innerHTML = htmlGrid(filaSolicitante(i));
 
@@ -313,6 +325,10 @@ q("sup-buscar").addEventListener("input", pintarSupervision);
 q("sup-estado").addEventListener("change", pintarSupervision);
 q("sup-tecnico").addEventListener("change", pintarSupervision);
 q("sup-prioridad").addEventListener("change", pintarSupervision);
+q("sup-sla").addEventListener("change", pintarSupervision);
+q("exportar-supervision").addEventListener("click", function () {
+    descargarCSV("supervision", CABECERAS_CSV_INCIDENCIAS, supervisionVisible.map(filaCSVIncidencia));
+});
 
 modalGestion.addEventListener("close", refrescarTodo);
 activarCierreModal(modalGestion, q("mg-cerrar"), q("mg-cerrar-pie"));
@@ -327,5 +343,7 @@ inicializarDatosDemo().then(() => {
     responsable = obtenerUsuarioSesion();
     if (!responsable) return;
     q("saludo-responsable").textContent = "Hola, " + (responsable.nombre_completo.split(" ")[0] || "") + ".";
+    // El administrador también puede usar este panel
+    q("enlace-admin").hidden = responsable.rol !== "admin";
     refrescarTodo();
 });

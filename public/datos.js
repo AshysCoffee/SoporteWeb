@@ -537,6 +537,238 @@ function valorarIncidencia(codigo, usuarioId, puntuacion, comentario) {
     return { ok: true };
 }
 
+// ---------- Inventario de equipos ----------
+
+const CLAVE_EQUIPOS = "pompom_equipos";
+const TIPOS_EQUIPO = ["Sobremesa", "Portátil", "Monitor", "Impresora", "Servidor", "Red", "Periférico", "Móvil"];
+// Los equipos no se borran: se pasan a «Retirado» para conservar su historial
+const ESTADOS_EQUIPO = ["En uso", "En almacén", "En reparación", "Retirado"];
+
+function obtenerEquipos() { return leerLista(CLAVE_EQUIPOS); }
+function guardarEquipos(lista) { localStorage.setItem(CLAVE_EQUIPOS, JSON.stringify(lista)); }
+
+function normalizarCodigoEquipo(codigo) {
+    return String(codigo || "").trim().toUpperCase();
+}
+
+function buscarEquipo(codigo) {
+    const buscado = normalizarCodigoEquipo(codigo);
+    if (!buscado) return null;
+    return obtenerEquipos().find(e => e.codigo === buscado) || null;
+}
+
+// Incidencias que mencionan el equipo, de la más reciente a la más antigua
+function incidenciasDeEquipo(codigo) {
+    const buscado = normalizarCodigoEquipo(codigo);
+    return obtenerIncidenciasDatos()
+        .filter(i => normalizarCodigoEquipo(i.equipo_codigo) === buscado)
+        .sort((a, b) => new Date(b.fecha_creacion) - new Date(a.fecha_creacion));
+}
+
+// Equipos asignados a un usuario que siguen en servicio
+function equiposDeUsuario(usuarioId) {
+    return obtenerEquipos().filter(e => e.usuario_id === usuarioId && e.estado !== "Retirado");
+}
+
+// «PC-014 · Sobremesa HP ProDesk 400 G9 · Windows 10 Pro · 10.10.2.14»
+function descripcionEquipo(codigo) {
+    if (!codigo) return "No especificado";
+    const e = buscarEquipo(codigo);
+    if (!e) return codigo + " (no está en el inventario)";
+    return [e.codigo, [e.tipo, e.marca, e.modelo].filter(Boolean).join(" "),
+        e.sistema_operativo, e.direccion_ip, e.estado !== "En uso" ? e.estado : ""]
+        .filter(Boolean).join(" · ");
+}
+
+function ipValida(ip) {
+    const partes = ip.split(".");
+    return partes.length === 4 && partes.every(p => /^\d{1,3}$/.test(p) && Number(p) <= 255);
+}
+
+// Crea (codigoOriginal = null) o modifica un equipo. Devuelve { ok, equipo } o { ok: false, error }
+function guardarEquipo(datos, codigoOriginal) {
+    const codigo = normalizarCodigoEquipo(datos.codigo);
+    if (!/^[A-Z0-9][A-Z0-9-]{1,19}$/.test(codigo)) {
+        return { ok: false, error: "El código solo puede tener letras, números y guiones (2 a 20 caracteres)." };
+    }
+    if (!TIPOS_EQUIPO.includes(datos.tipo)) return { ok: false, error: "Elige un tipo de equipo." };
+    if (!ESTADOS_EQUIPO.includes(datos.estado)) return { ok: false, error: "Elige un estado." };
+    if (!String(datos.marca || "").trim() || !String(datos.modelo || "").trim()) {
+        return { ok: false, error: "Indica la marca y el modelo." };
+    }
+    const ip = String(datos.direccion_ip || "").trim();
+    if (ip && !ipValida(ip)) return { ok: false, error: "La dirección IP no es válida (ej. 10.10.1.25)." };
+    const ram = datos.ram_gb === "" || datos.ram_gb === null || datos.ram_gb === undefined ? null : Number(datos.ram_gb);
+    if (ram !== null && !(Number.isInteger(ram) && ram > 0 && ram <= 4096)) {
+        return { ok: false, error: "La RAM debe ser un número entero de GB." };
+    }
+    const usuarioId = datos.usuario_id === null || datos.usuario_id === "" ? null : Number(datos.usuario_id);
+    if (usuarioId !== null && !obtenerUsuarios().some(u => u.id === usuarioId)) {
+        return { ok: false, error: "El usuario asignado no existe." };
+    }
+    if (datos.estado === "Retirado" && usuarioId !== null) {
+        return { ok: false, error: "Un equipo retirado no puede estar asignado a nadie." };
+    }
+
+    const lista = obtenerEquipos();
+    const original = codigoOriginal ? normalizarCodigoEquipo(codigoOriginal) : null;
+    if (lista.some(e => e.codigo === codigo && e.codigo !== original)) {
+        return { ok: false, error: "Ya existe un equipo con el código " + codigo + "." };
+    }
+    // El código enlaza con las incidencias, así que no se cambia al editar
+    if (original && codigo !== original) {
+        return { ok: false, error: "El código de un equipo existente no se puede cambiar." };
+    }
+
+    const ahora = new Date().toISOString();
+    const texto = (v, max) => String(v || "").trim().slice(0, max);
+    const equipo = {
+        codigo: codigo,
+        tipo: datos.tipo,
+        marca: texto(datos.marca, 60),
+        modelo: texto(datos.modelo, 80),
+        numero_serie: texto(datos.numero_serie, 60),
+        sistema_operativo: texto(datos.sistema_operativo, 60),
+        procesador: texto(datos.procesador, 80),
+        ram_gb: ram,
+        almacenamiento: texto(datos.almacenamiento, 60),
+        direccion_ip: ip,
+        usuario_id: usuarioId,
+        sede: texto(datos.sede, 60),
+        estado: datos.estado,
+        fecha_adquisicion: texto(datos.fecha_adquisicion, 10),
+        notas: texto(datos.notas, 500),
+        fecha_actualizacion: ahora
+    };
+
+    const indice = lista.findIndex(e => e.codigo === original);
+    if (original && indice < 0) return { ok: false, error: "El equipo ya no existe." };
+    if (original) {
+        lista[indice] = Object.assign({}, lista[indice], equipo);
+    } else {
+        equipo.fecha_creacion = ahora;
+        lista.push(equipo);
+    }
+    guardarEquipos(lista);
+    return { ok: true, equipo: original ? lista[indice] : equipo };
+}
+
+// ---------- SLA (acuerdos de nivel de servicio) ----------
+// Plazos en horas naturales desde la creación de la incidencia.
+// Provisional: el calendario laboral, los festivos y la pausa mientras se
+// espera al usuario se aplicarán en el backend.
+
+const CLAVE_SLA = "pompom_sla";
+const SLA_POR_DEFECTO = {
+    "Alta": { asignacion: 2, resolucion: 24 },
+    "Media": { asignacion: 8, resolucion: 72 },
+    "Baja": { asignacion: 24, resolucion: 120 }
+};
+// Por debajo de esta fracción del plazo restante se considera «por vencer»
+const SLA_UMBRAL_AVISO = 0.25;
+
+function obtenerSLA() {
+    try {
+        const guardado = JSON.parse(localStorage.getItem(CLAVE_SLA) || "null");
+        if (guardado && PRIORIDADES.every(p => guardado[p] &&
+            guardado[p].asignacion > 0 && guardado[p].resolucion > 0)) {
+            return guardado;
+        }
+    } catch (error) {
+        console.error("Configuración de SLA corrupta:", error);
+    }
+    return JSON.parse(JSON.stringify(SLA_POR_DEFECTO));
+}
+
+// Devuelve { ok } o { ok: false, error }
+function guardarSLA(config) {
+    for (const p of PRIORIDADES) {
+        const fila = config[p] || {};
+        const asig = Number(fila.asignacion);
+        const reso = Number(fila.resolucion);
+        if (!Number.isInteger(asig) || !Number.isInteger(reso) || asig < 1 || reso < 1 || reso > 720) {
+            return { ok: false, error: "Prioridad " + p + ": usa horas enteras entre 1 y 720." };
+        }
+        if (asig >= reso) {
+            return { ok: false, error: "Prioridad " + p + ": la asignación debe ser más corta que la resolución." };
+        }
+    }
+    localStorage.setItem(CLAVE_SLA, JSON.stringify(config));
+    return { ok: true };
+}
+
+function tieneSLA(incidencia) {
+    return incidencia.tipo !== "aviso_proveedor" && !!SLA_POR_DEFECTO[incidencia.prioridad];
+}
+
+function sumarHoras(iso, horas) {
+    return new Date(new Date(iso).getTime() + horas * 3600000);
+}
+
+// Primera asignación registrada en el historial (o null)
+function fechaPrimeraAsignacion(codigo) {
+    const evento = historialDe(codigo).find(h => h.tipo === "asignacion");
+    return evento ? evento.fecha : null;
+}
+
+// Calcula un plazo. «fin» es la fecha en que se cumplió (o null si sigue pendiente).
+// clave: en-plazo | por-vencer | vencido | cumplido | incumplido
+function evaluarPlazo(inicioIso, horas, finIso, ahora) {
+    const limite = sumarHoras(inicioIso, horas);
+    if (finIso) {
+        return { clave: new Date(finIso) <= limite ? "cumplido" : "incumplido", limite: limite };
+    }
+    const restanteMs = limite.getTime() - ahora;
+    let clave = "en-plazo";
+    if (restanteMs < 0) clave = "vencido";
+    else if (restanteMs <= horas * 3600000 * SLA_UMBRAL_AVISO) clave = "por-vencer";
+    return { clave: clave, limite: limite, restanteMs: restanteMs };
+}
+
+// SLA de resolución de una incidencia ({ clave: "sin-sla" } en avisos de proveedor)
+function slaResolucion(incidencia, ahora) {
+    if (!tieneSLA(incidencia)) return { clave: "sin-sla" };
+    const plazo = obtenerSLA()[incidencia.prioridad].resolucion;
+    const fin = ESTADOS_FINALES.includes(incidencia.estado) ? incidencia.fecha_resolucion : null;
+    // Una incidencia cerrada sin fecha de resolución no se puede evaluar
+    if (ESTADOS_FINALES.includes(incidencia.estado) && !fin) return { clave: "sin-sla" };
+    return evaluarPlazo(incidencia.fecha_creacion, plazo, fin, ahora || Date.now());
+}
+
+// SLA de asignación: tiempo hasta que la incidencia tuvo técnico por primera vez
+function slaAsignacion(incidencia, ahora) {
+    if (!tieneSLA(incidencia)) return { clave: "sin-sla" };
+    const plazo = obtenerSLA()[incidencia.prioridad].asignacion;
+    const fin = fechaPrimeraAsignacion(incidencia.codigo);
+    if (!fin && ESTADOS_FINALES.includes(incidencia.estado)) return { clave: "sin-sla" };
+    return evaluarPlazo(incidencia.fecha_creacion, plazo, fin, ahora || Date.now());
+}
+
+// Filtro de SLA de las tablas: "Todos", "riesgo" (vencido o por vencer), o una clave
+function slaCoincide(incidencia, filtro) {
+    if (!filtro || filtro === "Todos") return true;
+    const clave = slaResolucion(incidencia).clave;
+    if (filtro === "riesgo") return clave === "vencido" || clave === "por-vencer";
+    return clave === filtro;
+}
+
+// Para ordenar por urgencia: fecha límite de resolución (las que no tienen, al final)
+function limiteResolucionMs(incidencia) {
+    const sla = slaResolucion(incidencia);
+    return sla.limite && !ESTADOS_FINALES.includes(incidencia.estado)
+        ? sla.limite.getTime()
+        : Number.MAX_SAFE_INTEGER;
+}
+
+// Texto corto de tiempo: «3 h», «2 días», «25 min»
+function duracionTexto(ms) {
+    const min = Math.round(Math.abs(ms) / 60000);
+    if (min < 60) return min + " min";
+    const h = Math.round(min / 60);
+    if (h < 48) return h + " h";
+    return Math.round(h / 24) + " días";
+}
+
 // Horas desde la creación (para marcar incidencias antiguas)
 function horasDesde(iso) {
     const f = new Date(iso);

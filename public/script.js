@@ -131,6 +131,15 @@ if (usuarioActual) {
   document.getElementById("equipo_codigo").value =
     usuarioActual.equipo_codigo || "";
 
+  // Sugerencias: equipos del inventario asignados a este usuario
+  const listaEquipos = document.getElementById("mis-equipos");
+  equiposDeUsuario(usuarioActual.id).forEach((equipo) => {
+    const opcion = document.createElement("option");
+    opcion.value = equipo.codigo;
+    opcion.textContent = equipo.tipo + " " + equipo.marca + " " + equipo.modelo;
+    listaEquipos.appendChild(opcion);
+  });
+
   // Los clientes solo pueden usar algunas áreas
   if (usuarioActual.rol === "cliente") {
     const permitidas = ["software", "cuentas"];
@@ -367,8 +376,23 @@ function mostrarMisIncidencias() {
       crearLinea("Área", nombreArea(incidencia.area)),
       crearLinea("Prioridad", incidencia.prioridad),
       crearLinea("Enviada", formatearFecha(incidencia.fecha_creacion)),
-      crearLinea("Descripción", incidencia.descripcion),
     );
+
+    // Fecha objetivo calculada con el SLA de su prioridad (no se muestra en las cerradas)
+    if (!ESTADOS_FINALES.includes(incidencia.estado)) {
+      const sla = slaResolucion(incidencia);
+      if (sla.limite) {
+        tarjeta.appendChild(crearLinea(
+          "Resolución prevista antes del",
+          formatearFecha(sla.limite.toISOString()) +
+            (sla.clave === "vencido"
+              ? " (el plazo objetivo ha pasado; seguimos trabajando en ella)"
+              : ""),
+        ));
+      }
+    }
+
+    tarjeta.appendChild(crearLinea("Descripción", incidencia.descripcion));
 
     // Nunca se muestran las notas internas
     if (incidencia.respuesta_soporte) {

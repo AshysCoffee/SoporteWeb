@@ -581,9 +581,39 @@ body>header nav a {
    GESTIÓN DE USUARIOS
 ========================================== */
 
-#seccion-usuarios {
+#seccion-usuarios,
+#seccion-inventario,
+#seccion-sla {
     margin-top: 30px;
 }
+
+/* Tabla de plazos: compacta, con campos numéricos */
+.tabla-sla {
+    min-width: 0;
+    max-width: 560px;
+}
+
+.tabla-sla input {
+    width: 110px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    font: inherit;
+    color: var(--text-primary);
+}
+
+#form-sla .form-usuario-acciones {
+    justify-content: flex-start;
+    margin-top: 15px;
+}
+
+#mensaje-sla {
+    order: 3;
+    margin: 0;
+}
+
+#mensaje-sla.ok { color: #286334; }
+#mensaje-sla.error { color: #B3261E; }
 
 .admin-cabecera-seccion {
     display: flex;
@@ -680,6 +710,7 @@ body>header nav a {
 }
 
 #mensaje-usuario,
+#mensaje-equipo,
 #mensaje-aviso,
 #mensaje-restaurar {
     margin-right: auto;
@@ -784,4 +815,39 @@ body>header nav a {
 
 #restaurar-demo {
     margin-top: 12px;
+}
+
+/* ==========================================
+   INVENTARIO DE EQUIPOS
+========================================== */
+
+.texto-vacio {
+    margin-top: 20px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.form-group textarea {
+    font: inherit;
+}
+
+.estado-equipo {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.equipo-en-uso        { background: #DDF2DF; border-color: #83BE88; color: #286334; }
+.equipo-en-almacen    { background: var(--neutral-soft); border-color: var(--border-subtle); color: var(--text-secondary); }
+.equipo-en-reparacion { background: #FFF0B3; border-color: #E5B93F; color: #80621A; }
+.equipo-retirado      { background: var(--neutral-soft); border-color: var(--border-subtle); color: var(--text-muted); text-decoration: line-through; }
+
+.equipo-modelo-detalle {
+    display: block;
+    font-size: 13px;
+    color: var(--text-muted);
 }

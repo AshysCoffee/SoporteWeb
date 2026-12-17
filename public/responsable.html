@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="admin.css">
     <link rel="stylesheet" href="equipo.css">
     <script src="usuarios.js"></script>
-    <script src="auth-guard.js" data-roles="responsable"></script>
+    <script src="auth-guard.js" data-roles="responsable,admin"></script>
     <script src="datos.js"></script>
     <script src="equipo-ui.js"></script>
 </head>
@@ -25,6 +25,7 @@
         </div>
 
         <nav>
+            <a href="admin.html" id="enlace-admin" hidden>Panel de administración</a>
             <button type="button" id="cerrar-sesion">Cerrar sesión</button>
         </nav>
     </header>
@@ -53,6 +54,11 @@
                 <span class="resumen-titulo">Alta prioridad abiertas</span>
                 <span class="resumen-valor" id="kpi-alta">0</span>
             </button>
+            <button type="button" aria-pressed="false" data-filtro="riesgo" class="resumen-card resumen-alerta">
+                <span class="resumen-titulo">SLA en riesgo</span>
+                <span class="resumen-valor" id="kpi-sla">0</span>
+                <span class="resumen-nota">vencidas o por vencer</span>
+            </button>
             <button type="button" aria-pressed="false" data-filtro="equipo" class="resumen-card resumen-resuelta">
                 <span class="resumen-titulo">Técnicos disponibles</span>
                 <span class="resumen-valor" id="kpi-tecnicos">0</span>
@@ -63,6 +69,7 @@
             <button type="button" role="tab" data-panel="panel-cola">Cola de asignación</button>
             <button type="button" role="tab" data-panel="panel-supervision">Supervisión</button>
             <button type="button" role="tab" data-panel="panel-equipo">Equipo técnico</button>
+            <button type="button" role="tab" data-panel="panel-informes">Informes</button>
         </div>
 
         <!-- COLA DE ASIGNACIÓN -->
@@ -81,6 +88,7 @@
                             <th scope="col">Prioridad</th>
                             <th scope="col">Nivel</th>
                             <th scope="col">Estado</th>
+                            <th scope="col">SLA</th>
                             <th scope="col">Antigüedad</th>
                             <th scope="col">Acciones</th>
                         </tr>
@@ -95,6 +103,7 @@
         <section class="admin-listado" id="panel-supervision" role="tabpanel">
             <div class="admin-cabecera-seccion">
                 <h2>Supervisión de incidencias</h2>
+                <button type="button" id="exportar-supervision" class="btn-secundario">Exportar CSV</button>
             </div>
             <div class="tabla-contenedor">
                 <div class="admin-filtros">
@@ -121,6 +130,15 @@
                         </select>
                     </div>
                     <div class="filtro-area">
+                        <select id="sup-sla" aria-label="Filtrar por SLA">
+                            <option value="Todos">Todos los SLA</option>
+                            <option value="riesgo">En riesgo</option>
+                            <option value="vencido">Vencidos</option>
+                            <option value="por-vencer">Por vencer</option>
+                            <option value="en-plazo">En plazo</option>
+                        </select>
+                    </div>
+                    <div class="filtro-area">
                         <select id="sup-tecnico" aria-label="Filtrar por técnico">
                             <option value="Todos">Todos los técnicos</option>
                         </select>
@@ -133,6 +151,7 @@
                             <th scope="col">Título</th>
                             <th scope="col">Prioridad</th>
                             <th scope="col">Estado</th>
+                            <th scope="col">SLA</th>
                             <th scope="col">Técnico</th>
                             <th scope="col">Antigüedad</th>
                             <th scope="col">Acciones</th>
@@ -164,6 +183,28 @@
                     <tbody id="tabla-equipo"></tbody>
                 </table>
             </div>
+        </section>
+
+        <!-- INFORMES -->
+        <section class="admin-listado" id="panel-informes" role="tabpanel">
+            <div class="admin-cabecera-seccion">
+                <h2>Informes</h2>
+            </div>
+
+            <div class="filtros-informe">
+                <div class="campo-fecha">
+                    <label for="inf-desde">Creadas desde</label>
+                    <input type="date" id="inf-desde">
+                </div>
+                <div class="campo-fecha">
+                    <label for="inf-hasta">hasta</label>
+                    <input type="date" id="inf-hasta">
+                </div>
+                <button type="button" id="inf-todo" class="btn-secundario">Todo el periodo</button>
+            </div>
+            <p id="inf-periodo" class="texto-suave" role="status" aria-live="polite"></p>
+
+            <div id="informes"></div>
         </section>
 
     </main>
@@ -254,6 +295,7 @@
     </dialog>
 
     <script src="responsable.js"></script>
+    <script src="informes.js"></script>
 </body>
 
 </html>

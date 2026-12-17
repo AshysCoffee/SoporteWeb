@@ -29,6 +29,23 @@
 .prioridad-alta  { background: #FADADD; border-color: #DE8A92; color: #8B2230; }
 .prioridad-media { background: #FFF0B3; border-color: #E5B93F; color: #80621A; }
 .prioridad-baja  { background: #DDF2DF; border-color: #83BE88; color: #286334; }
+
+/* ---------- Estado del SLA ---------- */
+.badge-sla {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.sla-en-plazo   { background: #DDF2DF; border-color: #83BE88; color: #286334; }
+.sla-por-vencer { background: #FFF0B3; border-color: #E5B93F; color: #80621A; }
+.sla-vencido    { background: #FADADD; border-color: #DE8A92; color: #8B2230; }
+.sla-cumplido   { background: var(--neutral-soft); border-color: var(--border-subtle); color: #286334; }
+.sla-incumplido { background: var(--neutral-soft); border-color: var(--border-subtle); color: #8B2230; }
  
 .chip { background: var(--accent-soft); border-color: transparent; color: var(--accent-duck-border); }
 .chip-gris { background: var(--bg-cream-warm); border-color: var(--border-subtle); color: var(--text-secondary); }
@@ -243,7 +260,7 @@
  
 /* ---------- Tarjetas de resumen siempre en una sola línea ---------- */
 .admin-resumen.resumen-en-linea {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 14px;
 }
  
@@ -259,9 +276,59 @@
 @media (max-width: 900px) {
     /* En pantallas estrechas la fila se desplaza en horizontal en vez de saltar de línea */
     .admin-resumen.resumen-en-linea {
-        grid-template-columns: repeat(5, minmax(150px, 1fr));
+        grid-template-columns: repeat(6, minmax(150px, 1fr));
         overflow-x: auto;
         padding-bottom: 8px;
     }
 }
- 
+
+/* ---------- Informes ---------- */
+.filtros-informe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.campo-fecha {
+    display: grid;
+    gap: 6px;
+}
+
+.campo-fecha label {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.campo-fecha input {
+    padding: 9px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    font: inherit;
+    color: var(--text-primary);
+}
+
+.bloque-informe {
+    margin-top: 28px;
+}
+
+.bloque-informe .admin-cabecera-seccion {
+    margin-bottom: 8px;
+}
+
+.bloque-informe h3 {
+    font-size: 18px;
+    color: var(--text-primary);
+}
+
+.tabla-informe {
+    min-width: 560px;
+    margin-top: 8px;
+}
+
+.tabla-informe tbody th {
+    font-weight: 600;
+    background: none;
+}
