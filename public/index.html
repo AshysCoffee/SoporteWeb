@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="Portal de soporte técnico Pompom para comunicar incidencias y avisos de mantenimiento.">
+        content="Portal de soporte técnico Pompom para comunicar incidencias y seguir su estado.">
 
     <title>Soporte Técnico Pompom</title>
 
@@ -55,15 +55,13 @@
         </section>
 
         <!-- NUEVA INCIDENCIA -->
-
-        <!-- NUEVA INCIDENCIA -->
         <section id="nueva-incidencia">
 
             <h2>Comunicar una incidencia</h2>
 
             <p>
                 Completa el siguiente formulario para comunicar
-                una incidencia técnica o un aviso de proveedor.
+                una incidencia técnica.
             </p>
 
             <form id="form-incidencia">
@@ -101,7 +99,9 @@
                 <!-- EQUIPO -->
                 <div class="form-group">
                     <label for="equipo_codigo">Código del equipo (opcional)</label>
-                    <input type="text" id="equipo_codigo" name="equipo_codigo" placeholder="Ej. PC-025">
+                    <input type="text" id="equipo_codigo" name="equipo_codigo" placeholder="Ej. PC-025"
+                        list="mis-equipos" autocomplete="off">
+                    <datalist id="mis-equipos"></datalist>
                 </div>
 
                 <!-- ASUNTO -->
@@ -147,6 +147,7 @@
         <p>&copy; 2026 Soporte Técnico Pompom. Todos los derechos reservados.</p>
     </footer>
 
+    <script src="datos.js"></script>
     <script src="script.js"></script>
 
 </body>

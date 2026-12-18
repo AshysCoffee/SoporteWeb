@@ -12,19 +12,20 @@
 
 :root {
     --bg-surface: #FFFFFF;
-    --bg-cream-light: #FBF2CF;
-    --bg-cream-warm: #F7E8B5;
-    --accent-duck: #F2C94C;
-    --accent-duck-border: #E5B832;
-    --bg-pink-light: #FCE8E6;
-    --bg-pink-accent: #F9D5D3;
-    --bg-sand: #DFB995;
-    --bg-sand-light: #E6C7A8;
-    --text-primary: #3B2314;
-    --text-dark-contrast: #2C1A0E;
-    --text-secondary: #6E5849;
-    --text-muted: #8C7A6B;
-    --border-subtle: #D8CFC4;
+    --bg-cream-light: #F4F7F5;     /* Gris verdoso casi blanco */
+    --bg-cream-warm: #E6EFE9;      /* Cabecera suave */
+    --accent-duck: #0F766E;        /* Verde azulado / Teal serio y luminoso */
+    --accent-duck-border: #115E59;
+    --text-primary: #1E293B;
+    --text-dark-contrast: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --border-subtle: #CBD5E1;
+
+    /* Derivados de la paleta */
+    --text-on-accent: #FFFFFF;     /* Texto sobre el teal (contraste 5,5:1) */
+    --accent-soft: #D5ECE8;        /* Fondos suaves con el tono del acento */
+    --neutral-soft: #F1F5F9;       /* Fondos grises neutros */
 }
 
 /* =================================
@@ -98,7 +99,7 @@ nav a {
 }
 
 nav a:hover {
-    color: #A47720;
+    color: var(--accent-duck-border);
 }
 
 /* =================================
@@ -138,7 +139,7 @@ section p {
 ================================= */
 
 footer {
-    background-color: var(--bg-sand);
+    background-color: var(--bg-cream-warm);
     padding: 25px;
     text-align: center;
     color: var(--text-dark-contrast);
@@ -228,7 +229,7 @@ footer {
 
 #form-incidencia button {
     background-color: var(--accent-duck);
-    color: var(--text-dark-contrast);
+    color: var(--text-on-accent);
     border: none;
     padding: 14px 25px;
     border-radius: 10px;
@@ -242,34 +243,6 @@ footer {
     background-color: var(--accent-duck-border);
 }
 
-
-/* =================================
-   9. CONSULTA DE TICKETS
-================================= */
-
-#form-consulta {
-    margin-top: 25px;
-}
-
-#form-consulta button {
-    background-color: var(--accent-duck);
-    color: var(--text-dark-contrast);
-    border: none;
-    padding: 14px 25px;
-    border-radius: 10px;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-#form-consulta button:hover {
-    background-color: var(--accent-duck-border);
-}
-
-#resultado-ticket {
-    margin-top: 20px;
-}
 
 /* =================================
    10. CONFIRMACIÓN DE INCIDENCIA
@@ -299,7 +272,7 @@ footer {
 #confirmacion-ticket button {
     margin-top: 15px;
     background-color: var(--accent-duck);
-    color: var(--text-dark-contrast);
+    color: var(--text-on-accent);
     border: none;
     padding: 12px 22px;
     border-radius: 10px;
@@ -333,7 +306,7 @@ nav a:focus-visible {
 
 nav button#cerrar-sesion {
     background-color: var(--accent-duck);
-    color: var(--text-dark-contrast);
+    color: var(--text-on-accent);
     border: none;
     padding: 9px 15px;
     border-radius: 7px;
@@ -401,23 +374,129 @@ nav {
     border: 1px solid transparent;
 }
 
-.etiqueta-estado.estado-pendiente {
-    background-color: #FFF0B3;
-    border-color: #E5B93F;
-    color: #80621A;
+/* Los 8 estados (mismos colores que en los paneles del equipo) */
+.etiqueta-estado.estado-nueva          { background-color: #EFE7F8; border-color: #B69CD9; color: #53367F; }
+.etiqueta-estado.estado-sin-asignar    { background-color: #FFF0B3; border-color: #E5B93F; color: #80621A; }
+.etiqueta-estado.estado-asignada       { background-color: #E1ECF7; border-color: #8FB3DA; color: #274F7A; }
+.etiqueta-estado.estado-proceso        { background-color: #DCEBFA; border-color: #75A9DF; color: #245A8D; }
+.etiqueta-estado.estado-espera-usuario { background-color: #FDE9D6; border-color: #E4A671; color: #8A4A12; }
+.etiqueta-estado.estado-escalada       { background-color: #FADADD; border-color: #DE8A92; color: #8B2230; }
+.etiqueta-estado.estado-resuelta       { background-color: #DDF2DF; border-color: #83BE88; color: #286334; }
+.etiqueta-estado.estado-cerrada        { background-color: var(--neutral-soft); border-color: var(--border-subtle); color: var(--text-secondary); }
+
+/* Aviso cuando el soporte espera una respuesta del usuario */
+.aviso-espera-usuario {
+    margin-top: 12px !important;
+    padding: 10px 12px;
+    border: 1px solid #E4A671;
+    border-radius: 9px;
+    background-color: #FDE9D6;
+    color: #8A4A12;
+    font-weight: 600;
 }
 
-.etiqueta-estado.estado-proceso {
-    background-color: #DCEBFA;
-    border-color: #75A9DF;
-    color: #245A8D;
+/* Conversación con el soporte */
+.bloque-tarjeta {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
 }
 
-.etiqueta-estado.estado-resuelta {
-    background-color: #DDF2DF;
-    border-color: #83BE88;
-    color: #286334;
+.bloque-tarjeta h4 {
+    font-size: 15px;
+    margin-bottom: 8px;
 }
+
+.lista-conversacion {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 0;
+}
+
+.lista-conversacion li {
+    padding: 10px 12px;
+    border-radius: 9px;
+    background-color: var(--bg-cream-light);
+}
+
+.lista-conversacion li.propio {
+    background-color: var(--bg-cream-warm);
+}
+
+.lista-conversacion .meta-comentario {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.form-comentario-usuario {
+    margin-top: 12px;
+}
+
+.form-tarjeta .form-group {
+    margin-bottom: 10px;
+}
+
+.form-tarjeta button {
+    background-color: var(--accent-duck);
+    color: var(--text-on-accent);
+    border: none;
+    padding: 10px 18px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.form-tarjeta button:hover {
+    background-color: var(--accent-duck-border);
+}
+
+.form-tarjeta button:focus-visible {
+    outline: 3px solid var(--text-primary);
+    outline-offset: 2px;
+}
+
+/* Puntuación 1–5 */
+.opciones-puntuacion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding: 0;
+    border: none;
+}
+
+.opciones-puntuacion legend {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.opciones-puntuacion label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background-color: var(--bg-surface);
+    cursor: pointer;
+}
+
+.opciones-puntuacion input {
+    accent-color: var(--accent-duck-border);
+}
+
+.mensaje-tarjeta {
+    min-height: 1.2em;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.mensaje-tarjeta.ok { color: #286334; }
+.mensaje-tarjeta.error { color: #B3261E; }
 
 .respuesta-soporte {
     margin-top: 12px !important;
@@ -461,7 +540,7 @@ nav {
     width: 22px;
     height: 3px;
     border-radius: 2px;
-    background-color: var(--text-dark-contrast);
+    background-color: var(--text-on-accent);
     transition: transform 0.2s ease, background-color 0.2s ease;
 }
 

@@ -8,9 +8,8 @@
 
     const paginaActual = window.location.pathname.split("/").pop() || "index.html";
 
-    function paginaInicio(usuario) {
-        return usuario.rol === "admin" ? "admin.html" : "index.html";
-    }
+    // paginaInicio() viene de usuarios.js y conoce la página de cada rol
+    // (admin, responsable, técnico, empleado y cliente)
 
     const usuario = obtenerUsuarioSesion();
 

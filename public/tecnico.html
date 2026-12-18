@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Panel del técnico | Soporte Técnico Pompom</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="equipo.css">
+    <script src="usuarios.js"></script>
+    <script src="auth-guard.js" data-roles="tecnico"></script>
+    <script src="datos.js"></script>
+    <script src="equipo-ui.js"></script>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <h1>Soporte Técnico Pompom</h1>
+            <p>Panel del técnico</p>
+        </div>
+
+        <nav>
+            <button type="button" id="cerrar-sesion">Cerrar sesión</button>
+        </nav>
+    </header>
+
+    <main class="admin-container">
+
+        <section class="admin-intro">
+            <h2 id="saludo-tecnico">Panel del técnico</h2>
+            <p>Gestiona las incidencias que te ha asignado la persona responsable de soporte.</p>
+        </section>
+
+        <section class="perfil-tecnico" aria-labelledby="titulo-perfil">
+            <h3 id="titulo-perfil">Mi perfil</h3>
+            <div class="perfil-grid">
+                <div><span class="modal-etiqueta">Puesto</span><p id="perfil-puesto">—</p></div>
+                <div><span class="modal-etiqueta">Nivel de soporte</span><p id="perfil-nivel">—</p></div>
+                <div><span class="modal-etiqueta">Sede</span><p id="perfil-sede">—</p></div>
+                <div><span class="modal-etiqueta">Horario</span><p id="perfil-horario">—</p></div>
+                <div><span class="modal-etiqueta">Especialidades</span><div id="perfil-especialidades" class="chips"></div></div>
+                <div><span class="modal-etiqueta">Certificaciones</span><div id="perfil-certificaciones" class="chips"></div></div>
+                <div><span class="modal-etiqueta">Carga actual</span><div id="perfil-carga"></div></div>
+            </div>
+            <div class="perfil-disponibilidad">
+                <label for="perfil-disponible">Disponibilidad para nuevas asignaciones</label>
+                <select id="perfil-disponible" class="selector-estado">
+                    <option value="si">Disponible</option>
+                    <option value="no">No disponible</option>
+                </select>
+                <span id="mensaje-disponibilidad" class="aviso-form" role="status" aria-live="polite"></span>
+            </div>
+        </section>
+
+        <section aria-label="Resumen. Pulsa una tarjeta para ver esas incidencias en la tabla." id="resumen-tarjetas" class="admin-resumen">
+            <button type="button" aria-pressed="false" data-filtro="Activas" class="resumen-card resumen-total">
+                <span class="resumen-titulo">Activas</span>
+                <span class="resumen-valor" id="res-activas">0</span>
+                <span class="resumen-nota" id="res-limite"></span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="En proceso" class="resumen-card resumen-proceso">
+                <span class="resumen-titulo">En proceso</span>
+                <span class="resumen-valor" id="res-proceso">0</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="Pendiente del usuario" class="resumen-card resumen-pendiente">
+                <span class="resumen-titulo">Esperando al usuario</span>
+                <span class="resumen-valor" id="res-espera">0</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="grupo:finalizadas" class="resumen-card resumen-resuelta">
+                <span class="resumen-titulo">Resueltas o cerradas</span>
+                <span class="resumen-valor" id="res-resueltas">0</span>
+            </button>
+        </section>
+
+        <section class="admin-listado">
+
+            <div class="admin-cabecera-seccion">
+                <h2>Mis incidencias</h2>
+            </div>
+
+            <div class="tabla-contenedor">
+
+                <div class="admin-filtros">
+                    <div class="filtro-buscador">
+                        <input type="text" id="buscar-incidencia" aria-label="Buscar mis incidencias"
+                            placeholder="Buscar por código, título o solicitante...">
+                    </div>
+
+                    <div class="filtro-estado">
+                        <select id="filtro-estado" aria-label="Filtrar por estado">
+                            <option value="Activas">Activas</option>
+                            <option value="Todas">Todas</option>
+                            <option value="Asignada">Asignadas</option>
+                            <option value="En proceso">En proceso</option>
+                            <option value="Pendiente del usuario">Pendientes del usuario</option>
+                            <option value="Resuelta">Resueltas</option>
+                            <option value="Cerrada">Cerradas</option>
+                            <option value="grupo:finalizadas">Resueltas o cerradas</option>
+                        </select>
+                    </div>
+
+                    <div class="filtro-area">
+                        <select id="filtro-prioridad" aria-label="Filtrar por prioridad">
+                            <option value="Todas">Todas las prioridades</option>
+                            <option value="Alta">Alta</option>
+                            <option value="Media">Media</option>
+                            <option value="Baja">Baja</option>
+                        </select>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Código</th>
+                            <th scope="col">Título</th>
+                            <th scope="col">Área</th>
+                            <th scope="col">Prioridad</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">SLA</th>
+                            <th scope="col">Solicitante</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-tecnico"></tbody>
+                </table>
+            </div>
+
+            <p id="mensaje-vacio">No tienes incidencias con este filtro.</p>
+        </section>
+
+    </main>
+
+    <!-- DETALLE -->
+    <dialog id="modal-tecnico" class="modal-incidencia" aria-labelledby="mt-titulo-dialogo">
+        <div class="modal-contenido">
+
+            <div class="modal-header">
+                <div>
+                    <h2 id="mt-titulo-dialogo">Detalle de la incidencia</h2>
+                    <p id="mt-codigo">—</p>
+                </div>
+                <button type="button" id="mt-cerrar" class="btn-cerrar-modal" aria-label="Cerrar ventana">&times;</button>
+            </div>
+
+            <section class="modal-seccion">
+                <h3>Información general</h3>
+                <div id="mt-general"></div>
+                <span class="modal-etiqueta">Descripción</span>
+                <p id="mt-descripcion" class="bloque-solo-lectura"></p>
+            </section>
+
+            <section class="modal-seccion">
+                <h3>Solicitante</h3>
+                <div id="mt-solicitante"></div>
+            </section>
+
+            <section class="modal-seccion">
+                <h3>Diagnóstico y respuesta</h3>
+                <form id="form-textos" class="form-bloque">
+                    <label for="mt-diagnostico">Diagnóstico (interno)</label>
+                    <textarea id="mt-diagnostico" maxlength="1500"></textarea>
+
+                    <label for="mt-respuesta">Respuesta para el solicitante (visible)</label>
+                    <textarea id="mt-respuesta" maxlength="1500"></textarea>
+
+                    <label for="mt-notas">Notas internas</label>
+                    <textarea id="mt-notas" maxlength="1500"></textarea>
+
+                    <div class="fila-acciones" id="mt-acciones-textos">
+                        <button type="submit" class="btn-secundario">Guardar textos</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="modal-seccion" id="mt-seccion-estado">
+                <h3>Estado</h3>
+                <div class="form-bloque">
+                    <label for="mt-nuevo-estado">Cambiar estado</label>
+                    <div class="fila-acciones">
+                        <select id="mt-nuevo-estado"></select>
+                        <button type="button" id="mt-aplicar-estado" class="btn-principal">Aplicar</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="modal-seccion" id="mt-seccion-escalar">
+                <h3>Escalar a otro nivel</h3>
+                <div class="form-bloque">
+                    <label for="mt-nivel-destino">Nivel de destino</label>
+                    <select id="mt-nivel-destino"></select>
+                    <label for="mt-motivo-escalado">Motivo del escalado (obligatorio)</label>
+                    <textarea id="mt-motivo-escalado" maxlength="500"></textarea>
+                    <div class="fila-acciones">
+                        <button type="button" id="mt-escalar" class="btn-secundario">Escalar incidencia</button>
+                    </div>
+                    <p class="texto-suave">Al escalar, la incidencia sale de tu lista y vuelve a la persona responsable para reasignarla.</p>
+                </div>
+            </section>
+
+            <section class="modal-seccion">
+                <h3>Comentarios</h3>
+                <div id="mt-comentarios"></div>
+                <form id="form-comentario" class="form-bloque">
+                    <label for="mt-comentario-tipo">Tipo de comentario</label>
+                    <select id="mt-comentario-tipo">
+                        <option value="publico">Público (lo verá el solicitante)</option>
+                        <option value="interno">Interno (solo el equipo de soporte)</option>
+                    </select>
+                    <label for="mt-comentario-texto">Comentario</label>
+                    <textarea id="mt-comentario-texto" maxlength="1000"></textarea>
+                    <div class="fila-acciones">
+                        <button type="submit" class="btn-secundario">Añadir comentario</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="modal-seccion">
+                <h3>Historial de cambios</h3>
+                <div id="mt-historial"></div>
+            </section>
+
+            <div class="modal-footer">
+                <p id="mt-mensaje" class="aviso-form" role="status" aria-live="polite"></p>
+                <button type="button" id="mt-cerrar-pie" class="btn-cerrar-footer">Cerrar</button>
+            </div>
+
+        </div>
+    </dialog>
+
+    <script src="tecnico.js"></script>
+</body>
+
+</html>
