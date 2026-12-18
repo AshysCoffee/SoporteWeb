@@ -66,41 +66,7 @@ textarea {
    3. CABECERA Y NAVEGACIÓN
 ================================= */
 
-header {
-    background-color: var(--bg-cream-warm);
-    padding: 25px 0;
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-header .container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-header h1 {
-    font-size: 25px;
-    color: var(--text-dark-contrast);
-}
-
-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-nav a {
-    text-decoration: none;
-    color: var(--text-primary);
-    font-weight: 600;
-    transition: color 0.3s;
-}
-
-nav a:hover {
-    color: var(--accent-duck-border);
-}
+/* La barra superior y el menú lateral están en app.css */
 
 /* =================================
    4. CONTENIDO PRINCIPAL
@@ -150,24 +116,6 @@ footer {
 ================================= */
 
 @media (max-width: 768px) {
-
-    header .container {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    header h1 {
-        font-size: 22px;
-    }
-
-    nav {
-        justify-content: center;
-        gap: 12px;
-    }
-
-    nav a {
-        font-size: 14px;
-    }
 
     main {
         margin: 25px auto;
@@ -298,29 +246,6 @@ nav a:focus-visible {
 /* =================================
    11. USUARIO CON SESIÓN
 ================================= */
-
-#nombre-usuario {
-    font-weight: 600;
-    color: var(--text-secondary);
-}
-
-nav button#cerrar-sesion {
-    background-color: var(--accent-duck);
-    color: var(--text-on-accent);
-    border: none;
-    padding: 9px 15px;
-    border-radius: 7px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-nav button#cerrar-sesion:hover {
-    background-color: var(--accent-duck-border);
-}
-
-nav {
-    align-items: center;
-}
 
 .aviso-remitente {
     margin-bottom: 20px;
@@ -503,118 +428,6 @@ nav {
     padding: 12px;
     background-color: var(--bg-cream-light);
     border-radius: 9px;
-}
-
-/* =================================
-   13. MARCA Y MENÚ MÓVIL
-================================= */
-
-.marca {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    text-decoration: none;
-    color: inherit;
-}
-
-.btn-menu {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: none;
-    border-radius: 10px;
-    background-color: var(--accent-duck);
-    cursor: pointer;
-}
-
-.btn-menu:hover {
-    background-color: var(--accent-duck-border);
-}
-
-.btn-menu-barras,
-.btn-menu-barras::before,
-.btn-menu-barras::after {
-    width: 22px;
-    height: 3px;
-    border-radius: 2px;
-    background-color: var(--text-on-accent);
-    transition: transform 0.2s ease, background-color 0.2s ease;
-}
-
-.btn-menu-barras {
-    display: block;
-    position: relative;
-}
-
-.btn-menu-barras::before,
-.btn-menu-barras::after {
-    content: "";
-    position: absolute;
-    left: 0;
-}
-
-.btn-menu-barras::before { top: -7px; }
-.btn-menu-barras::after  { top: 7px; }
-
-/* Icono de cierre (X) con el menú abierto */
-.btn-menu[aria-expanded="true"] .btn-menu-barras {
-    background-color: transparent;
-}
-
-.btn-menu[aria-expanded="true"] .btn-menu-barras::before {
-    top: 0;
-    transform: rotate(45deg);
-}
-
-.btn-menu[aria-expanded="true"] .btn-menu-barras::after {
-    top: 0;
-    transform: rotate(-45deg);
-}
-
-@media (max-width: 768px) {
-
-    header .container {
-        flex-direction: row;
-        justify-content: space-between;
-        text-align: left;
-        gap: 12px;
-    }
-
-    .marca h1 {
-        font-size: 19px;
-    }
-
-    .btn-menu {
-        display: flex;
-    }
-
-    #menu-principal {
-        display: none;
-        width: 100%;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
-    }
-
-    #menu-principal.abierto {
-        display: flex;
-    }
-
-    #menu-principal a,
-    #nombre-usuario {
-        padding: 12px 4px;
-        border-top: 1px solid var(--border-subtle);
-        font-size: 16px;
-    }
-
-    nav button#cerrar-sesion {
-        width: 100%;
-        margin-top: 10px;
-        padding: 12px;
-    }
 }
 
 #descripcion-area {

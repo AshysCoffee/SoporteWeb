@@ -404,19 +404,6 @@ fieldset.sin-borde {
     background-color: var(--bg-cream-light);
 }
 
-.pestana-enlace {
-    margin-bottom: 8px;
-    color: var(--accent-duck);
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.pestana-enlace:hover,
-.pestana-enlace:focus-visible {
-    color: var(--accent-duck-border);
-    text-decoration: underline;
-}
-
 @media (max-width: 600px) {
     /* En móvil las pestañas se desplazan en horizontal en una sola fila */
     .barra-pestanas .pestanas {

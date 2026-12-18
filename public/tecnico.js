@@ -288,6 +288,11 @@ activarTarjetasFiltro(q("resumen-tarjetas"), function (filtro) {
 });
 
 activarCierreModal(modal, q("mt-cerrar"), q("mt-cerrar-pie"));
+
+// El buscador y las notificaciones de la barra superior abren aquí la ficha (shell.js)
+Pompom.abrirIncidencia = abrirModal;
+activarRespuestasPredefinidas(q("mt-plantilla"), q("mt-comentario-texto"), q("mt-comentario-tipo"),
+    () => buscarIncidencia(codigoAbierto));
 activarCierreSesionEquipo();
 
 inicializarDatosDemo().then(() => {

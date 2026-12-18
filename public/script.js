@@ -64,26 +64,23 @@ function mostrarConfirmacion(incidencia) {
 
   const aviso = document.createElement("p");
   aviso.textContent =
-    "Puedes seguir su estado en «Mis incidencias».";
+    "Te avisaremos en la campana de notificaciones cuando haya novedades.";
 
-  const botonCopiar = document.createElement("button");
-  botonCopiar.type = "button";
-  botonCopiar.textContent = "Copiar código";
-
-  botonCopiar.addEventListener("click", function () {
-    navigator.clipboard
-      .writeText(incidencia.codigo)
-      .then(() => {
-        botonCopiar.textContent = "¡Copiado!";
-      })
-      .catch(() => {
-        botonCopiar.textContent = "No se pudo copiar";
-      });
+  const verla = document.createElement("a");
+  verla.href = "?incidencia=" + encodeURIComponent(incidencia.codigo) + "#mis-incidencias";
+  verla.className = "btn-enlace";
+  verla.textContent = "Ver la incidencia";
+  verla.addEventListener("click", function (event) {
+    event.preventDefault();
+    abrirIncidenciaPortal(incidencia.codigo);
   });
 
-  contenedor.append(titulo, codigo, resumen, aviso, botonCopiar);
+  const acciones = document.createElement("div");
+  acciones.className = "form-acciones";
+  acciones.append(botonCopiar, verla);
+
+  contenedor.append(titulo, codigo, resumen, aviso, acciones);
   contenedor.hidden = false;
-  contenedor.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 // Guardar las incidencias en localStorage
@@ -98,10 +95,6 @@ function guardarIncidencias(incidencias) {
 const usuarioActual = obtenerUsuarioSesion();
 
 if (usuarioActual) {
-  // Nombre en la cabecera
-  document.getElementById("nombre-usuario").textContent =
-    usuarioActual.nombre_completo;
-
   // Saludo personalizado según la hora
   const hora = new Date().getHours();
 
@@ -155,6 +148,157 @@ document.getElementById("cerrar-sesion").addEventListener("click", function () {
 });
 
 // ==========================================
+// VISTAS DEL PORTAL (Inicio, Nueva incidencia, Mis incidencias)
+// Solo se ve una cada vez; la elige el # de la dirección.
+// ==========================================
+
+const VISTAS_PORTAL = {
+  "#inicio": "Inicio",
+  "#nueva-incidencia": "Nueva incidencia",
+  "#mis-incidencias": "Mis incidencias",
+};
+
+function vistaActual() {
+  return VISTAS_PORTAL[window.location.hash] ? window.location.hash : "#inicio";
+}
+
+function mostrarVista() {
+  const vista = vistaActual();
+
+  document.querySelectorAll(".vista-portal").forEach((seccion) => {
+    seccion.hidden = "#" + seccion.id !== vista;
+  });
+
+  document.getElementById("titulo-vista").textContent = VISTAS_PORTAL[vista];
+  document.title = VISTAS_PORTAL[vista] + " | Soporte Técnico Pompom";
+
+  if (vista === "#inicio") {
+    pintarInicio();
+  }
+
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", mostrarVista);
+
+// ==========================================
+// INICIO: RESUMEN Y ÚLTIMAS INCIDENCIAS
+// ==========================================
+
+// Qué incidencias entran en cada filtro de «Mis incidencias»
+const FILTROS_LISTA = {
+  abiertas: (i) => !ESTADOS_FINALES.includes(i.estado),
+  espera: (i) => i.estado === "Pendiente del usuario",
+  "en-curso": (i) => ESTADOS_ACTIVOS.includes(i.estado),
+  resueltas: (i) => ESTADOS_FINALES.includes(i.estado),
+  todas: () => true,
+};
+
+function misIncidencias() {
+  const usuario = obtenerUsuarioSesion();
+  if (!usuario) {
+    return [];
+  }
+  return obtenerIncidencias()
+    .filter((incidencia) => incidencia.usuario_id === usuario.id)
+    .sort((a, b) => new Date(b.fecha_creacion) - new Date(a.fecha_creacion));
+}
+
+function crearEtiquetaEstado(estado) {
+  const etiqueta = document.createElement("span");
+  etiqueta.className = "etiqueta-estado";
+  etiqueta.textContent = estado;
+
+  // Clases de los 8 estados, definidas en datos.js
+  if (CLASES_ESTADO[estado]) {
+    etiqueta.classList.add(CLASES_ESTADO[estado]);
+  }
+  return etiqueta;
+}
+
+function crearEtiquetaPrioridad(prioridad) {
+  const etiqueta = document.createElement("span");
+  etiqueta.className = "etiqueta-prioridad prioridad-" + String(prioridad).toLowerCase();
+  etiqueta.textContent = prioridad;
+  return etiqueta;
+}
+
+function pintarInicio() {
+  const propias = misIncidencias();
+
+  document.getElementById("res-abiertas").textContent = propias.filter(FILTROS_LISTA.abiertas).length;
+  document.getElementById("res-espera").textContent = propias.filter(FILTROS_LISTA.espera).length;
+  document.getElementById("res-curso").textContent = propias.filter(FILTROS_LISTA["en-curso"]).length;
+  document.getElementById("res-resueltas").textContent = propias.filter(FILTROS_LISTA.resueltas).length;
+
+  // Las 5 con movimiento más reciente
+  const lista = document.getElementById("actividad-reciente");
+  lista.replaceChildren();
+
+  const recientes = propias
+    .slice()
+    .sort((a, b) =>
+      new Date(b.fecha_actualizacion || b.fecha_creacion) -
+      new Date(a.fecha_actualizacion || a.fecha_creacion))
+    .slice(0, 5);
+
+  if (!recientes.length) {
+    const vacio = document.createElement("li");
+    vacio.className = "lista-vacia";
+    vacio.textContent = "Todavía no has enviado ninguna incidencia.";
+    lista.appendChild(vacio);
+  }
+
+  recientes.forEach((incidencia) => {
+    const elemento = document.createElement("li");
+    const enlace = document.createElement("a");
+    enlace.href = "?incidencia=" + encodeURIComponent(incidencia.codigo) + "#mis-incidencias";
+    enlace.addEventListener("click", function (event) {
+      event.preventDefault();
+      abrirIncidenciaPortal(incidencia.codigo);
+    });
+
+    const textos = document.createElement("span");
+    textos.className = "actividad-textos";
+    const titulo = document.createElement("strong");
+    titulo.textContent = incidencia.titulo;
+    const meta = document.createElement("small");
+    meta.textContent = incidencia.codigo + " · actualizada " +
+      fechaRelativa(incidencia.fecha_actualizacion || incidencia.fecha_creacion);
+    textos.append(titulo, meta);
+
+    enlace.append(textos, crearEtiquetaEstado(incidencia.estado));
+    elemento.appendChild(enlace);
+    lista.appendChild(elemento);
+  });
+
+  // Plazos objetivo según la configuración de SLA
+  const plazos = document.getElementById("plazos-sla");
+  plazos.replaceChildren();
+  const sla = obtenerSLA();
+  PRIORIDADES.forEach((prioridad) => {
+    const elemento = document.createElement("li");
+    const horas = sla[prioridad].resolucion;
+    const texto = document.createElement("span");
+    texto.textContent = horas % 24 === 0
+      ? horas / 24 + (horas === 24 ? " día" : " días")
+      : horas + " horas";
+    elemento.append(crearEtiquetaPrioridad(prioridad), texto);
+    plazos.appendChild(elemento);
+  });
+}
+
+// Tarjetas de resumen: llevan a «Mis incidencias» con ese filtro
+document.getElementById("resumen-tarjetas").addEventListener("click", function (event) {
+  const tarjeta = event.target.closest("[data-filtro]");
+  if (!tarjeta) {
+    return;
+  }
+  elegirFiltroLista(tarjeta.dataset.filtro);
+  window.location.hash = "#mis-incidencias";
+});
+
+// ==========================================
 // DESCRIPCIÓN DEL ÁREA SELECCIONADA
 // ==========================================
 
@@ -178,40 +322,6 @@ document
 
 actualizarDescripcionArea();
 
-// ==========================================
-// MENÚ MÓVIL
-// ==========================================
-
-const botonMenu = document.getElementById("btn-menu");
-const menuPrincipal = document.getElementById("menu-principal");
-
-function cerrarMenu() {
-  menuPrincipal.classList.remove("abierto");
-  botonMenu.setAttribute("aria-expanded", "false");
-  botonMenu.setAttribute("aria-label", "Abrir menú");
-}
-
-botonMenu.addEventListener("click", function () {
-  const abierto = menuPrincipal.classList.toggle("abierto");
-
-  botonMenu.setAttribute("aria-expanded", String(abierto));
-  botonMenu.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
-});
-
-// Al pulsar un enlace del menú, se cierra
-menuPrincipal.addEventListener("click", function (event) {
-  if (event.target.closest("a")) {
-    cerrarMenu();
-  }
-});
-
-// Con Escape, se cierra
-document.addEventListener("keydown", function (event) {
-  if (event.key === "Escape") {
-    cerrarMenu();
-  }
-});
-
 // Desplegable con los equipos del inventario asignados a la persona.
 // Si solo tiene uno, queda elegido.
 function pintarMisEquipos() {
@@ -233,39 +343,80 @@ function pintarMisEquipos() {
 // ==========================================
 
 const formularioIncidencia = document.getElementById("form-incidencia");
+const mensajeFormulario = document.getElementById("mensaje-formulario");
+const campoDescripcion = document.getElementById("descripcion");
+const contadorDescripcion = document.getElementById("contador-descripcion");
+
+// Avisos dentro de la página (sin ventanas emergentes)
+function avisoFormulario(texto, campos) {
+  mensajeFormulario.textContent = texto;
+  mensajeFormulario.className = "mensaje-formulario" + (texto ? " error" : "");
+
+  (campos || []).forEach((campo) => campo.setAttribute("aria-invalid", "true"));
+  if (campos && campos.length) {
+    campos[0].focus();
+  }
+}
+
+function actualizarContador() {
+  contadorDescripcion.textContent = campoDescripcion.value.length + " / 4000";
+}
+
+campoDescripcion.addEventListener("input", actualizarContador);
+
+// Al corregir un campo, deja de marcarse como erróneo
+formularioIncidencia.addEventListener("input", function (event) {
+  event.target.removeAttribute("aria-invalid");
+});
+formularioIncidencia.addEventListener("change", function (event) {
+  event.target.removeAttribute("aria-invalid");
+});
 
 formularioIncidencia.addEventListener("submit", function (event) {
   event.preventDefault();
+  avisoFormulario("");
 
-  const area = document.getElementById("area").value;
-  const prioridad = document.getElementById("prioridad").value;
+  const campoArea = document.getElementById("area");
+  const campoPrioridad = document.getElementById("prioridad");
+  const campoTitulo = document.getElementById("titulo");
+
+  const area = campoArea.value;
+  const prioridad = campoPrioridad.value;
   const equipoElegido = document.getElementById("equipo_codigo").value;
-  const titulo = document.getElementById("titulo").value.trim();
-  const descripcion = document.getElementById("descripcion").value.trim();
+  const titulo = campoTitulo.value.trim();
+  const descripcion = campoDescripcion.value.trim();
 
   const usuario = obtenerUsuarioSesion();
 
   if (!usuario) {
-    alert("Tu sesión ha caducado. Vuelve a iniciar sesión.");
+    sessionStorage.setItem("pompom_mensaje_login", "Tu sesión ha caducado. Vuelve a iniciar sesión.");
     window.location.replace("login.html");
     return;
   }
 
-  if (!area || !prioridad || !titulo || !descripcion) {
-    alert("Por favor, completa todos los campos obligatorios.");
+  const vacios = [
+    [campoArea, area],
+    [campoPrioridad, prioridad],
+    [campoTitulo, titulo],
+    [campoDescripcion, descripcion],
+  ].filter((par) => !par[1]).map((par) => par[0]);
+
+  if (vacios.length) {
+    avisoFormulario("Completa los campos obligatorios marcados.", vacios);
     return;
   }
 
   if (titulo.length > 150 || descripcion.length > 4000) {
-    alert("El asunto admite 150 caracteres y la descripción 4000.");
+    avisoFormulario("El asunto admite 150 caracteres y la descripción 4000.",
+      titulo.length > 150 ? [campoTitulo] : [campoDescripcion]);
     return;
   }
 
   // Solo equipos del inventario asignados a esta persona (o ninguno)
   const equipoValido = validarEquipoIncidencia(equipoElegido, usuario.id);
   if (!equipoValido.ok) {
-    alert(equipoValido.error);
     pintarMisEquipos();
+    avisoFormulario(equipoValido.error, [document.getElementById("equipo_codigo")]);
     return;
   }
   const equipoCodigo = equipoValido.codigo;
@@ -273,7 +424,7 @@ formularioIncidencia.addEventListener("submit", function (event) {
   // Validación en el momento del envío (el desplegable ya se limita,
   // pero no hay que fiarse solo de la interfaz)
   if (usuario.rol === "cliente" && !["software", "cuentas"].includes(area)) {
-    alert("Tu tipo de cuenta no puede crear incidencias de esta área.");
+    avisoFormulario("Tu tipo de cuenta no puede crear incidencias de esta área.", [campoArea]);
     return;
   }
 
@@ -289,9 +440,9 @@ formularioIncidencia.addEventListener("submit", function (event) {
       area: area,
       prioridad: prioridad,
       estado: "Nueva",
-      nivel_soporte: "N1", 
-      tecnico_asignado_id: null, 
-      diagnostico: "", 
+      nivel_soporte: "N1",
+      tecnico_asignado_id: null,
+      diagnostico: "",
       valoracion: null,
       equipo_codigo: equipoCodigo,
       titulo: titulo,
@@ -311,18 +462,20 @@ formularioIncidencia.addEventListener("submit", function (event) {
 
     registrarHistorial(nuevaIncidencia.codigo, usuario.id, "creacion", "Incidencia creada por " + usuario.nombre_completo + ".", null, "Nueva");
 
-    // Mostrar confirmación
+    // Mostrar confirmación encima del formulario
     mostrarConfirmacion(nuevaIncidencia);
+    window.scrollTo(0, 0);
 
     // Actualizar la lista de mis incidencias
     mostrarMisIncidencias();
 
     // Limpiar el formulario
     formularioIncidencia.reset();
+    actualizarContador();
     pintarMisEquipos();
   } catch (error) {
     console.error("Error al guardar la incidencia:", error);
-    alert("No se ha podido guardar la solicitud. Inténtalo de nuevo.");
+    avisoFormulario("No se ha podido guardar la solicitud. Inténtalo de nuevo.");
   }
 });
 
@@ -338,14 +491,187 @@ function formatearFecha(iso) {
     : fecha.toLocaleString("es-ES");
 }
 
-function crearLinea(etiqueta, valor) {
-  const linea = document.createElement("p");
-  const negrita = document.createElement("strong");
+// Filtro y fichas abiertas se conservan al volver a pintar la lista
+let filtroLista = "abiertas";
+const fichasAbiertas = new Set();
 
-  negrita.textContent = etiqueta + ": ";
-  linea.append(negrita, valor);
+function elegirFiltroLista(filtro) {
+  filtroLista = FILTROS_LISTA[filtro] ? filtro : "abiertas";
+  document.querySelectorAll("#filtro-mis-incidencias [data-filtro-lista]").forEach((boton) => {
+    boton.setAttribute("aria-pressed", String(boton.dataset.filtroLista === filtroLista));
+  });
+  aplicarFiltroLista();
+}
 
-  return linea;
+// Todas las fichas se pintan; el filtro y el buscador solo las ocultan
+function aplicarFiltroLista() {
+  const texto = document.getElementById("buscar-mis-incidencias").value.trim().toLowerCase();
+  const porCodigo = {};
+  misIncidencias().forEach((incidencia) => { porCodigo[incidencia.codigo] = incidencia; });
+
+  let visibles = 0;
+  document.querySelectorAll("#lista-mis-incidencias .tarjeta-incidencia").forEach((tarjeta) => {
+    const incidencia = porCodigo[tarjeta.dataset.codigo];
+    const coincide = !!incidencia && FILTROS_LISTA[filtroLista](incidencia) &&
+      (!texto || incidencia.codigo.toLowerCase().includes(texto) ||
+        incidencia.titulo.toLowerCase().includes(texto));
+    tarjeta.hidden = !coincide;
+    if (coincide) visibles++;
+  });
+
+  const vacio = document.getElementById("lista-sin-resultados");
+  if (vacio) {
+    vacio.hidden = visibles > 0;
+  }
+}
+
+document.getElementById("filtro-mis-incidencias").addEventListener("click", function (event) {
+  const boton = event.target.closest("[data-filtro-lista]");
+  if (boton) {
+    elegirFiltroLista(boton.dataset.filtroLista);
+  }
+});
+
+document.getElementById("buscar-mis-incidencias").addEventListener("input", aplicarFiltroLista);
+
+function crearPropiedad(lista, etiqueta, valor) {
+  const termino = document.createElement("dt");
+  termino.textContent = etiqueta;
+  const definicion = document.createElement("dd");
+  definicion.append(valor);
+  lista.append(termino, definicion);
+}
+
+function crearTarjetaIncidencia(incidencia, usuario) {
+  const tarjeta = document.createElement("article");
+  tarjeta.className = "tarjeta-incidencia";
+  tarjeta.id = "tarjeta-" + incidencia.codigo;
+  tarjeta.dataset.codigo = incidencia.codigo;
+  const abierta = fichasAbiertas.has(incidencia.codigo);
+
+  // Cabecera: una fila compacta que despliega el detalle
+  const cabecera = document.createElement("h3");
+  cabecera.className = "tarjeta-incidencia-cabecera";
+
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "tarjeta-conmutador";
+  boton.setAttribute("aria-expanded", String(abierta));
+  boton.setAttribute("aria-controls", "detalle-" + incidencia.codigo);
+
+  const principal = document.createElement("span");
+  principal.className = "tarjeta-principal";
+  const titulo = document.createElement("span");
+  titulo.className = "tarjeta-titulo";
+  const codigo = document.createElement("span");
+  codigo.className = "tarjeta-codigo";
+  codigo.textContent = incidencia.codigo;
+  titulo.append(codigo, " · " + incidencia.titulo);
+
+  const meta = document.createElement("span");
+  meta.className = "tarjeta-meta";
+  meta.textContent = [
+    nombreArea(incidencia.area),
+    "enviada " + fechaRelativa(incidencia.fecha_creacion),
+    incidencia.equipo_codigo || "",
+  ].filter(Boolean).join(" · ");
+  principal.append(titulo, meta);
+
+  const etiquetas = document.createElement("span");
+  etiquetas.className = "tarjeta-etiquetas";
+  if (incidencia.estado === "Pendiente del usuario") {
+    const pide = document.createElement("span");
+    pide.className = "etiqueta-accion";
+    pide.textContent = "Te necesitamos";
+    etiquetas.appendChild(pide);
+  }
+  etiquetas.append(crearEtiquetaPrioridad(incidencia.prioridad), crearEtiquetaEstado(incidencia.estado));
+
+  const flecha = document.createElement("span");
+  flecha.className = "tarjeta-flecha";
+  flecha.setAttribute("aria-hidden", "true");
+
+  boton.append(principal, etiquetas, flecha);
+  cabecera.appendChild(boton);
+
+  // Detalle: conversación a la izquierda, datos a la derecha
+  const detalle = document.createElement("div");
+  detalle.className = "tarjeta-detalle";
+  detalle.id = "detalle-" + incidencia.codigo;
+  detalle.hidden = !abierta;
+
+  const cuerpo = document.createElement("div");
+  cuerpo.className = "detalle-principal";
+
+  if (incidencia.estado === "Pendiente del usuario") {
+    const aviso = document.createElement("p");
+    aviso.className = "aviso-espera-usuario";
+    aviso.textContent =
+      "El equipo de soporte necesita más información. Respóndele en la conversación de abajo.";
+    cuerpo.appendChild(aviso);
+  }
+
+  const bloqueDescripcion = document.createElement("div");
+  bloqueDescripcion.className = "bloque-tarjeta";
+  const tituloDescripcion = document.createElement("h4");
+  tituloDescripcion.textContent = "Descripción";
+  const textoDescripcion = document.createElement("p");
+  textoDescripcion.className = "texto-largo";
+  textoDescripcion.textContent = incidencia.descripcion;
+  bloqueDescripcion.append(tituloDescripcion, textoDescripcion);
+  cuerpo.appendChild(bloqueDescripcion);
+
+  // Nunca se muestran las notas internas
+  if (incidencia.respuesta_soporte) {
+    const respuesta = document.createElement("div");
+    respuesta.className = "bloque-tarjeta respuesta-soporte";
+    const tituloRespuesta = document.createElement("h4");
+    tituloRespuesta.textContent = "Respuesta del soporte";
+    const textoRespuesta = document.createElement("p");
+    textoRespuesta.className = "texto-largo";
+    textoRespuesta.textContent = incidencia.respuesta_soporte;
+    respuesta.append(tituloRespuesta, textoRespuesta);
+    cuerpo.appendChild(respuesta);
+  }
+
+  cuerpo.appendChild(crearBloqueConversacion(incidencia, usuario));
+
+  const bloqueValoracion = crearBloqueValoracion(incidencia);
+  if (bloqueValoracion) {
+    cuerpo.appendChild(bloqueValoracion);
+  }
+
+  const propiedades = document.createElement("dl");
+  propiedades.className = "detalle-propiedades";
+  crearPropiedad(propiedades, "Estado", crearEtiquetaEstado(incidencia.estado));
+  crearPropiedad(propiedades, "Prioridad", crearEtiquetaPrioridad(incidencia.prioridad));
+  crearPropiedad(propiedades, "Área", nombreArea(incidencia.area));
+  crearPropiedad(propiedades, "Equipo", incidencia.equipo_codigo
+    ? descripcionEquipo(incidencia.equipo_codigo) : "Sin equipo indicado");
+  crearPropiedad(propiedades, "Técnico", incidencia.tecnico_asignado_id
+    ? nombreUsuarioPorId(incidencia.tecnico_asignado_id) : "Pendiente de asignar");
+  crearPropiedad(propiedades, "Enviada", formatearFecha(incidencia.fecha_creacion));
+  if (incidencia.fecha_actualizacion) {
+    crearPropiedad(propiedades, "Última actualización", formatearFecha(incidencia.fecha_actualizacion));
+  }
+
+  // Fecha objetivo calculada con el SLA de su prioridad (no se muestra en las cerradas)
+  if (!ESTADOS_FINALES.includes(incidencia.estado)) {
+    const sla = slaResolucion(incidencia);
+    if (sla.limite) {
+      crearPropiedad(propiedades, "Resolución prevista antes del",
+        formatearFecha(sla.limite.toISOString()) +
+          (sla.clave === "vencido"
+            ? " (el plazo objetivo ha pasado; seguimos trabajando en ella)"
+            : ""));
+    }
+  } else if (incidencia.fecha_resolucion) {
+    crearPropiedad(propiedades, "Resuelta", formatearFecha(incidencia.fecha_resolucion));
+  }
+
+  detalle.append(cuerpo, propiedades);
+  tarjeta.append(cabecera, detalle);
+  return tarjeta;
 }
 
 function mostrarMisIncidencias() {
@@ -359,90 +685,70 @@ function mostrarMisIncidencias() {
   }
 
   // Solo las incidencias del propio usuario, de la más reciente a la más antigua
-  const propias = obtenerIncidencias()
-    .filter((incidencia) => incidencia.usuario_id === usuario.id)
-    .sort((a, b) => new Date(b.fecha_creacion) - new Date(a.fecha_creacion));
+  const propias = misIncidencias();
 
   if (propias.length === 0) {
     const vacio = document.createElement("p");
+    vacio.className = "lista-vacia";
     vacio.textContent = "Todavía no has enviado ninguna solicitud.";
     contenedor.appendChild(vacio);
     return;
   }
 
   propias.forEach((incidencia) => {
-    const tarjeta = document.createElement("article");
-    tarjeta.className = "tarjeta-incidencia";
-
-    const cabecera = document.createElement("div");
-    cabecera.className = "tarjeta-incidencia-cabecera";
-
-    const titulo = document.createElement("h3");
-    titulo.textContent = incidencia.codigo + " · " + incidencia.titulo;
-
-    const estado = document.createElement("span");
-    estado.className = "etiqueta-estado";
-    estado.textContent = incidencia.estado;
-
-    // Clases de los 8 estados, definidas en datos.js
-    if (CLASES_ESTADO[incidencia.estado]) {
-      estado.classList.add(CLASES_ESTADO[incidencia.estado]);
-    }
-
-    cabecera.append(titulo, estado);
-
-    tarjeta.append(
-      cabecera,
-      crearLinea("Área", nombreArea(incidencia.area)),
-      crearLinea("Prioridad", incidencia.prioridad),
-      crearLinea("Enviada", formatearFecha(incidencia.fecha_creacion)),
-    );
-
-    // Fecha objetivo calculada con el SLA de su prioridad (no se muestra en las cerradas)
-    if (!ESTADOS_FINALES.includes(incidencia.estado)) {
-      const sla = slaResolucion(incidencia);
-      if (sla.limite) {
-        tarjeta.appendChild(crearLinea(
-          "Resolución prevista antes del",
-          formatearFecha(sla.limite.toISOString()) +
-            (sla.clave === "vencido"
-              ? " (el plazo objetivo ha pasado; seguimos trabajando en ella)"
-              : ""),
-        ));
-      }
-    }
-
-    tarjeta.appendChild(crearLinea("Descripción", incidencia.descripcion));
-
-    // Nunca se muestran las notas internas
-    if (incidencia.respuesta_soporte) {
-      const respuesta = crearLinea(
-        "Respuesta del soporte",
-        incidencia.respuesta_soporte,
-      );
-      respuesta.classList.add("respuesta-soporte");
-      tarjeta.appendChild(respuesta);
-    }
-
-    if (incidencia.estado === "Pendiente del usuario") {
-      const aviso = document.createElement("p");
-      aviso.className = "aviso-espera-usuario";
-      aviso.textContent =
-        "El equipo de soporte necesita más información. Respóndele en la conversación de abajo.";
-      tarjeta.appendChild(aviso);
-    }
-
-    tarjeta.appendChild(crearBloqueConversacion(incidencia, usuario));
-
-    const bloqueValoracion = crearBloqueValoracion(incidencia);
-    if (bloqueValoracion) {
-      tarjeta.appendChild(bloqueValoracion);
-    }
-
-    contenedor.appendChild(tarjeta);
+    contenedor.appendChild(crearTarjetaIncidencia(incidencia, usuario));
   });
 
+  const sinResultados = document.createElement("p");
+  sinResultados.id = "lista-sin-resultados";
+  sinResultados.className = "lista-vacia";
+  sinResultados.textContent = "No hay incidencias con este filtro.";
+  contenedor.appendChild(sinResultados);
+
+  aplicarFiltroLista();
 }
+
+// Desplegar y plegar el detalle de una incidencia
+document.getElementById("lista-mis-incidencias").addEventListener("click", function (event) {
+  const boton = event.target.closest(".tarjeta-conmutador");
+  if (!boton) {
+    return;
+  }
+  const tarjeta = boton.closest(".tarjeta-incidencia");
+  const abrir = boton.getAttribute("aria-expanded") !== "true";
+  boton.setAttribute("aria-expanded", String(abrir));
+  tarjeta.querySelector(".tarjeta-detalle").hidden = !abrir;
+  if (abrir) {
+    fichasAbiertas.add(tarjeta.dataset.codigo);
+  } else {
+    fichasAbiertas.delete(tarjeta.dataset.codigo);
+  }
+});
+
+// Abre una incidencia concreta (desde Inicio, el buscador o las notificaciones)
+function abrirIncidenciaPortal(codigo) {
+  const tarjeta = document.getElementById("tarjeta-" + codigo);
+  if (!tarjeta) {
+    return;
+  }
+  document.getElementById("buscar-mis-incidencias").value = "";
+  if (tarjeta.hidden) {
+    elegirFiltroLista("todas");
+  }
+  fichasAbiertas.add(codigo);
+  tarjeta.querySelector(".tarjeta-conmutador").setAttribute("aria-expanded", "true");
+  tarjeta.querySelector(".tarjeta-detalle").hidden = false;
+
+  if (vistaActual() !== "#mis-incidencias") {
+    window.location.hash = "#mis-incidencias";
+  }
+  setTimeout(() => {
+    tarjeta.scrollIntoView({ block: "start" });
+    tarjeta.querySelector(".tarjeta-conmutador").focus({ preventScroll: true });
+  }, 0);
+}
+
+Pompom.abrirIncidencia = abrirIncidenciaPortal;
 
 // Mensaje pendiente de mostrar en una tarjeta tras volver a pintar la lista
 let mensajeTarjeta = null;
@@ -668,7 +974,17 @@ document
     }
   });
 // ==========================================
-// CARGA INICIAL DE MIS INCIDENCIAS
+// CARGA INICIAL
 // ==========================================
 
 mostrarMisIncidencias();
+mostrarVista();
+
+// La primera vez los datos de demostración llegan después: se repinta
+inicializarDatosDemo().then(() => {
+  pintarMisEquipos();
+  mostrarMisIncidencias();
+  if (vistaActual() === "#inicio") {
+    pintarInicio();
+  }
+});

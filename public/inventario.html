@@ -5,11 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
     <title>Inventario de equipos | Soporte Técnico Pompom</title>
 
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="admin.css">
     <link rel="stylesheet" href="equipo.css">
+    <link rel="stylesheet" href="app.css">
     <script src="usuarios.js"></script>
     <script src="auth-guard.js" data-roles="admin,responsable,tecnico"></script>
     <script src="datos.js"></script>
@@ -22,16 +24,14 @@
         Versión de demostración · datos ficticios guardados solo en este navegador
     </div>
 
-    <header>
-        <div class="logo">
-            <h1>Soporte Técnico Pompom</h1>
-            <p>Inventario de equipos</p>
+    <header class="app-barra">
+        <div class="app-titulo">
+            <p class="app-miga"><a href="index.html" id="enlace-panel">Mi panel</a> / Equipos</p>
+            <h1>Inventario</h1>
         </div>
-
-        <nav>
-            <a href="index.html" id="enlace-panel">Mi panel</a>
+        <div class="app-acciones">
             <button type="button" id="cerrar-sesion">Cerrar sesión</button>
-        </nav>
+        </div>
     </header>
 
     <main class="admin-container">
@@ -256,6 +256,7 @@
         </div>
     </dialog>
 
+    <script src="shell.js"></script>
     <script src="inventario.js"></script>
 </body>
 

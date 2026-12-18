@@ -307,6 +307,7 @@ lo tendrá que aplicar el backend):
 | Textos vacíos `""` | `NULL`. La API los devuelve como `""` si el frontend lo necesita. |
 | Fechas ISO `...Z` | `DATETIME2(3)` en UTC |
 | `pompom_version_datos`, «Restaurar datos de demostración» | Desaparecen. Se usa `03_datos_demo.sql` en una base de desarrollo. |
+| `pompom_avisos_leidos` (`{ idUsuario: fecha }`: hasta cuándo ha leído cada persona sus notificaciones) | Columna nueva `usuarios.avisos_leidos_hasta DATETIME2(3) NULL` (ver la sección 11). Las notificaciones no se guardan: se calculan con `historial_incidencias` y `comentarios`. |
 
 ---
 
@@ -398,6 +399,9 @@ ejecuta en producción.
 | Ficha del técnico (`tecnico.html`, `tecnico.js`) | Apartado «Equipo afectado»: el técnico asignado enlaza la incidencia con un equipo del inventario (`cambiarEquipoIncidencia`), con su entrada en el historial. |
 | Sedes (`admin.html`, pestaña Sedes) | Administración crea, renombra, desactiva y reactiva sedes. No se borran; siempre queda al menos una activa; las desactivadas no se ofrecen en altas nuevas, pero quien ya la tiene la conserva. |
 | Datos de prueba | `usuarios` ya no tiene `equipo_codigo`; `equipos` lleva `propiedad`; hay catálogo `sedes` con estado. Versión de datos 5. |
+| Armazón común (`shell.js`, `app.css`) | Menú lateral según el rol, buscador de incidencias y equipos, y campana de notificaciones. El buscador solo ofrece lo que cada rol puede abrir (solicitante: sus incidencias; técnico: las asignadas; responsable y administración: todas). La API tendrá que aplicar el mismo filtro. |
+| Notificaciones | Se deducen del historial y de los comentarios públicos (nunca de los internos para el solicitante). Solo se guarda la fecha de la última lectura (`pompom_avisos_leidos`). |
+| Respuestas predefinidas (`equipo-ui.js`) | Textos fijos en el código. Si se quieren editar desde administración, irían en una tabla nueva `respuestas_predefinidas` (sección 11). |
 
 **Pendientes para cuando exista la API:**
 
@@ -420,3 +424,5 @@ ejecuta en producción.
 | Adjuntos | Tabla nueva `adjuntos` (los ficheros fuera de la base) |
 | Base de conocimiento | Tablas nuevas, independientes |
 | Nuevo estado o nueva área | `INSERT` en el catálogo y, si hace falta, en `transiciones_estado` |
+| Lectura de notificaciones | `ALTER TABLE usuarios ADD avisos_leidos_hasta DATETIME2(3) NULL` en un script de versión 3. No borra nada: las filas existentes quedan con `NULL` (= todo sin leer). |
+| Respuestas predefinidas editables | Tabla nueva `respuestas_predefinidas` (`titulo`, `texto`, `activa`), sin tocar las existentes |

@@ -149,6 +149,15 @@ function bloqueEquipos(lista) {
     };
 }
 
+function bloquePorSemana(lista) {
+    return {
+        titulo: "Por semana",
+        descripcion: "Incidencias creadas cada semana (de lunes a domingo). Es la tabla de la gráfica de columnas.",
+        cabeceras: ["Semana del", "Incidencias creadas"],
+        filas: semanasDe(lista).map(s => [formatearFecha(s.inicio.toISOString()), s.total])
+    };
+}
+
 // ---------- Pintado ----------
 
 function crearTablaInforme(bloque) {
@@ -199,6 +208,7 @@ function pintarInformes() {
 
     const bloques = {
         indicadores: bloqueIndicadores(lista),
+        semanas: bloquePorSemana(lista),
         areas: bloquePorArea(lista),
         prioridades: bloquePorPrioridad(lista),
         tecnicos: bloquePorTecnico(lista),
@@ -249,6 +259,11 @@ function pintarInformes() {
 
         contenedorInformes.appendChild(seccion);
     });
+
+    // Cifras y gráficas encima de las tablas (graficos-informes.js)
+    if (lista.length) {
+        pintarGraficosInformes(contenedorInformes, lista, bloques.indicadores.filas);
+    }
 }
 
 // ---------- Eventos ----------

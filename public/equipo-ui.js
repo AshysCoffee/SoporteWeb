@@ -66,19 +66,34 @@ function mostrarAvisoForm(elemento, texto, tipo) {
     elemento.className = "aviso-form" + (tipo ? " " + tipo : "");
 }
 
+// Iniciales y fecha relativa vienen de shell.js; si no está cargado, se usa lo básico
+function inicialesAutor(nombre) {
+    return typeof inicialesDe === "function" ? inicialesDe(nombre) : String(nombre || "?").charAt(0);
+}
+
+function fechaCorta(iso) {
+    return typeof fechaRelativa === "function" ? fechaRelativa(iso) : formatearFechaHora(iso);
+}
+
 function renderComentarios(contenedor, codigo, incluirInternos) {
     const lista = comentariosDe(codigo, incluirInternos);
     if (!lista.length) {
         contenedor.innerHTML = '<p class="texto-suave">Todavía no hay comentarios.</p>';
         return;
     }
-    contenedor.innerHTML = '<ul class="lista-comentarios">' + lista.map(c =>
-        '<li class="comentario ' + (c.tipo === "interno" ? "interno" : "") + '">' +
-        '<div class="comentario-meta">' + escaparHTML(nombreUsuarioPorId(c.autor_id)) + " · " +
-        escaparHTML(formatearFechaHora(c.fecha)) + " · " +
-        (c.tipo === "interno" ? "Interno (solo soporte)" : "Visible para el solicitante") + "</div>" +
-        "<p>" + escaparHTML(c.texto) + "</p></li>"
-    ).join("") + "</ul>";
+    contenedor.innerHTML = '<ul class="lista-comentarios">' + lista.map(c => {
+        const autor = nombreUsuarioPorId(c.autor_id);
+        const interno = c.tipo === "interno";
+        return '<li class="comentario ' + (interno ? "interno" : "") + '">' +
+            '<span class="avatar avatar-pequeno" aria-hidden="true">' + escaparHTML(inicialesAutor(autor)) + "</span>" +
+            '<div class="comentario-cuerpo">' +
+            '<div class="comentario-meta"><strong>' + escaparHTML(autor) + "</strong> · " +
+            '<time datetime="' + escaparHTML(c.fecha) + '" title="' + escaparHTML(formatearFechaHora(c.fecha)) + '">' +
+            escaparHTML(fechaCorta(c.fecha)) + "</time> · " +
+            '<span class="visibilidad-comentario">' +
+            (interno ? "Interno (solo soporte)" : "Visible para el solicitante") + "</span></div>" +
+            "<p>" + escaparHTML(c.texto) + "</p></div></li>";
+    }).join("") + "</ul>";
 }
 
 function renderHistorial(contenedor, codigo) {
@@ -89,9 +104,48 @@ function renderHistorial(contenedor, codigo) {
     }
     contenedor.innerHTML = '<ol class="linea-tiempo">' + eventos.map(h =>
         "<li>" + escaparHTML(h.detalle) +
-        '<span class="meta">' + escaparHTML(formatearFechaHora(h.fecha)) + " · " +
+        '<span class="meta"><time datetime="' + escaparHTML(h.fecha) + '" title="' +
+        escaparHTML(formatearFechaHora(h.fecha)) + '">' + escaparHTML(fechaCorta(h.fecha)) + "</time> · " +
         escaparHTML(nombreUsuarioPorId(h.actor_id)) + "</span></li>"
     ).join("") + "</ol>";
+}
+
+// ---------- Respuestas predefinidas ----------
+// Textos habituales que el equipo inserta en un comentario y luego ajusta.
+// {nombre} se sustituye por el nombre del solicitante y {codigo} por el de la incidencia.
+const RESPUESTAS_PREDEFINIDAS = [
+    { titulo: "Acuse de recibo", texto: "Hola, {nombre}. Hemos recibido tu incidencia {codigo} y ya estamos revisándola. Te escribiremos en cuanto tengamos novedades." },
+    { titulo: "Pedir más información", texto: "Hola, {nombre}. Para avanzar con {codigo} necesitamos algo más de información: ¿desde cuándo ocurre, qué mensaje de error aparece exactamente y si le pasa también a otros compañeros?" },
+    { titulo: "Pedir captura de pantalla", texto: "Hola, {nombre}. ¿Puedes adjuntar en tu respuesta una descripción o captura del mensaje de error que aparece? Nos ayudará a localizar el problema." },
+    { titulo: "Reinicio del equipo", texto: "Hola, {nombre}. Prueba a guardar tu trabajo, reiniciar el equipo y volver a intentarlo. Cuéntanos si el problema continúa." },
+    { titulo: "Visita programada", texto: "Hola, {nombre}. Un técnico pasará por tu puesto para revisar el equipo. Si no vas a estar disponible, avísanos por aquí." },
+    { titulo: "Solución aplicada", texto: "Hola, {nombre}. Hemos aplicado la solución para {codigo}. Comprueba que todo funciona correctamente y, si es así, podremos dar la incidencia por resuelta." },
+    { titulo: "Escalado a otro nivel", texto: "Hola, {nombre}. Tu incidencia {codigo} necesita la revisión de un nivel de soporte superior. Te mantendremos informado de los avances." }
+];
+
+// Rellena el desplegable de respuestas y, al elegir una, la añade al texto del comentario.
+// obtenerIncidencia: función que devuelve la incidencia abierta en la ficha.
+function activarRespuestasPredefinidas(selector, campoTexto, selectorTipo, obtenerIncidencia) {
+    if (!selector) return;
+    selector.replaceChildren(new Option("Insertar respuesta predefinida…", ""));
+    RESPUESTAS_PREDEFINIDAS.forEach((r, i) => selector.appendChild(new Option(r.titulo, String(i))));
+    selector.addEventListener("change", function () {
+        const respuesta = RESPUESTAS_PREDEFINIDAS[parseInt(selector.value, 10)];
+        selector.value = "";
+        if (!respuesta) return;
+        const incidencia = obtenerIncidencia() || {};
+        const nombre = incidencia.usuario_id
+            ? (nombreUsuarioPorId(incidencia.usuario_id) || "").split(" ")[0]
+            : (incidencia.proveedor_nombre || "");
+        const texto = respuesta.texto
+            .replace(/\{nombre\}/g, nombre || "")
+            .replace(/\{codigo\}/g, incidencia.codigo || "")
+            .replace("Hola, . ", "Hola. ");
+        campoTexto.value = campoTexto.value.trim() ? campoTexto.value.trimEnd() + "\n\n" + texto : texto;
+        // Son mensajes para el solicitante: el comentario pasa a público
+        if (selectorTipo) selectorTipo.value = "publico";
+        campoTexto.focus();
+    });
 }
 
 function filaSolicitante(incidencia) {

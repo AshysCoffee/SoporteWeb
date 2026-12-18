@@ -1287,14 +1287,29 @@ const seleccionarPestanaAdmin = activarPestanas(document.getElementById("pestana
     if (inicioPestanas) return;
     const clave = Object.keys(PESTANAS_ADMIN).find(k => PESTANAS_ADMIN[k] === panel);
     history.replaceState(null, "", "#" + clave);
-    // Si se había bajado, se vuelve al principio de la sección
-    const limite = barraPestanas.getBoundingClientRect().top + window.scrollY;
+    // Si se había bajado, se vuelve al principio de la sección.
+    // La barra es fija (sticky): su sitio real se calcula desde la sección,
+    // descontando lo que ocupa la barra superior de la aplicación.
+    const seccion = document.getElementById(panel);
+    const fijaA = parseFloat(getComputedStyle(barraPestanas).top) || 0;
+    const separacion = parseFloat(getComputedStyle(barraPestanas).marginBottom) || 0;
+    const limite = seccion.getBoundingClientRect().top + window.scrollY -
+        barraPestanas.offsetHeight - separacion - fijaA;
     if (window.scrollY > limite) window.scrollTo({ top: limite });
 });
 seleccionarPestanaAdmin(pestanaDesdeDireccion());
 inicioPestanas = false;
 
 window.addEventListener("hashchange", () => seleccionarPestanaAdmin(pestanaDesdeDireccion()));
+
+// El buscador y las notificaciones de la barra superior abren aquí la ficha (shell.js)
+Pompom.abrirIncidencia = function (codigo) {
+    if (window.location.hash && window.location.hash !== "#solicitudes") {
+        history.replaceState(null, "", "#solicitudes");
+        seleccionarPestanaAdmin(PESTANAS_ADMIN.solicitudes);
+    }
+    abrirModalIncidencia(codigo);
+};
 
 
 // ==========================================

@@ -5,11 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
     <title>Panel de administración | Soporte Técnico Pompom</title>
 
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="admin.css">
     <link rel="stylesheet" href="equipo.css">
+    <link rel="stylesheet" href="app.css">
     <script src="usuarios.js"></script>
     <script src="auth-guard.js" data-roles="admin"></script>
     <script src="datos.js"></script>
@@ -22,24 +24,23 @@
         Versión de demostración · datos ficticios guardados solo en este navegador
     </div>
 
-    <header>
-        <div class="logo">
-            <h1>Soporte Técnico Pompom</h1>
-            <p>Panel de administración</p>
+    <header class="app-barra">
+        <div class="app-titulo">
+            <p class="app-miga">Soporte Técnico Pompom</p>
+            <h1>Administración</h1>
         </div>
-
-        <nav>
-            <a href="responsable.html">Panel de soporte</a>
-            <a href="inventario.html">Inventario</a>
+        <div class="app-acciones">
             <button type="button" id="cerrar-sesion">Cerrar sesión</button>
-        </nav>
+        </div>
     </header>
 
     <main class="admin-container">
 
-        <section class="admin-intro">
-            <h2>Panel de administración</h2>
-            <p>Consulta y gestiona las solicitudes de soporte técnico.</p>
+        <section class="admin-intro admin-intro-acciones">
+            <div>
+                <h2>Administración del servicio</h2>
+                <p>Solicitudes, cuentas de usuario, sedes y plazos de atención.</p>
+            </div>
             <button type="button" id="restaurar-demo" class="btn-secundario">
                 Restaurar datos de demostración
             </button>
@@ -57,7 +58,6 @@
                 <button type="button" role="tab" id="pestana-sla" data-panel="seccion-sla"
                     aria-controls="seccion-sla">Plazos (SLA)</button>
             </div>
-            <a href="inventario.html" class="pestana-enlace">Inventario de equipos</a>
         </div>
 
         <div id="seccion-solicitudes" role="tabpanel" aria-labelledby="pestana-solicitudes">
@@ -286,7 +286,7 @@
      MODAL: DETALLE DE INCIDENCIA
 ========================================== -->
 
-    <dialog id="modal-incidencia" class="modal-incidencia">
+    <dialog id="modal-incidencia" class="modal-incidencia modal-ficha">
 
         <div class="modal-contenido">
 
@@ -304,147 +304,146 @@
 
             </div>
 
-            <!-- INFORMACIÓN GENERAL -->
-            <section class="modal-seccion">
+            <div class="ficha-columnas">
+                <div class="ficha-principal">
+                    <!-- DESCRIPCIÓN -->
+                    <section class="modal-seccion">
 
-                <h3>Información general</h3>
+                        <h3>Descripción del problema</h3>
 
-                <div class="modal-grid">
+                        <p id="modal-descripcion">—</p>
 
-                    <div>
-                        <span class="modal-etiqueta">Título</span>
-                        <p id="modal-titulo">—</p>
-                    </div>
+                    </section>
+                    <!-- RESPUESTA DEL SOPORTE -->
+                    <section class="modal-seccion">
 
-                    <div>
-                        <span class="modal-etiqueta">Tipo de solicitud</span>
-                        <p id="modal-tipo">—</p>
-                    </div>
+                        <h3>Respuesta del soporte</h3>
 
-                    <div>
-                        <span class="modal-etiqueta">Área</span>
-                        <p id="modal-area">—</p>
-                    </div>
+                        <textarea id="modal-respuesta" rows="4" aria-label="Respuesta del soporte"
+                            placeholder="Escribe aquí la respuesta que recibirá el usuario..."></textarea>
 
-                    <div>
-                        <span class="modal-etiqueta">Prioridad</span>
-                        <p id="modal-prioridad">—</p>
-                    </div>
+                    </section>
+                    <!-- NOTAS INTERNAS -->
+                    <section class="modal-seccion">
 
-                    <div>
-                        <span class="modal-etiqueta">Estado</span>
-                        <p id="modal-estado">—</p>
-                    </div>
+                        <h3>Notas internas</h3>
 
-                    <div>
-                        <span class="modal-etiqueta">Técnico asignado</span>
-                        <p id="modal-tecnico">—</p>
-                    </div>
+                        <textarea id="modal-notas" rows="4" aria-label="Notas internas"
+                            placeholder="Añade aquí observaciones internas..."></textarea>
 
-                    <div>
-                        <span class="modal-etiqueta">Nivel de soporte</span>
-                        <p id="modal-nivel">—</p>
-                    </div>
-
-                    <div>
-                        <span class="modal-etiqueta">SLA de asignación</span>
-                        <p id="modal-sla-asignacion">—</p>
-                    </div>
-
-                    <div>
-                        <span class="modal-etiqueta">SLA de resolución</span>
-                        <p id="modal-sla-resolucion">—</p>
-                    </div>
-
-                    <div>
-                        <span class="modal-etiqueta">Fecha de creación</span>
-                        <p id="modal-fecha">—</p>
-                    </div>
-
+                    </section>
+                    <!-- COMENTARIOS (solo lectura) -->
+                    <section class="modal-seccion">
+                        <h3>Comentarios</h3>
+                        <div id="modal-comentarios"></div>
+                    </section>
+                    <!-- HISTORIAL -->
+                    <section class="modal-seccion">
+                        <h3>Historial de cambios</h3>
+                        <div id="modal-historial"></div>
+                    </section>
                 </div>
+                <aside class="ficha-lateral" aria-label="Datos y acciones">
+                    <!-- CAMBIO DE ESTADO -->
+                    <section class="modal-seccion">
 
-            </section>
+                        <h3>Cambiar estado</h3>
 
-            <!-- INFORMACIÓN DEL SOLICITANTE -->
-            <section class="modal-seccion">
+                        <div class="form-bloque">
+                            <label for="modal-nuevo-estado">Nuevo estado</label>
+                            <div class="fila-acciones">
+                                <select id="modal-nuevo-estado"></select>
+                                <button type="button" id="aplicar-estado-modal" class="btn-secundario">Aplicar estado</button>
+                            </div>
+                            <p class="texto-suave">
+                                La asignación de técnicos se hace desde el panel de la responsable.
+                                Volver a «Nueva», «Pendiente de asignación» o «Escalada» libera al técnico.
+                            </p>
+                        </div>
 
-                <h3>Datos del solicitante</h3>
+                    </section>
+                    <!-- INFORMACIÓN GENERAL -->
+                    <section class="modal-seccion">
 
-                <div class="modal-grid">
+                        <h3>Información general</h3>
 
-                    <div>
-                        <span class="modal-etiqueta">Remitente</span>
-                        <p id="modal-remitente">—</p>
-                    </div>
+                        <div class="modal-grid">
 
-                    <div>
-                        <span class="modal-etiqueta">Equipo</span>
-                        <p id="modal-equipo">—</p>
-                    </div>
+                            <div>
+                                <span class="modal-etiqueta">Título</span>
+                                <p id="modal-titulo">—</p>
+                            </div>
 
-                </div>
+                            <div>
+                                <span class="modal-etiqueta">Tipo de solicitud</span>
+                                <p id="modal-tipo">—</p>
+                            </div>
 
-            </section>
+                            <div>
+                                <span class="modal-etiqueta">Área</span>
+                                <p id="modal-area">—</p>
+                            </div>
 
-            <!-- DESCRIPCIÓN -->
-            <section class="modal-seccion">
+                            <div>
+                                <span class="modal-etiqueta">Prioridad</span>
+                                <p id="modal-prioridad">—</p>
+                            </div>
 
-                <h3>Descripción del problema</h3>
+                            <div>
+                                <span class="modal-etiqueta">Estado</span>
+                                <p id="modal-estado">—</p>
+                            </div>
 
-                <p id="modal-descripcion">—</p>
+                            <div>
+                                <span class="modal-etiqueta">Técnico asignado</span>
+                                <p id="modal-tecnico">—</p>
+                            </div>
 
-            </section>
+                            <div>
+                                <span class="modal-etiqueta">Nivel de soporte</span>
+                                <p id="modal-nivel">—</p>
+                            </div>
 
-            <!-- RESPUESTA DEL SOPORTE -->
-            <section class="modal-seccion">
+                            <div>
+                                <span class="modal-etiqueta">SLA de asignación</span>
+                                <p id="modal-sla-asignacion">—</p>
+                            </div>
 
-                <h3>Respuesta del soporte</h3>
+                            <div>
+                                <span class="modal-etiqueta">SLA de resolución</span>
+                                <p id="modal-sla-resolucion">—</p>
+                            </div>
 
-                <textarea id="modal-respuesta" rows="4" aria-label="Respuesta del soporte"
-                    placeholder="Escribe aquí la respuesta que recibirá el usuario..."></textarea>
+                            <div>
+                                <span class="modal-etiqueta">Fecha de creación</span>
+                                <p id="modal-fecha">—</p>
+                            </div>
 
-            </section>
+                        </div>
 
-            <!-- NOTAS INTERNAS -->
-            <section class="modal-seccion">
+                    </section>
+                    <!-- INFORMACIÓN DEL SOLICITANTE -->
+                    <section class="modal-seccion">
 
-                <h3>Notas internas</h3>
+                        <h3>Datos del solicitante</h3>
 
-                <textarea id="modal-notas" rows="4" aria-label="Notas internas"
-                    placeholder="Añade aquí observaciones internas..."></textarea>
+                        <div class="modal-grid">
 
-            </section>
+                            <div>
+                                <span class="modal-etiqueta">Remitente</span>
+                                <p id="modal-remitente">—</p>
+                            </div>
 
-            <!-- CAMBIO DE ESTADO -->
-            <section class="modal-seccion">
+                            <div>
+                                <span class="modal-etiqueta">Equipo</span>
+                                <p id="modal-equipo">—</p>
+                            </div>
 
-                <h3>Cambiar estado</h3>
+                        </div>
 
-                <div class="form-bloque">
-                    <label for="modal-nuevo-estado">Nuevo estado</label>
-                    <div class="fila-acciones">
-                        <select id="modal-nuevo-estado"></select>
-                        <button type="button" id="aplicar-estado-modal" class="btn-secundario">Aplicar estado</button>
-                    </div>
-                    <p class="texto-suave">
-                        La asignación de técnicos se hace desde el panel de la responsable.
-                        Volver a «Nueva», «Pendiente de asignación» o «Escalada» libera al técnico.
-                    </p>
-                </div>
-
-            </section>
-
-            <!-- COMENTARIOS (solo lectura) -->
-            <section class="modal-seccion">
-                <h3>Comentarios</h3>
-                <div id="modal-comentarios"></div>
-            </section>
-
-            <!-- HISTORIAL -->
-            <section class="modal-seccion">
-                <h3>Historial de cambios</h3>
-                <div id="modal-historial"></div>
-            </section>
+                    </section>
+                </aside>
+            </div>
 
             <!-- PIE -->
             <div class="modal-footer">
@@ -716,6 +715,7 @@
         </div>
     </dialog>
 
+    <script src="shell.js"></script>
     <script src="admin.js"></script>
     <script src="sedes.js"></script>
 

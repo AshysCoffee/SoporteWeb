@@ -339,11 +339,14 @@ seleccionarPestana = activarPestanas(q("pestanas"), function (id) {
 });
 activarTarjetasFiltro(q("resumen-tarjetas"), pulsarTarjeta);
 
+// El buscador y las notificaciones de la barra superior abren aquí la ficha (shell.js)
+Pompom.abrirIncidencia = abrirGestion;
+activarRespuestasPredefinidas(q("mg-plantilla"), q("mg-comentario-texto"), q("mg-comentario-tipo"),
+    () => buscarIncidencia(codigoGestion));
+
 inicializarDatosDemo().then(() => {
     responsable = obtenerUsuarioSesion();
     if (!responsable) return;
     q("saludo-responsable").textContent = "Hola, " + (responsable.nombre_completo.split(" ")[0] || "") + ".";
-    // El administrador también puede usar este panel
-    q("enlace-admin").hidden = responsable.rol !== "admin";
     refrescarTodo();
 });

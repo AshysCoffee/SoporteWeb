@@ -5,11 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
     <title>Panel de la responsable de soporte | Soporte Técnico Pompom</title>
 
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="admin.css">
     <link rel="stylesheet" href="equipo.css">
+    <link rel="stylesheet" href="app.css">
     <script src="usuarios.js"></script>
     <script src="auth-guard.js" data-roles="responsable,admin"></script>
     <script src="datos.js"></script>
@@ -18,17 +20,14 @@
 
 <body>
 
-    <header>
-        <div class="logo">
-            <h1>Soporte Técnico Pompom</h1>
-            <p>Responsable de soporte</p>
+    <header class="app-barra">
+        <div class="app-titulo">
+            <p class="app-miga">Soporte Técnico Pompom</p>
+            <h1>Panel de soporte</h1>
         </div>
-
-        <nav>
-            <a href="inventario.html">Inventario</a>
-            <a href="admin.html" id="enlace-admin" hidden>Panel de administración</a>
+        <div class="app-acciones">
             <button type="button" id="cerrar-sesion">Cerrar sesión</button>
-        </nav>
+        </div>
     </header>
 
     <main class="admin-container">
@@ -211,7 +210,7 @@
     </main>
 
     <!-- GESTIÓN DE UNA INCIDENCIA -->
-    <dialog id="modal-gestion" class="modal-incidencia" aria-labelledby="mg-titulo-dialogo">
+    <dialog id="modal-gestion" class="modal-incidencia modal-ficha" aria-labelledby="mg-titulo-dialogo">
         <div class="modal-contenido">
 
             <div class="modal-header">
@@ -222,70 +221,73 @@
                 <button type="button" id="mg-cerrar" class="btn-cerrar-modal" aria-label="Cerrar ventana">&times;</button>
             </div>
 
-            <section class="modal-seccion">
-                <h3>Información general</h3>
-                <div id="mg-general"></div>
-                <span class="modal-etiqueta">Descripción</span>
-                <p id="mg-descripcion" class="bloque-solo-lectura"></p>
-                <div id="mg-solicitante"></div>
-            </section>
-
-            <section class="modal-seccion" id="mg-seccion-asignar">
-                <h3 id="mg-titulo-asignar">Asignación</h3>
-                <div class="form-bloque">
-                    <div id="mg-sugerencia" class="sugerencia"></div>
-                    <label for="mg-tecnico">Técnico</label>
-                    <select id="mg-tecnico"></select>
-                    <label for="mg-motivo">Motivo de la asignación</label>
-                    <textarea id="mg-motivo" maxlength="300"></textarea>
-                    <div class="fila-acciones">
-                        <button type="button" id="mg-asignar" class="btn-principal">Asignar</button>
-                        <button type="button" id="mg-aplazar" class="btn-secundario">Dejar pendiente de asignación</button>
-                    </div>
+            <div class="ficha-columnas">
+                <div class="ficha-principal">
+                    <section class="modal-seccion">
+                        <h3>Información general</h3>
+                        <div id="mg-general"></div>
+                        <span class="modal-etiqueta">Descripción</span>
+                        <p id="mg-descripcion" class="bloque-solo-lectura"></p>
+                        <div id="mg-solicitante"></div>
+                    </section>
+                    <section class="modal-seccion">
+                        <h3>Comentarios</h3>
+                        <div id="mg-comentarios"></div>
+                        <form id="mg-form-comentario" class="form-bloque">
+                            <label for="mg-comentario-tipo">Tipo de comentario</label>
+                            <select id="mg-comentario-tipo">
+                                <option value="interno">Interno (solo el equipo de soporte)</option>
+                                <option value="publico">Público (lo verá el solicitante)</option>
+                            </select>
+                            <label for="mg-plantilla">Respuesta predefinida (opcional)</label>
+                            <select id="mg-plantilla"></select>
+                            <label for="mg-comentario-texto">Comentario</label>
+                            <textarea id="mg-comentario-texto" maxlength="1000"></textarea>
+                            <div class="fila-acciones">
+                                <button type="submit" class="btn-secundario">Añadir comentario</button>
+                            </div>
+                        </form>
+                    </section>
+                    <section class="modal-seccion">
+                        <h3>Historial de cambios</h3>
+                        <div id="mg-historial"></div>
+                    </section>
                 </div>
-            </section>
-
-            <section class="modal-seccion" id="mg-seccion-prioridad">
-                <h3>Prioridad</h3>
-                <div class="fila-acciones">
-                    <select id="mg-prioridad" aria-label="Prioridad">
-                        <option value="Alta">Alta</option>
-                        <option value="Media">Media</option>
-                        <option value="Baja">Baja</option>
-                    </select>
-                    <button type="button" id="mg-guardar-prioridad" class="btn-secundario">Cambiar prioridad</button>
-                </div>
-            </section>
-
-            <section class="modal-seccion" id="mg-seccion-cerrar">
-                <h3>Cierre</h3>
-                <div class="fila-acciones">
-                    <button type="button" id="mg-cerrar-incidencia" class="btn-secundario">Cerrar incidencia resuelta</button>
-                </div>
-                <div id="mg-resolucion" class="texto-suave"></div>
-            </section>
-
-            <section class="modal-seccion">
-                <h3>Comentarios</h3>
-                <div id="mg-comentarios"></div>
-                <form id="mg-form-comentario" class="form-bloque">
-                    <label for="mg-comentario-tipo">Tipo de comentario</label>
-                    <select id="mg-comentario-tipo">
-                        <option value="interno">Interno (solo el equipo de soporte)</option>
-                        <option value="publico">Público (lo verá el solicitante)</option>
-                    </select>
-                    <label for="mg-comentario-texto">Comentario</label>
-                    <textarea id="mg-comentario-texto" maxlength="1000"></textarea>
-                    <div class="fila-acciones">
-                        <button type="submit" class="btn-secundario">Añadir comentario</button>
-                    </div>
-                </form>
-            </section>
-
-            <section class="modal-seccion">
-                <h3>Historial de cambios</h3>
-                <div id="mg-historial"></div>
-            </section>
+                <aside class="ficha-lateral" aria-label="Datos y acciones">
+                    <section class="modal-seccion" id="mg-seccion-asignar">
+                        <h3 id="mg-titulo-asignar">Asignación</h3>
+                        <div class="form-bloque">
+                            <div id="mg-sugerencia" class="sugerencia"></div>
+                            <label for="mg-tecnico">Técnico</label>
+                            <select id="mg-tecnico"></select>
+                            <label for="mg-motivo">Motivo de la asignación</label>
+                            <textarea id="mg-motivo" maxlength="300"></textarea>
+                            <div class="fila-acciones">
+                                <button type="button" id="mg-asignar" class="btn-principal">Asignar</button>
+                                <button type="button" id="mg-aplazar" class="btn-secundario">Dejar pendiente de asignación</button>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="modal-seccion" id="mg-seccion-prioridad">
+                        <h3>Prioridad</h3>
+                        <div class="fila-acciones">
+                            <select id="mg-prioridad" aria-label="Prioridad">
+                                <option value="Alta">Alta</option>
+                                <option value="Media">Media</option>
+                                <option value="Baja">Baja</option>
+                            </select>
+                            <button type="button" id="mg-guardar-prioridad" class="btn-secundario">Cambiar prioridad</button>
+                        </div>
+                    </section>
+                    <section class="modal-seccion" id="mg-seccion-cerrar">
+                        <h3>Cierre</h3>
+                        <div class="fila-acciones">
+                            <button type="button" id="mg-cerrar-incidencia" class="btn-secundario">Cerrar incidencia resuelta</button>
+                        </div>
+                        <div id="mg-resolucion" class="texto-suave"></div>
+                    </section>
+                </aside>
+            </div>
 
             <div class="modal-footer">
                 <p id="mg-mensaje" class="aviso-form" role="status" aria-live="polite"></p>
@@ -295,7 +297,9 @@
         </div>
     </dialog>
 
+    <script src="shell.js"></script>
     <script src="responsable.js"></script>
+    <script src="graficos-informes.js"></script>
     <script src="informes.js"></script>
 </body>
 
