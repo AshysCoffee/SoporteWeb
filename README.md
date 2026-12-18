@@ -58,7 +58,7 @@ Aplicación web de gestión de incidencias de soporte técnico (*helpdesk*). Los
 **Flujo de una incidencia:** 8 estados (*Nueva*, *Pendiente de asignación*, *Escalada*, *Asignada*, *En proceso*, *Pendiente del usuario*, *Resuelta* y *Cerrada*). Cada cambio queda en el historial.
 
 **Calidad**
-- Sin frameworks ni recursos externos: HTML5, CSS3 y JavaScript. Iconos SVG propios y fuente Nunito incluida en el proyecto.
+- Sin frameworks ni recursos externos: HTML5, CSS3 y JavaScript. Iconos SVG propios y fuentes incluidas en el proyecto (Fraunces para títulos, Atkinson Hyperlegible para el texto y los códigos de ticket).
 - Accesibilidad:
   - foco visible y navegación con teclado (pestañas con flechas, `Esc` para cerrar);
   - mensajes con `aria-live`;
@@ -149,7 +149,7 @@ SoporteWeb/
     ├── usuarios.js · auth-guard.js   # Sesión, carga de datos y control de acceso por rol
     ├── styles.css · admin.css · equipo.css · app.css
     ├── pompom-mockdata.json      # Datos ficticios de demostración
-    └── assets/ (images/logo.svg, fonts/Nunito.ttf)
+    └── assets/ (images/logo.svg, fonts/ con Fraunces y Atkinson Hyperlegible)
 ```
 
 ## Estado del proyecto
@@ -190,4 +190,4 @@ El proyecto trata datos personales de empleados y clientes, así que se diseña 
 
 Autoría: Ashley L. León Espinoza - Curso Soporte TIC e Infraestructura Digital
 
-La fuente [Nunito](https://fonts.google.com/specimen/Nunito) se distribuye con licencia SIL Open Font License.
+Las fuentes [Fraunces](https://fonts.google.com/specimen/Fraunces), [Atkinson Hyperlegible Next](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Next) y [Atkinson Hyperlegible Mono](https://fonts.google.com/specimen/Atkinson+Hyperlegible+Mono) se distribuyen con licencia SIL Open Font License; el texto de cada licencia está en `public/assets/fonts/`.

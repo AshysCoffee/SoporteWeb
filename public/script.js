@@ -223,6 +223,55 @@ function crearEtiquetaPrioridad(prioridad) {
   return etiqueta;
 }
 
+// ---------- Seguimiento por pasos (como el de un envío) ----------
+
+const PASOS_SEGUIMIENTO = ["Enviada", "Asignada", "En curso", "Resuelta"];
+
+// Devuelve el índice del paso alcanzado (0-3)
+function pasoDeIncidencia(incidencia) {
+  if (ESTADOS_FINALES.includes(incidencia.estado)) return 3;
+  if (incidencia.estado === "En proceso" || incidencia.estado === "Pendiente del usuario") return 2;
+  if (incidencia.estado === "Asignada") return 1;
+  return 0; // Nueva, pendiente de asignación o escalada: esperando técnico
+}
+
+function crearSeguimiento(incidencia) {
+  const paso = pasoDeIncidencia(incidencia);
+  // Va dentro del botón de la fila: solo se permiten <span>; se anuncia como una imagen con texto
+  const lista = document.createElement("span");
+  lista.className = "seguimiento";
+  lista.setAttribute("role", "img");
+  lista.setAttribute("aria-label", "Progreso: paso " + (paso + 1) + " de 4, " +
+    PASOS_SEGUIMIENTO[paso].toLowerCase() +
+    (incidencia.estado === "Pendiente del usuario" ? ". Soporte espera tu respuesta" : ""));
+
+  PASOS_SEGUIMIENTO.forEach((nombre, indice) => {
+    const elemento = document.createElement("span");
+    elemento.className = "paso";
+    if (indice < paso) elemento.classList.add("hecho");
+    if (indice === paso) {
+      elemento.classList.add(indice === 3 ? "hecho" : "actual");
+      if (incidencia.estado === "Pendiente del usuario") elemento.classList.add("te-toca");
+    }
+    elemento.textContent = nombre;
+    lista.appendChild(elemento);
+  });
+  return lista;
+}
+
+// Frase de inicio según cómo van las cosas: anima a volver a revisar
+function fraseDeInicio(propias) {
+  const espera = propias.filter(FILTROS_LISTA.espera).length;
+  const abiertas = propias.filter(FILTROS_LISTA.abiertas).length;
+  const resueltas = propias.filter(FILTROS_LISTA.resueltas).length;
+  if (espera === 1) return "Soporte te ha escrito en 1 incidencia. Contéstale y seguimos avanzando.";
+  if (espera > 1) return "Soporte te ha escrito en " + espera + " incidencias. Contéstales y seguimos avanzando.";
+  if (abiertas === 1) return "Tu incidencia abierta está en marcha. Te avisaremos en la campana con cada novedad.";
+  if (abiertas > 1) return "Tus " + abiertas + " incidencias abiertas están en marcha. Te avisaremos en la campana con cada novedad.";
+  if (resueltas > 0) return "Todo al día: " + resueltas + (resueltas === 1 ? " incidencia resuelta" : " incidencias resueltas") + ". Si algo vuelve a fallar, cuéntanoslo.";
+  return "Cuéntanos qué ocurre y sigue el estado de tus solicitudes desde aquí.";
+}
+
 function pintarInicio() {
   const propias = misIncidencias();
 
@@ -230,6 +279,7 @@ function pintarInicio() {
   document.getElementById("res-espera").textContent = propias.filter(FILTROS_LISTA.espera).length;
   document.getElementById("res-curso").textContent = propias.filter(FILTROS_LISTA["en-curso"]).length;
   document.getElementById("res-resueltas").textContent = propias.filter(FILTROS_LISTA.resueltas).length;
+  document.getElementById("frase-saludo").textContent = fraseDeInicio(propias);
 
   // Las 5 con movimiento más reciente
   const lista = document.getElementById("actividad-reciente");
@@ -564,9 +614,9 @@ function crearTarjetaIncidencia(incidencia, usuario) {
   const titulo = document.createElement("span");
   titulo.className = "tarjeta-titulo";
   const codigo = document.createElement("span");
-  codigo.className = "tarjeta-codigo";
+  codigo.className = "tarjeta-codigo codigo-ticket";
   codigo.textContent = incidencia.codigo;
-  titulo.append(codigo, " · " + incidencia.titulo);
+  titulo.append(codigo, " " + incidencia.titulo);
 
   const meta = document.createElement("span");
   meta.className = "tarjeta-meta";
@@ -575,7 +625,7 @@ function crearTarjetaIncidencia(incidencia, usuario) {
     "enviada " + fechaRelativa(incidencia.fecha_creacion),
     incidencia.equipo_codigo || "",
   ].filter(Boolean).join(" · ");
-  principal.append(titulo, meta);
+  principal.append(titulo, meta, crearSeguimiento(incidencia));
 
   const etiquetas = document.createElement("span");
   etiquetas.className = "tarjeta-etiquetas";

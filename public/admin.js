@@ -219,7 +219,10 @@ function mostrarIncidencias() {
         const fila = document.createElement("tr");
 
         const codigo = document.createElement("td");
-        codigo.textContent = incidencia.codigo;
+        const resguardo = document.createElement("span");
+        resguardo.className = "codigo-ticket";
+        resguardo.textContent = incidencia.codigo;
+        codigo.appendChild(resguardo);
 
         const titulo = document.createElement("td");
         titulo.textContent = incidencia.titulo;

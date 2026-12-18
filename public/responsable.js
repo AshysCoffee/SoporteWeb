@@ -52,7 +52,7 @@ function pintarCola() {
 
     q("tabla-cola").innerHTML = cola.map(i =>
         '<tr class="' + (esAntigua(i) ? "fila-antigua" : "") + '">' +
-        "<td>" + escaparHTML(i.codigo) + "</td>" +
+        "<td><span class=\"codigo-ticket\">" + escaparHTML(i.codigo) + "</span></td>" +
         "<td>" + escaparHTML(i.titulo) + "</td>" +
         "<td>" + escaparHTML(nombreAreaDatos(i.area)) + "</td>" +
         "<td>" + badgePrioridad(i.prioridad) + "</td>" +
@@ -100,7 +100,7 @@ function pintarSupervision() {
 
     q("tabla-supervision").innerHTML = lista.map(i =>
         '<tr class="' + (esAntigua(i) ? "fila-antigua" : "") + '">' +
-        "<td>" + escaparHTML(i.codigo) + "</td>" +
+        "<td><span class=\"codigo-ticket\">" + escaparHTML(i.codigo) + "</span></td>" +
         "<td>" + escaparHTML(i.titulo) + "</td>" +
         "<td>" + badgePrioridad(i.prioridad) + "</td>" +
         "<td>" + badgeEstado(i.estado) + "</td>" +

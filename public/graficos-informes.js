@@ -7,13 +7,13 @@
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-// Colores validados (categóricos, fondo blanco): teal de la marca y naranja
-const COLOR_SERIE_1 = "#0d9488";
-const COLOR_SERIE_2 = "#f47230";
-const COLOR_REJILLA = "#e7e7e7";
-const COLOR_BASE = "#c2c2c2";
-const COLOR_TEXTO = "#1E293B";
-const COLOR_TEXTO_SUAVE = "#64748B";
+// Colores validados (categóricos, sobre el papel #FFFCF7): pino y terracota
+const COLOR_SERIE_1 = "#118266";   // Pino (blanco encima: 4,8:1)
+const COLOR_SERIE_2 = "#c4532a";   // Terracota (blanco encima: 4,6:1)
+const COLOR_REJILLA = "#E6D9C6";
+const COLOR_BASE = "#B8A48F";
+const COLOR_TEXTO = "#2B211A";
+const COLOR_TEXTO_SUAVE = "#6E5C4D";
 
 function elementoSVG(nombre, atributos) {
     const el = document.createElementNS(SVG_NS, nombre);

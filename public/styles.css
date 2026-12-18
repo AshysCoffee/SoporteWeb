@@ -1,31 +1,65 @@
+/* =================================
+   0. FUENTES (alojadas en el proyecto, licencia SIL OFL)
+   - Fraunces: títulos. Serif suave y cálida.
+   - Atkinson Hyperlegible Next: texto. Diseñada para leerse sin esfuerzo.
+   - Atkinson Hyperlegible Mono: códigos de ticket y cifras alineadas.
+================================= */
+
 @font-face {
-    font-family: "Nunito";
-    src: url("assets/fonts/Nunito.ttf") format("truetype");
-    font-weight: 200 1000;
+    font-family: "Fraunces";
+    src: url("assets/fonts/Fraunces.ttf") format("truetype");
+    font-weight: 100 900;
     font-style: normal;
     font-display: swap;
-}   
+}
+
+@font-face {
+    font-family: "Atkinson Hyperlegible Next";
+    src: url("assets/fonts/AtkinsonHyperlegibleNext.ttf") format("truetype");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Atkinson Hyperlegible Mono";
+    src: url("assets/fonts/AtkinsonHyperlegibleMono.ttf") format("truetype");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}
 
 /* =================================
    1. VARIABLES DE COLOR
+   Tema «mostrador de tickets»: papel cálido, tinta café,
+   terracota como acento y caléndula para lo destacado.
+   Contrastes calculados: texto con 4,5:1 o más (WCAG AA).
 ================================= */
 
 :root {
-    --bg-surface: #FFFFFF;
-    --bg-cream-light: #F4F7F5;     /* Gris verdoso casi blanco */
-    --bg-cream-warm: #E6EFE9;      /* Cabecera suave */
-    --accent-duck: #0F766E;        /* Verde azulado / Teal serio y luminoso */
-    --accent-duck-border: #115E59;
-    --text-primary: #1E293B;
-    --text-dark-contrast: #0F172A;
-    --text-secondary: #475569;
-    --text-muted: #64748B;
-    --border-subtle: #CBD5E1;
+    --bg-surface: #FFFCF7;         /* Superficie de tarjetas: papel claro */
+    --bg-cream-light: #F6EFE4;     /* Fondo de página: papel */
+    --bg-cream-warm: #EFE5D6;      /* Papel hondo: cabeceras de tabla */
+    --accent-duck: #B3471F;        /* Terracota (blanco encima: 5,5:1) */
+    --accent-duck-border: #8E3415; /* Terracota tostada (hover) */
+    --text-primary: #2B211A;       /* Tinta café (13,8:1 sobre papel) */
+    --text-dark-contrast: #1D1611;
+    --text-secondary: #5C4B3E;
+    --text-muted: #6E5C4D;         /* 5,6:1 sobre papel */
+    --border-subtle: #D3C2AB;
 
     /* Derivados de la paleta */
-    --text-on-accent: #FFFFFF;     /* Texto sobre el teal (contraste 5,5:1) */
-    --accent-soft: #D5ECE8;        /* Fondos suaves con el tono del acento */
-    --neutral-soft: #F1F5F9;       /* Fondos grises neutros */
+    --text-on-accent: #FFFFFF;
+    --accent-soft: #F7DDCD;        /* Terracota suave */
+    --neutral-soft: #F3ECE2;
+    --calendula: #F3B23C;          /* Lo destacado: menú activo, avisos */
+    --calendula-suave: #FCEBC7;
+    --pino: #2D6A57;               /* Verde de apoyo: logros y enlaces secundarios */
+    --borde-campo: #958068;        /* Borde de campos de formulario (3,7:1) */
+
+    --fuente-titulos: "Fraunces", Georgia, serif;
+    --fuente-texto: "Atkinson Hyperlegible Next", "Segoe UI", sans-serif;
+    --fuente-codigo: "Atkinson Hyperlegible Mono", Consolas, monospace;
 }
 
 /* =================================
@@ -43,10 +77,19 @@ html {
 }
 
 body {
-    font-family: "Nunito", "Segoe UI", system-ui, Arial, sans-serif;
+    font-family: var(--fuente-texto);
     background-color: var(--bg-cream-light);
     color: var(--text-primary);
     line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--fuente-titulos);
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 100, "WONK" 0;
+    letter-spacing: -0.01em;
 }
 
 button,

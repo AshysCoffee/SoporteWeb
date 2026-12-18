@@ -184,7 +184,7 @@ body>header nav a {
 
 .selector-estado:focus {
     border-color: var(--accent-duck);
-    box-shadow: 0 0 4px rgba(15, 118, 110, 0.5);
+    box-shadow: 0 0 4px rgba(179, 71, 31, 0.5);
 }
 
 
@@ -278,7 +278,7 @@ body>header nav a {
 .admin-filtros input:focus,
 .admin-filtros select:focus {
     border-color: var(--accent-duck);
-    box-shadow: 0 0 4px rgba(15, 118, 110, 0.4);
+    box-shadow: 0 0 4px rgba(179, 71, 31, 0.4);
 }
 
 .filtro-estado {
@@ -332,7 +332,7 @@ body>header nav a {
 
 /* Fondo oscuro detrás del modal */
 .modal-incidencia::backdrop {
-    background-color: rgba(15, 23, 42, 0.55);
+    background-color: rgba(60, 36, 20, 0.55);
     backdrop-filter: blur(3px);
 }
 
@@ -496,7 +496,7 @@ body>header nav a {
 
 .modal-seccion textarea:focus {
     border-color: var(--accent-duck-border);
-    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.2);
+    box-shadow: 0 0 0 3px rgba(179, 71, 31, 0.2);
 }
 
 #guardar-cambios-modal {

@@ -7,13 +7,13 @@
 :root {
     --ancho-lateral: 248px;
     --alto-barra: 60px;
-    --lateral-fondo: #0F172A;
-    --lateral-texto: #CBD5E1;
-    --lateral-suave: #94A3B8;
-    --lateral-activo: #5EEAD4;
-    --linea-suave: #E2E8F0;
-    --fila-hover: #F8FAFC;
-    --sombra-desplegable: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+    --lateral-fondo: #2A1F19;      /* Café espresso */
+    --lateral-texto: #E9DCCB;      /* 11,9:1 sobre el espresso */
+    --lateral-suave: #B8A48F;      /* 6,7:1 */
+    --lateral-activo: #F3B23C;
+    --linea-suave: #E6D9C6;
+    --fila-hover: #FBF5EC;
+    --sombra-desplegable: 0 12px 32px rgba(60, 36, 20, 0.16), 0 2px 6px rgba(60, 36, 20, 0.08);
     --rojo-aviso: #B3261E;
 }
 
@@ -81,7 +81,7 @@ body.app {
     text-decoration: none;
 }
 
-.app-btn-nueva:hover { background-color: #14897F; }
+.app-btn-nueva:hover { background-color: #8E3415; }
 
 /* «nav» hereda flex con huecos de styles.css: aquí se apila */
 .app-lateral nav.app-menu {
@@ -119,7 +119,7 @@ body.app {
 }
 
 .app-lateral .app-menu a[aria-current="page"] {
-    background-color: rgba(45, 212, 191, 0.14);
+    background-color: rgba(243, 178, 60, 0.14);
     color: #FFFFFF;
     box-shadow: inset 3px 0 0 var(--lateral-activo);
 }
@@ -139,14 +139,14 @@ body.app {
     padding: 1px 7px;
     border-radius: 999px;
     background-color: rgba(255, 255, 255, 0.12);
-    color: #E2E8F0;
+    color: #E6D9C6;
     font-size: 12px;
     font-weight: 700;
     text-align: center;
 }
 
 .app-contador-alerta {
-    background-color: #DC2626;
+    background-color: #B3261E;
     color: #FFFFFF;
 }
 
@@ -196,7 +196,7 @@ body.app {
     position: fixed;
     inset: 0;
     z-index: 39;
-    background-color: rgba(15, 23, 42, 0.45);
+    background-color: rgba(60, 36, 20, 0.45);
 }
 
 /* ---------- Barra superior ---------- */
@@ -269,7 +269,7 @@ body.app header.app-barra h1 {
     outline: none;
     background-color: var(--bg-surface);
     border-color: var(--accent-duck);
-    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+    box-shadow: 0 0 0 3px rgba(179, 71, 31, 0.18);
 }
 
 .app-buscador kbd {
@@ -449,7 +449,7 @@ body.app #cerrar-sesion.app-btn-salir:hover {
     background-color: var(--neutral-soft);
 }
 
-.app-resultado.no-leido { background-color: #F0FDFA; }
+.app-resultado.no-leido { background-color: #FBEADF; }
 .app-resultado.no-leido strong { font-weight: 800; }
 .app-resultado.no-leido .icono { color: var(--accent-duck); }
 
@@ -518,7 +518,7 @@ body.app .admin-listado {
     padding: 18px 20px;
     border: 1px solid var(--linea-suave);
     border-radius: 10px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 1px 2px rgba(60, 36, 20, 0.04);
 }
 
 body.app .admin-listado h2,
@@ -551,7 +551,7 @@ body.app .resumen-card {
     border-radius: 10px;
     background-color: var(--bg-surface);
     text-align: left;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 1px 2px rgba(60, 36, 20, 0.04);
     overflow: hidden;
 }
 
@@ -569,7 +569,7 @@ body.app .resumen-pendiente { --franja: #E5B93F; }
 body.app .resumen-proceso   { --franja: #4A8BD0; }
 body.app .resumen-resuelta  { --franja: #5FA866; }
 body.app .resumen-alerta    { --franja: #D2616C; }
-body.app .resumen-neutro    { --franja: #94A3B8; }
+body.app .resumen-neutro    { --franja: #B8A48F; }
 
 body.app .resumen-card .resumen-titulo,
 body.app .resumen-en-linea .resumen-card .resumen-titulo {
@@ -593,13 +593,13 @@ body.app .resumen-card .resumen-nota { opacity: 1; color: var(--text-muted); }
 body.app .resumen-card:hover {
     transform: none;
     border-color: var(--border-subtle);
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 8px rgba(60, 36, 20, 0.08);
 }
 
 body.app button.resumen-card[aria-pressed="true"] {
     border-color: var(--accent-duck);
-    box-shadow: 0 0 0 1px var(--accent-duck), 0 2px 8px rgba(15, 118, 110, 0.15);
-    background-color: #F0FDFA;
+    box-shadow: 0 0 0 1px var(--accent-duck), 0 2px 8px rgba(179, 71, 31, 0.15);
+    background-color: #FBEADF;
 }
 
 body.app .resumen-en-linea .resumen-card { padding: 12px 14px 12px 16px; }
@@ -633,7 +633,7 @@ body.app td { line-height: 1.4; }
 #tabla-incidencias td:nth-child(2),
 #tabla-cola td:nth-child(2),
 #tabla-supervision td:nth-child(2),
-#tabla-tecnico td:nth-child(2) { min-width: 220px; }
+#tabla-tecnico td:nth-child(2) { min-width: 200px; }
 
 /* El código de la incidencia no se parte en dos líneas */
 body.app tbody td:first-child { white-space: nowrap; font-weight: 700; }
@@ -651,7 +651,7 @@ body.app .btn-ver-detalle {
 
 body.app .btn-ver-detalle:hover {
     border-color: var(--accent-duck);
-    background-color: #F0FDFA;
+    background-color: #FBEADF;
 }
 
 body.app .badge-estado,
@@ -737,7 +737,7 @@ body.app .btn-secundario { font-size: 14px; }
 
     .app-lateral.abierta {
         transform: none;
-        box-shadow: 8px 0 24px rgba(15, 23, 42, 0.3);
+        box-shadow: 8px 0 24px rgba(60, 36, 20, 0.3);
     }
 
     .app-btn-lateral { display: inline-grid; }
@@ -781,7 +781,7 @@ body.app .panel-bloque {
     background-color: var(--bg-surface);
     border: 1px solid var(--linea-suave);
     border-radius: 10px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 1px 2px rgba(60, 36, 20, 0.04);
 }
 
 .portal-cabecera {
@@ -1096,7 +1096,7 @@ body.app #confirmacion-ticket button:not(.btn-enlace) {
 .segmentado button[aria-pressed="true"] {
     background-color: var(--bg-surface);
     color: var(--accent-duck-border);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 1px 3px rgba(60, 36, 20, 0.12);
 }
 
 body.app #lista-mis-incidencias {
@@ -1223,7 +1223,7 @@ body.app .respuesta-soporte {
     padding: 12px 14px;
     border-left: 3px solid var(--accent-duck);
     border-radius: 0 8px 8px 0;
-    background-color: #F0FDFA;
+    background-color: #FBEADF;
 }
 
 body.app .aviso-espera-usuario { margin: 0; font-size: 14px; }
@@ -1265,9 +1265,9 @@ body.app .lista-conversacion li {
 
 body.app .lista-conversacion li.propio {
     align-self: flex-end;
-    border-color: #A7DDD5;
+    border-color: #EBCB8C;
     border-radius: 12px 12px 4px 12px;
-    background-color: #E6F6F3;
+    background-color: #FCEBC7;
 }
 
 body.app .lista-conversacion .meta-comentario {
@@ -1312,7 +1312,7 @@ body.app dialog.modal-ficha {
     margin: 0 0 0 auto;
     border: none;
     border-radius: 0;
-    box-shadow: -12px 0 40px rgba(15, 23, 42, 0.25);
+    box-shadow: -12px 0 40px rgba(60, 36, 20, 0.25);
 }
 
 body.app dialog.modal-ficha[open] { animation: entrar-ficha 0.18s ease-out; }
@@ -1580,3 +1580,684 @@ body.app .grafico-tarjeta h3 { font-size: 15px; color: var(--text-dark-contrast)
 @media (max-width: 560px) {
     .informe-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ==========================================
+   TEMA EMPRESA
+   Paleta cálida usada con contención: fondo piedra, tinta café,
+   terracota solo para la acción principal y lo seleccionado,
+   caléndula como firma de la marca. Líneas de 1 px, esquinas de 6 px,
+   sin sombras de color ni decoración. Títulos de página en Fraunces sobria;
+   el resto en Atkinson Hyperlegible.
+========================================== */
+
+:root {
+    --fondo-piedra: #F5F1EA;
+    --superficie: #FFFDF9;
+    --hundido: #F0EAE0;
+    --linea-suave: #E3D9CA;
+    --linea-fuerte: #CDBFAA;
+    --fila-hover: #FBF6EE;
+    --cabecera-tabla: #FBF8F2;
+    --radio: 6px;
+    --lateral-fondo: #221A15;
+    --lateral-hover: #2E241E;
+    --lateral-borde: #3A2E26;
+    --lateral-texto: #E6D9C8;
+    --lateral-suave: #B3A08B;
+    --firma: #E3A03A;
+    --sombra-desplegable: 0 8px 24px rgba(34, 26, 21, 0.14), 0 1px 3px rgba(34, 26, 21, 0.08);
+}
+
+body.app {
+    background: var(--fondo-piedra);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+body.app :focus-visible { outline: 2px solid var(--accent-duck); outline-offset: 2px; }
+body.app .app-lateral :focus-visible { outline-color: var(--firma); }
+
+/* ---------- Menú lateral: espresso plano ---------- */
+
+.app-lateral {
+    background: var(--lateral-fondo);
+    border-top: 3px solid var(--firma);
+}
+
+.app-marca { padding: 16px 18px 16px; }
+.app-marca img { background: none; padding: 0; border-radius: 0; }
+.app-marca strong { font-size: 14px; color: #FFF8EE; letter-spacing: 0.01em; }
+
+.app-btn-nueva {
+    margin: 4px 16px 8px;
+    padding: 8px 12px;
+    border-radius: var(--radio);
+    background-color: var(--firma);
+    color: var(--lateral-fondo);
+    font-size: 13px;
+}
+
+.app-btn-nueva:hover { background-color: #EDB357; }
+
+.app-lateral nav.app-menu { gap: 0; padding: 4px 0 10px; }
+
+.app-menu-titulo {
+    margin: 8px 20px 4px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+}
+
+.app-lateral .app-menu a {
+    padding: 7px 18px;
+    border-radius: 0;
+    border-left: 2px solid transparent;
+    font-weight: 400;
+}
+
+.app-lateral .app-menu a:hover { background-color: var(--lateral-hover); }
+
+.app-lateral .app-menu a[aria-current="page"] {
+    background-color: var(--lateral-hover);
+    border-left-color: var(--firma);
+    box-shadow: none;
+    color: #FFF8EE;
+    font-weight: 700;
+}
+
+.app-lateral .app-menu a[aria-current="page"] .icono { color: var(--firma); }
+
+.app-lateral .icono { width: 16px; height: 16px; }
+
+.app-contador {
+    min-width: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--lateral-suave);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.app-contador-alerta { background: none; color: #F0A08F; font-weight: 700; }
+
+.app-lateral-pie {
+    margin: auto 0 0;
+    padding: 14px 18px;
+    border: 0;
+    border-top: 1px solid var(--lateral-borde);
+    border-radius: 0;
+    background: none;
+}
+
+.app-lateral-pie .avatar { background-color: #4A3A2F; color: #FFF8EE; }
+
+/* ---------- Barra superior ---------- */
+
+body.app > header.app-barra {
+    background-color: var(--superficie);
+    border-bottom: 1px solid var(--linea-suave);
+    box-shadow: none;
+}
+
+.app-miga { font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--text-muted); }
+
+body.app header.app-barra h1 {
+    font-family: var(--fuente-texto);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+.app-buscador input {
+    height: 34px;
+    border: 1px solid var(--linea-suave);
+    border-radius: var(--radio);
+    background-color: var(--fondo-piedra);
+    font-size: 13px;
+}
+
+.app-buscador input:focus {
+    border-color: var(--accent-duck);
+    background-color: var(--superficie);
+    box-shadow: 0 0 0 3px rgba(179, 71, 31, 0.12);
+}
+
+.app-buscador kbd { font-family: var(--fuente-codigo); border-radius: 4px; }
+
+.app-btn-icono { border-radius: var(--radio); }
+.app-btn-icono:hover { background-color: var(--hundido); }
+.app-punto { background-color: var(--accent-duck); border-color: var(--superficie); }
+
+.avatar { background-color: var(--hundido); color: var(--text-secondary); }
+
+.app-desplegable { border-radius: 8px; border-color: var(--linea-suave); }
+.app-resultado { border-radius: var(--radio); }
+.app-resultado.no-leido { background-color: #FBF1E2; }
+
+body.app #cerrar-sesion.app-btn-salir { border-radius: var(--radio); }
+
+/* ---------- Títulos ---------- */
+
+h1, h2, h3 { font-variation-settings: "SOFT" 0, "WONK" 0; }
+
+/* Solo el título de cada página va en Fraunces, sobria */
+body.app .admin-intro h2,
+body.app .portal-cabecera h2,
+body.app #inicio .portal-cabecera h2 {
+    font-family: var(--fuente-titulos);
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--text-dark-contrast);
+}
+
+body.app .admin-intro p,
+body.app .portal-cabecera p { color: var(--text-muted); font-size: 14px; }
+
+/* El resto de títulos: la fuente de texto */
+body.app main h2:not(.admin-intro h2):not(.portal-cabecera h2),
+body.app main h3,
+body.app dialog h2,
+body.app dialog h3 {
+    font-family: var(--fuente-texto);
+    letter-spacing: 0;
+}
+
+body.app .admin-cabecera-seccion h2,
+body.app .panel-bloque h3,
+body.app section.bloque-informe h3,
+body.app .perfil-tecnico h3 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* ---------- Superficies ---------- */
+
+body.app .admin-listado,
+body.app .panel-bloque,
+body.app .grafico-tarjeta,
+body.app section.bloque-informe,
+body.app .perfil-tecnico,
+body.app .tarjeta-incidencia,
+body.app .informe-cifra {
+    border: 1px solid var(--linea-suave);
+    border-radius: var(--radio);
+    background-color: var(--superficie);
+    box-shadow: none;
+}
+
+/* ---------- Indicadores: una franja dividida, no tarjetas sueltas ---------- */
+
+body.app .admin-resumen,
+body.app section.admin-resumen {
+    gap: 1px;
+    padding: 0;
+    border: 1px solid var(--linea-suave);
+    border-radius: var(--radio);
+    background-color: var(--linea-suave);   /* el hueco de 1 px hace de separador */
+    overflow: hidden;
+}
+
+body.app .resumen-card,
+body.app .resumen-en-linea .resumen-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: 14px 18px;
+    border: 0;
+    border-radius: 0;
+    background-color: var(--superficie);
+    box-shadow: none;
+    transform: none;
+}
+
+body.app .resumen-card::before { display: none; }
+
+body.app .resumen-card .resumen-titulo,
+body.app .resumen-en-linea .resumen-card .resumen-titulo {
+    padding-left: 0;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+body.app .resumen-card .resumen-valor,
+body.app.portal .resumen-card .resumen-valor {
+    margin-top: 4px;
+    font-family: var(--fuente-texto);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--text-dark-contrast);
+}
+
+body.app .resumen-alerta .resumen-valor { color: var(--rojo-aviso); }
+
+body.app .resumen-card .resumen-nota { font-size: 12px; color: var(--text-muted); }
+
+body.app button.resumen-card:hover { background-color: var(--fila-hover); transform: none; box-shadow: none; }
+
+body.app button.resumen-card[aria-pressed="true"] {
+    background-color: var(--superficie);
+    border: 0;
+    box-shadow: inset 0 -2px 0 var(--accent-duck);
+}
+
+/* ---------- Tablas ---------- */
+
+body.app table { font-size: 14px; }
+
+body.app th,
+body.app td { padding: 10px 12px; border-bottom-color: #EEE6DA; }
+
+body.app thead th {
+    background-color: var(--cabecera-tabla);
+    border-bottom: 1px solid var(--linea-suave);
+    font-family: var(--fuente-texto);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-muted);
+}
+
+body.app thead th button {
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+}
+
+body.app tbody tr:hover td { background-color: var(--fila-hover); }
+
+/* Código de incidencia: monoespaciada y discreta */
+.codigo-ticket,
+body.app tbody td:first-child {
+    font-family: var(--fuente-codigo);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+body.app tbody td:first-child:not(:has(.codigo-ticket)) {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+}
+
+body.app .btn-ver-detalle {
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    background-color: var(--superficie);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+body.app .btn-ver-detalle:hover {
+    border-color: var(--accent-duck);
+    background-color: var(--superficie);
+    color: var(--accent-duck);
+}
+
+/* ---------- Estado: cuadradito de color + texto en tinta ---------- */
+
+body.app .badge-estado,
+body.app .etiqueta-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+body.app .badge-estado::before,
+body.app .etiqueta-estado::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background-color: var(--punto, #8A7B6B);
+}
+
+body.app .estado-nueva           { --punto: #8A7B6B; }
+body.app .estado-sin-asignar     { --punto: #D08C2E; }
+body.app .estado-asignada        { --punto: #7F9CC0; }
+body.app .estado-proceso         { --punto: #2F6DB5; }
+body.app .estado-espera-usuario  { --punto: #8E5BA8; }
+body.app .estado-escalada        { --punto: #B3261E; }
+body.app .estado-resuelta        { --punto: #2D6A57; }
+body.app .estado-cerrada         { --punto: #B8A48F; }
+
+/* ---------- Prioridad: tres barras, como la cobertura ---------- */
+
+body.app .badge-prioridad,
+body.app .etiqueta-prioridad {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+    white-space: nowrap;
+}
+
+body.app .badge-prioridad::before,
+body.app .etiqueta-prioridad::before {
+    content: "";
+    flex: none;
+    width: 11px;
+    height: 11px;
+    background:
+        linear-gradient(var(--b1), var(--b1)) 0 100% / 3px 5px no-repeat,
+        linear-gradient(var(--b2), var(--b2)) 4px 100% / 3px 8px no-repeat,
+        linear-gradient(var(--b3), var(--b3)) 8px 100% / 3px 11px no-repeat;
+    --b1: var(--linea-fuerte);
+    --b2: var(--linea-fuerte);
+    --b3: var(--linea-fuerte);
+}
+
+body.app .prioridad-alta::before  { --b1: #B3261E; --b2: #B3261E; --b3: #B3261E; }
+body.app .prioridad-media::before { --b1: var(--text-secondary); --b2: var(--text-secondary); }
+body.app .prioridad-baja::before  { --b1: var(--text-secondary); }
+
+/* ---------- Plazo (SLA): texto con color de estado ---------- */
+
+body.app .badge-sla {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+body.app .badge-sla::before {
+    content: "";
+    flex: none;
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    background-color: currentColor;
+}
+
+body.app .sla-en-plazo   { color: #2D6A57; }
+body.app .sla-por-vencer { color: #8A5A00; }
+body.app .sla-vencido    { color: #B3261E; }
+body.app .sla-cumplido   { color: #2D6A57; font-weight: 400; }
+body.app .sla-incumplido { color: #B3261E; font-weight: 400; }
+
+body.app .chip {
+    border-radius: 4px;
+    background-color: var(--hundido);
+    border-color: var(--linea-suave);
+    color: var(--text-secondary);
+}
+
+.etiqueta-accion {
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #F7E6DC;
+    color: #7A2C11;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* ---------- Botones ---------- */
+
+body.app .btn-principal,
+body.app #form-incidencia button[type="submit"],
+body.app .form-tarjeta button[type="submit"],
+body.app #guardar-cambios-modal,
+body.app #confirmacion-ticket button:not(.btn-enlace) {
+    border: 1px solid var(--accent-duck);
+    border-radius: var(--radio);
+    background-color: var(--accent-duck);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: none;
+    transform: none;
+}
+
+body.app .btn-principal:hover,
+body.app #form-incidencia button[type="submit"]:hover,
+body.app .form-tarjeta button[type="submit"]:hover,
+body.app #guardar-cambios-modal:hover {
+    background-color: #9A3B18;
+    border-color: #9A3B18;
+}
+
+body.app .btn-secundario,
+body.app .btn-cerrar-footer,
+body.app #restaurar-demo {
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    background-color: var(--superficie);
+    color: var(--text-primary);
+    font-weight: 600;
+    box-shadow: none;
+}
+
+body.app .btn-secundario:hover:not(:disabled),
+body.app .btn-cerrar-footer:hover,
+body.app #restaurar-demo:hover {
+    background-color: var(--hundido);
+    border-color: var(--linea-fuerte);
+}
+
+/* ---------- Campos ---------- */
+
+body.app input[type="text"],
+body.app input[type="search"],
+body.app input[type="email"],
+body.app input[type="date"],
+body.app input[type="number"],
+body.app input[type="password"],
+body.app input[type="tel"],
+body.app select,
+body.app textarea {
+    border: 1px solid var(--borde-campo);
+    border-radius: var(--radio);
+    background-color: var(--superficie);
+    color: var(--text-primary);
+}
+
+body.app .app-buscador input { border-color: var(--linea-suave); background-color: var(--fondo-piedra); }
+
+body.app input:focus,
+body.app select:focus,
+body.app textarea:focus {
+    border-color: var(--accent-duck);
+    box-shadow: 0 0 0 3px rgba(179, 71, 31, 0.12);
+    outline: none;
+}
+
+/* ---------- Pestañas y segmentados ---------- */
+
+body.app .pestanas button {
+    border-radius: 0;
+    border-bottom-width: 2px;
+    font-family: var(--fuente-texto);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+body.app .pestanas button:hover { background: none; color: var(--text-dark-contrast); }
+
+body.app .pestanas button[aria-selected="true"] {
+    border-bottom-color: var(--accent-duck);
+    color: var(--text-dark-contrast);
+}
+
+body.app .pestanas-fijas { background-color: var(--fondo-piedra); }
+
+.segmentado { border-radius: var(--radio); background-color: var(--hundido); }
+.segmentado button { border-radius: 4px; }
+.segmentado button[aria-pressed="true"] { color: var(--text-dark-contrast); box-shadow: 0 1px 2px rgba(34, 26, 21, 0.12); }
+
+/* ---------- Portal ---------- */
+
+body.app.portal #inicio .portal-cabecera {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+body.app .lista-actividad a:hover { background-color: var(--fila-hover); }
+
+body.app .tarjeta-incidencia-cabecera { font-family: var(--fuente-texto); }
+body.app .tarjeta-titulo { font-family: var(--fuente-texto); font-weight: 600; }
+body.app .tarjeta-codigo.codigo-ticket { margin-right: 6px; }
+body.app .tarjeta-meta { font-weight: 400; color: var(--text-muted); }
+.tarjeta-conmutador:hover { background-color: var(--fila-hover); }
+
+body.app .confirmacion-codigo {
+    font-family: var(--fuente-codigo);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-dark-contrast);
+}
+
+/* Seguimiento por pasos: barras finas */
+.seguimiento {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+    max-width: 420px;
+}
+
+.seguimiento .paso {
+    position: relative;
+    flex: 1;
+    padding-top: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.seguimiento .paso::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    border-radius: 2px;
+    background-color: var(--hundido);
+}
+
+.seguimiento .paso.hecho::before { background-color: var(--pino); }
+.seguimiento .paso.actual::before { background-color: var(--firma); }
+.seguimiento .paso.actual { color: var(--text-primary); font-weight: 600; }
+.seguimiento .paso.te-toca::before { background-color: var(--accent-duck); }
+.seguimiento .paso.te-toca { color: #7A2C11; font-weight: 700; }
+
+/* Conversación */
+body.app .lista-conversacion li { border-radius: 8px; background-color: var(--superficie); }
+body.app .lista-conversacion li.propio { border-color: #EBD9B8; background-color: #FBF3E3; }
+body.app .respuesta-soporte { border-left-color: var(--pino); background-color: #EEF4F0; }
+
+/* ---------- Ficha lateral ---------- */
+
+body.app dialog.modal-ficha { background-color: var(--superficie); }
+.ficha-lateral { background-color: var(--cabecera-tabla); }
+
+body.app .modal-ficha .modal-header h2 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+body.app .modal-ficha .modal-header p {
+    font-family: var(--fuente-texto);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+body.app .modal-ficha .modal-seccion h3 {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+body.app .modal-incidencia::backdrop { background-color: rgba(34, 26, 21, 0.45); }
+body.app .comentario.interno { background-color: #FBF6EC; border-color: #E5C793; }
+body.app .linea-tiempo { border-left-color: var(--linea-fuerte); }
+
+/* ---------- Informes ---------- */
+
+body.app .informe-cifra-valor {
+    font-family: var(--fuente-texto);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+/* Filas con muchos días de espera: marca fina en vez de franja rosa */
+body.app .fila-antigua td:first-child { box-shadow: inset 2px 0 0 #B3261E; }
+
+/* Portal: las incidencias forman una sola lista, sin bordes duplicados */
+body.app #lista-mis-incidencias { gap: 0; }
+
+body.app #lista-mis-incidencias .tarjeta-incidencia {
+    border: 0;
+    border-bottom: 1px solid var(--linea-suave);
+    border-radius: 0;
+}
+
+body.app #lista-mis-incidencias .tarjeta-incidencia:last-child { border-bottom: 0; }
+
+/* Inventario: código en monoespaciada y estado del equipo como el de las incidencias */
+body.app #tabla-equipos td:first-child {
+    font-family: var(--fuente-codigo);
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+body.app .estado-equipo {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+body.app .estado-equipo::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background-color: var(--punto, #8A7B6B);
+}
+
+body.app .equipo-en-uso        { --punto: #2D6A57; }
+body.app .equipo-en-almacen    { --punto: #8A7B6B; }
+body.app .equipo-en-reparacion { --punto: #D08C2E; }
+body.app .equipo-retirado      { --punto: #B8A48F; color: var(--text-muted); }

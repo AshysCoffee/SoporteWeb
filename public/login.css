@@ -1,26 +1,49 @@
 /* Paleta: mismos valores que el :root de styles.css (login no carga styles.css) */
 :root {
-    --bg-surface: #FFFFFF;
-    --bg-cream-light: #F4F7F5;     /* Gris verdoso casi blanco */
-    --bg-cream-warm: #E6EFE9;      /* Cabecera suave */
-    --accent-duck: #0F766E;        /* Verde azulado / Teal serio y luminoso */
-    --accent-duck-border: #115E59;
-    --text-primary: #1E293B;
-    --text-dark-contrast: #0F172A;
-    --text-secondary: #475569;
-    --text-muted: #64748B;
-    --border-subtle: #CBD5E1;
+    --bg-surface: #FFFCF7;         /* Papel */
+    --bg-cream-light: #F6EFE4;     /* Papel de fondo */
+    --bg-cream-warm: #EFE5D6;      /* Papel más hondo */
+    --accent-duck: #B3471F;        /* Terracota (blanco encima: 5,5:1) */
+    --accent-duck-border: #8E3415; /* Terracota oscura (blanco encima: 7,9:1) */
+    --text-primary: #2B211A;       /* Tinta café (13,8:1) */
+    --text-dark-contrast: #1D1611;
+    --text-secondary: #5C4B3E;
+    --text-muted: #6E5C4D;         /* 5,6:1 sobre el papel */
+    --border-subtle: #D3C2AB;
+    --borde-campo: #958068;        /* Borde de campos: 3,7:1, visible */
 
-    /* Derivados de la paleta */
-    --text-on-accent: #FFFFFF;     /* Texto sobre el teal (contraste 5,5:1) */
-    --accent-soft: #D5ECE8;        /* Fondos suaves con el tono del acento */
-    --neutral-soft: #F1F5F9;       /* Fondos grises neutros */
+    --text-on-accent: #FFFFFF;
+    --accent-soft: #F7DDCD;
+    --neutral-soft: #F3ECE2;
+    --calendula: #F3B23C;
+    --calendula-suave: #FCEBC7;
+    --espresso: #2A1F19;
+
+    --fuente-titulos: "Fraunces", Georgia, serif;
+    --fuente-texto: "Atkinson Hyperlegible Next", "Segoe UI", sans-serif;
+    --fuente-codigo: "Atkinson Hyperlegible Mono", Consolas, monospace;
 }
 
 @font-face {
-    font-family: "Nunito";
-    src: url("assets/fonts/Nunito.ttf") format("truetype");
-    font-weight: 200 1000;
+    font-family: "Fraunces";
+    src: url("assets/fonts/Fraunces.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Atkinson Hyperlegible Next";
+    src: url("assets/fonts/AtkinsonHyperlegibleNext.ttf") format("truetype");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Atkinson Hyperlegible Mono";
+    src: url("assets/fonts/AtkinsonHyperlegibleMono.ttf") format("truetype");
+    font-weight: 200 800;
     font-style: normal;
     font-display: swap;
 }
@@ -33,13 +56,14 @@
 
 body {
     min-height: 100vh;
-    font-family: "Nunito", "Segoe UI", system-ui, Arial, sans-serif;
-    background-color: var(--bg-cream-light);
+    font-family: var(--fuente-texto);
+    font-size: 15px;
     color: var(--text-primary);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 40px 20px;
+    background-color: #F5F1EA;
 }
 
 button,
@@ -51,147 +75,151 @@ textarea {
 
 .login-contenedor {
     width: 100%;
-    max-width: 440px;
+    max-width: 420px;
 }
 
 .login-tarjeta {
-    background-color: #FFFFFF;
-    padding: 40px;
-    border-radius: 18px;
-    border: 1px solid var(--border-subtle);
-    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+    padding: 32px 36px 28px;
+    border: 1px solid #E3D9CA;
+    border-top: 3px solid #E3A03A;      /* Firma de la marca */
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    box-shadow: 0 1px 2px rgba(34, 26, 21, 0.05);
 }
 
 .login-marca {
-    text-align: center;
-    margin-bottom: 35px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 12px;
+    padding-bottom: 22px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #E3D9CA;
+}
+
+.login-marca img {
+    grid-row: span 2;
+    width: 36px;
+    height: 36px;
 }
 
 .login-marca h1 {
-    font-size: 25px;
-    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
 }
 
 .login-marca p {
     color: var(--text-muted);
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .login-intro {
-    margin-bottom: 25px;
+    margin-bottom: 22px;
 }
 
 .login-intro h2 {
-    font-size: 23px;
-    margin-bottom: 8px;
+    font-family: var(--fuente-titulos);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    margin-bottom: 6px;
 }
 
 .login-intro p {
     color: var(--text-muted);
+    font-size: 14px;
     line-height: 1.5;
 }
 
 .login-campo {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 .login-campo label {
     display: block;
+    font-size: 14px;
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .login-campo input {
     width: 100%;
-    padding: 13px;
-    border: 1px solid var(--border-subtle);
-    border-radius: 9px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--borde-campo);
+    border-radius: 6px;
     font-size: 15px;
     background-color: #FFFFFF;
     color: var(--text-primary);
 }
 
-.login-campo input:focus-visible {
-    outline: 3px solid rgba(15, 118, 110, 0.45);
-    border-color: var(--accent-duck-border);
+.login-campo input::placeholder { color: var(--text-muted); }
+
+.login-campo input:focus {
+    outline: none;
+    border-color: var(--accent-duck);
+    box-shadow: 0 0 0 3px rgba(179, 71, 31, 0.14);
 }
 
 .login-tarjeta button {
     width: 100%;
-    padding: 14px;
+    height: 40px;
     background-color: var(--accent-duck);
     color: var(--text-on-accent);
-    border: none;
-    border-radius: 9px;
-    font-size: 16px;
-    font-weight: bold;
+    border: 1px solid var(--accent-duck);
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s ease;
 }
 
 .login-tarjeta button:hover {
-    background-color: var(--accent-duck-border);
+    background-color: #9A3B18;
+    border-color: #9A3B18;
 }
 
 .login-tarjeta button:focus-visible,
-.login-volver:focus-visible {
-    outline: 3px solid var(--text-muted);
-    outline-offset: 3px;
+.login-volver:focus-visible,
+.login-demo summary:focus-visible {
+    outline: 2px solid var(--accent-duck);
+    outline-offset: 2px;
 }
 
 #mensaje-login,
 #mensaje-cambio {
-    min-height: 22px;
-    margin-bottom: 12px;
+    min-height: 20px;
+    margin-bottom: 10px;
     color: #B3261E;
     font-size: 14px;
+    font-weight: 600;
 }
 
 .login-volver {
     display: block;
     text-align: center;
-    margin-top: 25px;
-    color: var(--text-muted);
-    text-decoration: none;
+    margin-top: 20px;
+    color: var(--text-secondary);
     font-size: 14px;
+    text-underline-offset: 3px;
 }
 
-.login-volver:hover {
-    text-decoration: underline;
-}
-
-@media (max-width: 480px) {
-    .login-tarjeta {
-        padding: 28px 22px;
-    }
-
-    .login-marca h1 {
-        font-size: 21px;
-    }
-}
-
-.login-marca img {
-    display: block;
-    margin: 0 auto 12px;
-}
+.login-volver:hover { color: var(--accent-duck); }
 
 .login-demo {
-    margin-top: 22px;
-    padding: 12px 14px;
-    background-color: var(--bg-cream-light);
-    border: 1px solid var(--border-subtle);
-    border-radius: 9px;
+    margin-top: 20px;
+    padding: 10px 12px;
+    background-color: #F5F1EA;
+    border: 1px solid #E3D9CA;
+    border-radius: 6px;
     font-size: 13px;
 }
 
 .login-demo summary {
     cursor: pointer;
     font-weight: 600;
-}
-
-.login-demo summary:focus-visible {
-    outline: 3px solid var(--text-muted);
-    outline-offset: 2px;
 }
 
 .login-demo p,
@@ -211,4 +239,15 @@ textarea {
 .login-demo li {
     margin-bottom: 6px;
     overflow-wrap: anywhere;
+}
+
+.login-demo code {
+    font-family: var(--fuente-codigo);
+    font-size: 12px;
+}
+
+@media (max-width: 480px) {
+    .login-tarjeta {
+        padding: 26px 22px;
+    }
 }

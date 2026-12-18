@@ -74,7 +74,7 @@ function pintarTabla() {
 
     tablaTecnico.innerHTML = filtradas.map(i =>
         "<tr>" +
-        "<td>" + escaparHTML(i.codigo) + "</td>" +
+        "<td><span class=\"codigo-ticket\">" + escaparHTML(i.codigo) + "</span></td>" +
         "<td>" + escaparHTML(i.titulo) + "</td>" +
         "<td>" + escaparHTML(nombreAreaDatos(i.area)) + "</td>" +
         "<td>" + badgePrioridad(i.prioridad) + "</td>" +

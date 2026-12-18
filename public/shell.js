@@ -159,7 +159,7 @@ function fechaRelativa(iso) {
     marca.className = "app-marca";
     marca.href = esSolicitante ? "index.html#inicio" : paginaInicio(usuario);
     marca.innerHTML = '<img src="assets/images/logo.svg" alt="" width="32" height="32">' +
-        '<span><strong>Pompom</strong><small>Soporte técnico</small></span>';
+        '<span><strong>Pompom Soporte</strong><small>Centro de servicio TIC</small></span>';
     lateral.appendChild(marca);
 
     if (esSolicitante) {
