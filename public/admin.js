@@ -624,6 +624,14 @@ document.getElementById("nuevo-aviso").addEventListener(
     "click",
     function () {
         formularioAviso.reset();
+        // Solo equipos del inventario que siguen en servicio
+        const selectorEquipo = document.getElementById("aviso-equipo");
+        selectorEquipo.replaceChildren(new Option("Ninguno", ""));
+        obtenerEquipos()
+            .filter(e => e.estado !== "Retirado")
+            .sort((a, b) => a.codigo.localeCompare(b.codigo, "es", { numeric: true }))
+            .forEach(e => selectorEquipo.appendChild(
+                new Option(e.codigo + " · " + e.tipo + " " + e.marca + " " + e.modelo, e.codigo)));
         mostrarMensajeAviso("");
         modalAviso.showModal();
     }
@@ -643,7 +651,7 @@ formularioAviso.addEventListener("submit", function (event) {
     const proveedor = document.getElementById("aviso-proveedor").value.trim();
     const contacto = document.getElementById("aviso-contacto").value.trim();
     const prioridad = document.getElementById("aviso-prioridad").value;
-    const equipo = document.getElementById("aviso-equipo").value.trim();
+    const equipoElegido = validarEquipoIncidencia(document.getElementById("aviso-equipo").value);
     const titulo = document.getElementById("aviso-titulo").value.trim();
     const descripcion = document.getElementById("aviso-descripcion").value.trim();
 
@@ -651,6 +659,12 @@ formularioAviso.addEventListener("submit", function (event) {
         mostrarMensajeAviso("Completa todos los campos obligatorios.");
         return;
     }
+
+    if (!equipoElegido.ok) {
+        mostrarMensajeAviso(equipoElegido.error);
+        return;
+    }
+    const equipo = equipoElegido.codigo;
 
     const incidencias = obtenerIncidencias();
     const ahora = new Date().toISOString();
@@ -845,12 +859,22 @@ function leerDatosTecnico() {
     };
 }
 
+// Equipos del inventario asignados a la persona (solo informativo)
+function pintarEquiposUsuario(usuarioId) {
+    const equipos = usuarioId === null ? [] : equiposDeUsuario(usuarioId);
+    document.getElementById("usuario-equipos").textContent = equipos.length
+        ? equipos.map(e => e.codigo + " (" + e.tipo + ")").join(", ")
+        : "Ninguno";
+}
+
 // id = null para crear; un número para editar
 function abrirModalUsuario(id) {
 
     formularioUsuario.reset();
     mostrarMensajeUsuario("");
     rellenarDatosTecnico(null);
+    rellenarSelectorSedes(document.getElementById("usuario-sede"), "Selecciona una sede", "");
+    pintarEquiposUsuario(null);
 
     const campoPassword = document.getElementById("usuario-password");
     const ayuda = document.getElementById("ayuda-password");
@@ -879,9 +903,9 @@ function abrirModalUsuario(id) {
         document.getElementById("usuario-email").value = usuario.email_empresa;
         document.getElementById("usuario-telefono").value = usuario.telefono_empresa;
         document.getElementById("usuario-empresa").value = usuario.empresa;
-        document.getElementById("usuario-sede").value = usuario.sede;
+        rellenarSelectorSedes(document.getElementById("usuario-sede"), "Selecciona una sede", usuario.sede);
         document.getElementById("usuario-seccion").value = usuario.seccion;
-        document.getElementById("usuario-equipo").value = usuario.equipo_codigo || "";
+        pintarEquiposUsuario(usuario.id);
         document.getElementById("usuario-rol").value = usuario.rol;
         rellenarDatosTecnico(usuario);
 
@@ -972,9 +996,8 @@ formularioUsuario.addEventListener("submit", function (event) {
         email_empresa: document.getElementById("usuario-email").value.trim(),
         telefono_empresa: document.getElementById("usuario-telefono").value.trim(),
         empresa: document.getElementById("usuario-empresa").value.trim(),
-        sede: document.getElementById("usuario-sede").value.trim(),
+        sede: document.getElementById("usuario-sede").value,
         seccion: document.getElementById("usuario-seccion").value.trim(),
-        equipo_codigo: document.getElementById("usuario-equipo").value.trim(),
         rol: document.getElementById("usuario-rol").value
     };
 
@@ -992,6 +1015,15 @@ formularioUsuario.addEventListener("submit", function (event) {
 
     if (correoRepetido) {
         mostrarMensajeUsuario("Ya existe un usuario con ese correo.");
+        return;
+    }
+
+    // La sede sale del catálogo (se admite la que ya tenía la persona)
+    const sedeAnterior = idEdicion !== null
+        ? (usuarios.find(item => item.id === idEdicion) || {}).sede
+        : null;
+    if (!datos.sede || (!sedeValida(datos.sede) && datos.sede !== sedeAnterior)) {
+        mostrarMensajeUsuario("Elige una sede de la lista.");
         return;
     }
 
@@ -1129,6 +1161,7 @@ document.getElementById("confirmar-restaurar").addEventListener(
             guardarComentarios(Array.isArray(datos.comentarios) ? datos.comentarios : []);
             guardarHistorial(Array.isArray(datos.historial) ? datos.historial : []);
             guardarEquipos(Array.isArray(datos.equipos) ? datos.equipos : []);
+            localStorage.setItem(CLAVE_SEDES, JSON.stringify(Array.isArray(datos.sedes) ? datos.sedes : []));
             localStorage.setItem(CLAVE_VERSION_DEMO, VERSION_DATOS_DEMO);
 
         } catch (error) {
@@ -1154,8 +1187,8 @@ document.getElementById("confirmar-restaurar").addEventListener(
             modalIncidencia.close();
         }
         mostrarIncidencias();
-        mostrarEquipos();
         mostrarUsuarios();
+        mostrarSedes(); // sedes.js
     }
 );
 
@@ -1229,6 +1262,39 @@ document.getElementById("sla-por-defecto").addEventListener("click", function ()
     pintarFormularioSLA(SLA_POR_DEFECTO);
     mostrarMensajeSLA("Valores por defecto cargados. Pulsa «Guardar plazos» para aplicarlos.", "");
 });
+
+
+// ==========================================
+// PESTAÑAS DEL PANEL
+// Cada pestaña tiene su dirección (admin.html#usuarios, #sedes...) para
+// volver a ella al recargar o enlazarla desde otra pantalla.
+// ==========================================
+
+const PESTANAS_ADMIN = {
+    solicitudes: "seccion-solicitudes",
+    usuarios: "seccion-usuarios",
+    sedes: "seccion-sedes",
+    sla: "seccion-sla"
+};
+const barraPestanas = document.querySelector(".barra-pestanas");
+
+function pestanaDesdeDireccion() {
+    return PESTANAS_ADMIN[window.location.hash.slice(1)] || PESTANAS_ADMIN.solicitudes;
+}
+
+let inicioPestanas = true;
+const seleccionarPestanaAdmin = activarPestanas(document.getElementById("pestanas-admin"), function (panel) {
+    if (inicioPestanas) return;
+    const clave = Object.keys(PESTANAS_ADMIN).find(k => PESTANAS_ADMIN[k] === panel);
+    history.replaceState(null, "", "#" + clave);
+    // Si se había bajado, se vuelve al principio de la sección
+    const limite = barraPestanas.getBoundingClientRect().top + window.scrollY;
+    if (window.scrollY > limite) window.scrollTo({ top: limite });
+});
+seleccionarPestanaAdmin(pestanaDesdeDireccion());
+inicioPestanas = false;
+
+window.addEventListener("hashchange", () => seleccionarPestanaAdmin(pestanaDesdeDireccion()));
 
 
 // ==========================================

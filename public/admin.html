@@ -30,6 +30,7 @@
 
         <nav>
             <a href="responsable.html">Panel de soporte</a>
+            <a href="inventario.html">Inventario</a>
             <button type="button" id="cerrar-sesion">Cerrar sesión</button>
         </nav>
     </header>
@@ -44,6 +45,22 @@
             </button>
         </section>
 
+        <!-- Navegación por secciones: la barra queda fija arriba al desplazarse -->
+        <div class="barra-pestanas pestanas-fijas">
+            <div class="pestanas" id="pestanas-admin" role="tablist" aria-label="Secciones de administración">
+                <button type="button" role="tab" id="pestana-solicitudes" data-panel="seccion-solicitudes"
+                    aria-controls="seccion-solicitudes">Solicitudes</button>
+                <button type="button" role="tab" id="pestana-usuarios" data-panel="seccion-usuarios"
+                    aria-controls="seccion-usuarios">Usuarios</button>
+                <button type="button" role="tab" id="pestana-sedes" data-panel="seccion-sedes"
+                    aria-controls="seccion-sedes">Sedes</button>
+                <button type="button" role="tab" id="pestana-sla" data-panel="seccion-sla"
+                    aria-controls="seccion-sla">Plazos (SLA)</button>
+            </div>
+            <a href="inventario.html" class="pestana-enlace">Inventario de equipos</a>
+        </div>
+
+        <div id="seccion-solicitudes" role="tabpanel" aria-labelledby="pestana-solicitudes">
 
         <section aria-label="Resumen. Pulsa una tarjeta para ver esas incidencias en la tabla." id="resumen-tarjetas" class="admin-resumen">
 
@@ -165,62 +182,68 @@
 
         </section>
 
-        <section class="admin-listado" id="seccion-inventario">
+        </div>
+
+
+        <section class="admin-listado" id="seccion-usuarios" role="tabpanel" aria-labelledby="pestana-usuarios">
 
             <div class="admin-cabecera-seccion">
-                <h2>Inventario de equipos</h2>
-                <div class="fila-acciones">
-                    <button type="button" id="exportar-equipos" class="btn-secundario">
-                        Exportar CSV
-                    </button>
-                    <button type="button" id="nuevo-equipo" class="btn-principal">
-                        Nuevo equipo
-                    </button>
-                </div>
+                <h2>Usuarios</h2>
+                <button type="button" id="nuevo-usuario" class="btn-principal">
+                    Nuevo usuario
+                </button>
             </div>
 
             <div class="tabla-contenedor">
-
-                <div class="admin-filtros">
-                    <div class="filtro-buscador">
-                        <input type="text" id="buscar-equipo" aria-label="Buscar equipos"
-                            placeholder="Buscar por código, modelo, n.º de serie, IP o usuario...">
-                    </div>
-                    <div class="filtro-estado">
-                        <select id="filtro-tipo-equipo" aria-label="Filtrar por tipo de equipo">
-                            <option value="Todos">Todos los tipos</option>
-                        </select>
-                    </div>
-                    <div class="filtro-area">
-                        <select id="filtro-estado-equipo" aria-label="Filtrar por estado del equipo">
-                            <option value="Activos">En servicio (sin retirados)</option>
-                            <option value="Todos">Todos los estados</option>
-                        </select>
-                    </div>
-                </div>
-
                 <table>
                     <thead>
                         <tr>
-                            <th scope="col">Código</th>
-                            <th scope="col">Tipo</th>
-                            <th scope="col">Marca y modelo</th>
-                            <th scope="col">Asignado a</th>
-                            <th scope="col">Sede</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Correo</th>
+                            <th scope="col">Rol</th>
+                            <th scope="col">Sede / sección</th>
                             <th scope="col">Estado</th>
-                            <th scope="col">Incidencias</th>
                             <th scope="col">Acciones</th>
                         </tr>
                     </thead>
-                    <tbody id="tabla-equipos"></tbody>
+                    <tbody id="tabla-usuarios"></tbody>
                 </table>
             </div>
 
-            <p id="mensaje-sin-equipos" class="texto-vacio">No hay equipos con estos filtros.</p>
+        </section>
+
+        <section class="admin-listado" id="seccion-sedes" role="tabpanel" aria-labelledby="pestana-sedes">
+
+            <div class="admin-cabecera-seccion">
+                <h2>Sedes</h2>
+                <button type="button" id="nueva-sede" class="btn-principal">Nueva sede</button>
+            </div>
+
+            <p class="texto-suave">
+                Las sedes no se borran: se desactivan. Una sede desactivada deja de ofrecerse al crear usuarios o
+                equipos, pero quien ya la tiene la conserva. Al renombrar una sede se actualizan sus usuarios y equipos.
+            </p>
+
+            <p id="mensaje-sedes" class="mensaje-seccion" role="status" aria-live="polite"></p>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Sede</th>
+                            <th scope="col">Usuarios</th>
+                            <th scope="col">Equipos</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-sedes"></tbody>
+                </table>
+            </div>
 
         </section>
 
-        <section class="admin-listado" id="seccion-sla">
+        <section class="admin-listado" id="seccion-sla" role="tabpanel" aria-labelledby="pestana-sla">
 
             <div class="admin-cabecera-seccion">
                 <h2>Plazos de servicio (SLA)</h2>
@@ -252,33 +275,6 @@
                     <button type="submit" class="btn-principal">Guardar plazos</button>
                 </div>
             </form>
-
-        </section>
-
-        <section class="admin-listado" id="seccion-usuarios">
-
-            <div class="admin-cabecera-seccion">
-                <h2>Usuarios</h2>
-                <button type="button" id="nuevo-usuario" class="btn-principal">
-                    Nuevo usuario
-                </button>
-            </div>
-
-            <div class="tabla-contenedor">
-                <table>
-                    <thead>
-                        <tr>
-                            <th scope="col">Nombre</th>
-                            <th scope="col">Correo</th>
-                            <th scope="col">Rol</th>
-                            <th scope="col">Sede / sección</th>
-                            <th scope="col">Estado</th>
-                            <th scope="col">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabla-usuarios"></tbody>
-                </table>
-            </div>
 
         </section>
 
@@ -508,7 +504,7 @@
 
                     <div class="form-group">
                         <label for="usuario-sede">Sede</label>
-                        <input type="text" id="usuario-sede" required>
+                        <select id="usuario-sede" required></select>
                     </div>
 
                     <div class="form-group">
@@ -517,9 +513,9 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="usuario-equipo">Código de equipo (opcional)</label>
-                        <input type="text" id="usuario-equipo" placeholder="Ej. PC-025" list="lista-equipos">
-                        <datalist id="lista-equipos"></datalist>
+                        <span class="modal-etiqueta">Equipos asignados</span>
+                        <p id="usuario-equipos" class="texto-suave">—</p>
+                        <small>Se asignan desde el <a href="inventario.html">inventario</a>.</small>
                     </div>
 
                     <div class="form-group">
@@ -600,110 +596,30 @@
         </div>
     </dialog>
 
-    <dialog id="modal-inventario" class="modal-incidencia" aria-labelledby="modal-equipo-titulo">
+
+    <dialog id="modal-sede" class="modal-incidencia modal-pequeno" aria-labelledby="modal-sede-titulo">
         <div class="modal-contenido">
 
             <div class="modal-header">
                 <div>
-                    <h2 id="modal-equipo-titulo">Nuevo equipo</h2>
-                    <p>Los equipos no se borran: para darlos de baja, cambia su estado a «Retirado».</p>
+                    <h2 id="modal-sede-titulo">Nueva sede</h2>
+                    <p id="modal-sede-ayuda">La sede quedará activa y disponible para usuarios y equipos.</p>
                 </div>
-                <button type="button" id="cerrar-modal-equipo" class="btn-cerrar-modal"
+                <button type="button" id="cerrar-modal-sede" class="btn-cerrar-modal"
                     aria-label="Cerrar ventana">&times;</button>
             </div>
 
-            <form id="form-equipo">
-                <div class="form-usuario-grid">
-
-                    <div class="form-group">
-                        <label for="equipo-codigo">Código de inventario</label>
-                        <input type="text" id="equipo-codigo" required maxlength="20" placeholder="Ej. PC-060"
-                            aria-describedby="ayuda-equipo-codigo">
-                        <small id="ayuda-equipo-codigo">Letras, números y guiones. No se puede cambiar después.</small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-tipo">Tipo</label>
-                        <select id="equipo-tipo" required></select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-marca">Marca</label>
-                        <input type="text" id="equipo-marca" required maxlength="60">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-modelo">Modelo</label>
-                        <input type="text" id="equipo-modelo" required maxlength="80">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-serie">Número de serie</label>
-                        <input type="text" id="equipo-serie" maxlength="60">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-estado">Estado</label>
-                        <select id="equipo-estado" required></select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-so">Sistema operativo</label>
-                        <input type="text" id="equipo-so" maxlength="60" placeholder="Ej. Windows 11 Pro">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-procesador">Procesador</label>
-                        <input type="text" id="equipo-procesador" maxlength="80">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-ram">RAM (GB)</label>
-                        <input type="number" id="equipo-ram" min="1" max="4096" step="1">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-almacenamiento">Almacenamiento</label>
-                        <input type="text" id="equipo-almacenamiento" maxlength="60" placeholder="Ej. 512 GB SSD">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-ip">Dirección IP (si tiene)</label>
-                        <input type="text" id="equipo-ip" maxlength="15" placeholder="Ej. 10.10.1.25">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-adquisicion">Fecha de adquisición</label>
-                        <input type="date" id="equipo-adquisicion">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-usuario">Asignado a</label>
-                        <select id="equipo-usuario"></select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="equipo-sede">Sede</label>
-                        <input type="text" id="equipo-sede" maxlength="60">
-                    </div>
-
-                    <div class="form-group ancho-completo">
-                        <label for="equipo-notas">Notas</label>
-                        <textarea id="equipo-notas" rows="2" maxlength="500"></textarea>
-                    </div>
-
+            <form id="form-sede">
+                <div class="form-group">
+                    <label for="sede-nombre">Nombre de la sede</label>
+                    <input type="text" id="sede-nombre" required maxlength="60" autocomplete="off"
+                        placeholder="Ej. Zaragoza">
                 </div>
-
                 <div class="form-usuario-acciones">
-                    <p id="mensaje-equipo" role="alert" aria-live="polite"></p>
-                    <button type="submit" class="btn-principal">Guardar equipo</button>
+                    <p id="mensaje-sede" role="alert" aria-live="polite"></p>
+                    <button type="submit" class="btn-principal">Guardar sede</button>
                 </div>
             </form>
-
-            <section class="modal-seccion" id="equipo-historial-seccion">
-                <h3>Historial de incidencias del equipo</h3>
-                <div id="equipo-historial"></div>
-            </section>
 
         </div>
     </dialog>
@@ -746,8 +662,9 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="aviso-equipo">Sistema o equipo afectado (opcional)</label>
-                        <input type="text" id="aviso-equipo">
+                        <label for="aviso-equipo">Equipo afectado del inventario (opcional)</label>
+                        <select id="aviso-equipo" aria-describedby="ayuda-aviso-equipo"></select>
+                        <small id="ayuda-aviso-equipo">Si es un servicio externo, descríbelo en el aviso.</small>
                     </div>
 
                     <div class="form-group ancho-completo">
@@ -800,7 +717,7 @@
     </dialog>
 
     <script src="admin.js"></script>
-    <script src="inventario.js"></script>
+    <script src="sedes.js"></script>
 
 </body>
 

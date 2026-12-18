@@ -25,6 +25,7 @@
         </div>
 
         <nav>
+            <a href="inventario.html">Inventario</a>
             <button type="button" id="cerrar-sesion">Cerrar sesión</button>
         </nav>
     </header>
@@ -158,6 +159,23 @@
             <section class="modal-seccion">
                 <h3>Solicitante</h3>
                 <div id="mt-solicitante"></div>
+            </section>
+
+            <section class="modal-seccion" id="mt-seccion-equipo">
+                <h3>Equipo afectado</h3>
+                <div class="form-bloque">
+                    <label for="mt-equipo">Equipo del inventario</label>
+                    <div class="fila-acciones">
+                        <select id="mt-equipo"></select>
+                        <button type="button" id="mt-guardar-equipo" class="btn-secundario">Guardar equipo</button>
+                    </div>
+                    <p class="texto-suave">
+                        <a id="mt-ficha-equipo" href="inventario.html" target="_blank" rel="noopener">Ver la ficha del equipo</a>
+                        <span id="mt-separador-equipo"> · </span>
+                        ¿No está en la lista? <a href="inventario.html?nuevo=1" target="_blank" rel="noopener">Dalo de alta en el inventario</a>
+                        y vuelve aquí: la lista se actualiza sola.
+                    </p>
+                </div>
             </section>
 
             <section class="modal-seccion">

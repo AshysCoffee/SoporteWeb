@@ -71,7 +71,6 @@ function asegurarAdminInicial() {
         empresa: "Pompom",
         sede: "",
         seccion: "",
-        equipo_codigo: "",
         rol: "admin",
         activo: true,
         password_provisional: "Pompom2026!",
@@ -89,7 +88,7 @@ let promesaInicializacionDemo = null;
 
 // Versión de los datos de demostración. Si cambia (por ejemplo al añadir
 // técnicos o nuevos estados), los datos guardados se sustituyen por los nuevos.
-const VERSION_DATOS_DEMO = "3";
+const VERSION_DATOS_DEMO = "5";
 const CLAVE_VERSION_DEMO = "pompom_version_datos";
 
 function inicializarDatosDemo() {
@@ -126,6 +125,9 @@ function inicializarDatosDemo() {
                 ));
                 localStorage.setItem("pompom_equipos", JSON.stringify(
                     Array.isArray(datos.equipos) ? datos.equipos : []
+                ));
+                localStorage.setItem("pompom_sedes", JSON.stringify(
+                    Array.isArray(datos.sedes) ? datos.sedes : []
                 ));
                 localStorage.setItem(CLAVE_VERSION_DEMO, VERSION_DATOS_DEMO);
                 return;

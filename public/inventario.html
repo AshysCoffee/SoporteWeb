@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Inventario de equipos | Soporte Técnico Pompom</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="equipo.css">
+    <script src="usuarios.js"></script>
+    <script src="auth-guard.js" data-roles="admin,responsable,tecnico"></script>
+    <script src="datos.js"></script>
+    <script src="equipo-ui.js"></script>
+</head>
+
+<body>
+
+    <div class="banda-demo" role="note">
+        Versión de demostración · datos ficticios guardados solo en este navegador
+    </div>
+
+    <header>
+        <div class="logo">
+            <h1>Soporte Técnico Pompom</h1>
+            <p>Inventario de equipos</p>
+        </div>
+
+        <nav>
+            <a href="index.html" id="enlace-panel">Mi panel</a>
+            <button type="button" id="cerrar-sesion">Cerrar sesión</button>
+        </nav>
+    </header>
+
+    <main class="admin-container">
+
+        <section class="admin-intro">
+            <h2>Inventario de equipos</h2>
+            <p id="intro-inventario">Consulta, da de alta y actualiza los equipos de la empresa, los móviles personales con acceso y los equipos de clientes.</p>
+        </section>
+
+        <section aria-label="Resumen. Pulsa una tarjeta para ver esos equipos en la tabla." id="resumen-equipos"
+            class="admin-resumen resumen-en-linea">
+            <button type="button" aria-pressed="false" data-filtro="servicio" class="resumen-card resumen-total">
+                <span class="resumen-titulo">En servicio</span>
+                <span class="resumen-valor" id="kpi-servicio">0</span>
+                <span class="resumen-nota">todos menos los retirados</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="En uso" class="resumen-card resumen-resuelta">
+                <span class="resumen-titulo">En uso</span>
+                <span class="resumen-valor" id="kpi-en-uso">0</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="En almacén" class="resumen-card resumen-neutro">
+                <span class="resumen-titulo">En almacén</span>
+                <span class="resumen-valor" id="kpi-almacen">0</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="En reparación" class="resumen-card resumen-pendiente">
+                <span class="resumen-titulo">En reparación</span>
+                <span class="resumen-valor" id="kpi-reparacion">0</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="abiertas" class="resumen-card resumen-alerta">
+                <span class="resumen-titulo">Con incidencias abiertas</span>
+                <span class="resumen-valor" id="kpi-abiertas">0</span>
+            </button>
+            <button type="button" aria-pressed="false" data-filtro="Retirado" class="resumen-card resumen-proceso">
+                <span class="resumen-titulo">Retirados</span>
+                <span class="resumen-valor" id="kpi-retirados">0</span>
+            </button>
+        </section>
+
+        <section class="admin-listado" id="seccion-inventario">
+
+            <div class="admin-cabecera-seccion">
+                <h2>Equipos</h2>
+                <div class="fila-acciones">
+                    <button type="button" id="exportar-equipos" class="btn-secundario">
+                        Exportar CSV
+                    </button>
+                    <button type="button" id="nuevo-equipo" class="btn-principal">
+                        Nuevo equipo
+                    </button>
+                </div>
+            </div>
+
+            <div class="tabla-contenedor">
+
+                <div class="admin-filtros filtros-inventario">
+                    <div class="filtro-buscador">
+                        <input type="text" id="buscar-equipo" aria-label="Buscar equipos"
+                            placeholder="Buscar por código, modelo, n.º de serie, IP o usuario...">
+                    </div>
+                    <select id="filtro-tipo-equipo" aria-label="Filtrar por tipo de equipo">
+                        <option value="Todos">Todos los tipos</option>
+                    </select>
+                    <select id="filtro-estado-equipo" aria-label="Filtrar por estado del equipo">
+                        <option value="Activos">En servicio (sin retirados)</option>
+                        <option value="Todos">Todos los estados</option>
+                    </select>
+                    <select id="filtro-propiedad-equipo" aria-label="Filtrar por propiedad">
+                        <option value="Todas">Toda propiedad</option>
+                    </select>
+                    <select id="filtro-sede-equipo" aria-label="Filtrar por sede"></select>
+                    <select id="filtro-asignacion-equipo" aria-label="Filtrar por asignación">
+                        <option value="Todos">Asignados y sin asignar</option>
+                        <option value="asignados">Asignados a alguien</option>
+                        <option value="sin-asignar">Sin asignar</option>
+                    </select>
+                    <select id="filtro-incidencias-equipo" aria-label="Filtrar por incidencias">
+                        <option value="Todos">Con o sin incidencias</option>
+                        <option value="abiertas">Con incidencias abiertas</option>
+                    </select>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Código</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Marca y modelo</th>
+                            <th scope="col">Propiedad</th>
+                            <th scope="col">Asignado a</th>
+                            <th scope="col">Sede</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Incidencias</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-equipos"></tbody>
+                </table>
+            </div>
+
+            <p id="mensaje-sin-equipos" class="texto-vacio">No hay equipos con estos filtros.</p>
+
+        </section>
+
+    </main>
+
+    <dialog id="modal-inventario" class="modal-incidencia" aria-labelledby="modal-equipo-titulo">
+        <div class="modal-contenido">
+
+            <div class="modal-header">
+                <div>
+                    <h2 id="modal-equipo-titulo">Nuevo equipo</h2>
+                    <p>Los equipos no se borran: para darlos de baja, cambia su estado a «Retirado».</p>
+                </div>
+                <button type="button" id="cerrar-modal-equipo" class="btn-cerrar-modal"
+                    aria-label="Cerrar ventana">&times;</button>
+            </div>
+
+            <p id="aviso-permiso-equipo" class="aviso-permiso" hidden></p>
+
+            <form id="form-equipo">
+                <fieldset id="campos-equipo" class="sin-borde">
+                <div class="form-usuario-grid">
+
+                    <div class="form-group">
+                        <label for="equipo-codigo">Código de inventario</label>
+                        <input type="text" id="equipo-codigo" required maxlength="20" placeholder="Ej. PC-060"
+                            aria-describedby="ayuda-equipo-codigo">
+                        <small id="ayuda-equipo-codigo">Letras, números y guiones. No se puede cambiar después.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-tipo">Tipo</label>
+                        <select id="equipo-tipo" required></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-propiedad">Propiedad</label>
+                        <select id="equipo-propiedad" required aria-describedby="ayuda-equipo-propiedad"></select>
+                        <small id="ayuda-equipo-propiedad">Personal: móvil propio con acceso a la empresa. Cliente: equipo de una empresa cliente.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-marca">Marca</label>
+                        <input type="text" id="equipo-marca" required maxlength="60">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-modelo">Modelo</label>
+                        <input type="text" id="equipo-modelo" required maxlength="80">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-serie">Número de serie</label>
+                        <input type="text" id="equipo-serie" maxlength="60">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-estado">Estado</label>
+                        <select id="equipo-estado" required></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-so">Sistema operativo</label>
+                        <input type="text" id="equipo-so" maxlength="60" placeholder="Ej. Windows 11 Pro">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-procesador">Procesador</label>
+                        <input type="text" id="equipo-procesador" maxlength="80">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-ram">RAM (GB)</label>
+                        <input type="number" id="equipo-ram" min="1" max="4096" step="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-almacenamiento">Almacenamiento</label>
+                        <input type="text" id="equipo-almacenamiento" maxlength="60" placeholder="Ej. 512 GB SSD">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-ip">Dirección IP (si tiene)</label>
+                        <input type="text" id="equipo-ip" maxlength="15" placeholder="Ej. 10.10.1.25">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-adquisicion">Fecha de adquisición</label>
+                        <input type="date" id="equipo-adquisicion">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-usuario">Asignado a</label>
+                        <select id="equipo-usuario"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipo-sede">Sede</label>
+                        <select id="equipo-sede"></select>
+                    </div>
+
+                    <div class="form-group ancho-completo">
+                        <label for="equipo-notas">Notas</label>
+                        <textarea id="equipo-notas" rows="2" maxlength="500"></textarea>
+                    </div>
+
+                </div>
+
+                </fieldset>
+
+                <div class="form-usuario-acciones">
+                    <p id="mensaje-equipo" role="alert" aria-live="polite"></p>
+                    <button type="submit" id="guardar-equipo" class="btn-principal">Guardar equipo</button>
+                </div>
+            </form>
+
+            <section class="modal-seccion" id="equipo-historial-seccion">
+                <h3>Historial de incidencias del equipo</h3>
+                <div id="equipo-historial"></div>
+            </section>
+
+        </div>
+    </dialog>
+
+    <script src="inventario.js"></script>
+</body>
+
+</html>

@@ -1,67 +1,154 @@
 2. Endpoints de la API REST
-Todos los endpoints devolverán respuestas en formato JSON y códigos de estado HTTP claros (200, 201, 400, 401, 404, 500).
+Actualizado al modelo de datos de database/README.md (SQL Server, versión de esquema 2).
 
-Endpoints públicos (Portal de incidencias y avisos)
-POST /api/incidencias
+Normas comunes
+- Todas las respuestas son JSON. Errores con el formato { "error": "mensaje para la persona" } y código HTTP claro: 400 datos no válidos, 401 sin sesión, 403 sin permiso, 404 no existe, 409 conflicto (por ejemplo, correo repetido o cambio de estado no permitido), 500 error interno.
+- Sesión con cookie HttpOnly (ver database/README.md, sección 9). Cada endpoint privado comprueba el rol y, si corresponde, que el recurso sea del usuario.
+- El solicitante (usuario_id) y el autor de cualquier acción salen SIEMPRE de la sesión, nunca del cuerpo de la petición.
+- En las URL las incidencias se identifican por su código (POM-0001) y los equipos por el suyo (PC-014). Dentro de la base se relacionan por id.
+- No hay endpoints DELETE: usuarios y equipos se desactivan o se retiran, y las incidencias no se borran.
+- notas_internas y los comentarios internos nunca se devuelven a un solicitante (empleado o cliente).
+- Consultas siempre parametrizadas.
 
-Para qué sirve: registrar una nueva incidencia técnica o un aviso de proveedor desde el formulario público.
+Roles: admin, responsable, tecnico, empleado, cliente. «Soporte» = admin, responsable y tecnico.
+«Solicitante» = empleado o cliente.
 
-Qué recibe: tipo (incidencia o aviso_proveedor), área, prioridad, remitente, título, descripción y campos opcionales del aviso.
+------------------------------------------------------------
+Autenticación
+------------------------------------------------------------
+POST /api/auth/login                    Todos
+  Recibe: email_empresa, password.
+  Devuelve: datos básicos del usuario (id, nombre, rol, pagina_inicio, debe_cambiar_password) y crea la cookie de sesión.
+  Mensaje de error genérico (no revela si el correo existe). Cuenta desactivada: 403 con mensaje claro. Limita los intentos repetidos.
 
-Qué devuelve: el registro creado con su codigo de seguimiento único (ej. POM-0024) y estado inicial Pendiente.
+POST /api/auth/logout                   Con sesión
+  Revoca la sesión (sesiones.fecha_revocacion) y borra la cookie.
 
-GET /api/incidencias/codigo/:codigo
+GET /api/auth/sesion                    Con sesión
+  Devuelve el usuario de la sesión. Lo usa auth-guard.js en lugar de sessionStorage.
 
-Para qué sirve: consultar el estado de un ticket usando el código de seguimiento.
+POST /api/auth/cambiar-password         Con sesión
+  Recibe: password_actual, password_nueva (mínimo 8, distinta de la actual). Pone debe_cambiar_password = 0.
 
-Qué devuelve: información pública de seguimiento (código, tipo, área, estado, prioridad, fechas y respuesta del soporte), sin exponer notas internas privadas.
+------------------------------------------------------------
+Catálogos
+------------------------------------------------------------
+GET /api/catalogos                      Con sesión
+  Devuelve estados (con grupo), áreas (con descripción y permitida_cliente), prioridades, niveles, roles, sedes activas, tipos, estados y propiedades de equipo.
+  Sustituye a las listas escritas a mano en los archivos JS.
 
-Endpoints de administración (Requieren sesión o credencial válida)
-POST /api/auth/login
+------------------------------------------------------------
+Incidencias: solicitante
+------------------------------------------------------------
+POST /api/incidencias                   Solicitante
+  Recibe: area, prioridad, equipo_codigo (opcional; debe ser un equipo del inventario que no esté retirado), titulo, descripcion.
+  El servidor fija tipo, usuario_id, estado Nueva, nivel N1 y las fechas límite del SLA.
+  Un cliente solo puede usar áreas con permitida_cliente.
+  Devuelve: 201 con la incidencia creada y su código.
 
-Para qué sirve: validar las credenciales del administrador para entrar al panel de gestión.
+GET /api/incidencias/mias               Solicitante
+  Sus incidencias, de la más reciente a la más antigua, con respuesta_soporte y SLA. Sin notas internas.
 
-Qué devuelve: confirmación de acceso o token/cookie de sesión para autorizar las siguientes peticiones.
+POST /api/incidencias/:codigo/comentarios    Solicitante dueño o soporte
+  Recibe: texto (y tipo, solo para soporte: publico o interno). Si responde el solicitante y la incidencia estaba en «Pendiente del usuario», pasa a «En proceso».
 
-POST /api/auth/logout
+POST /api/incidencias/:codigo/valoracion     Solicitante dueño
+  Recibe: puntuacion (1-5), comentario opcional. Solo si está Resuelta y sin valorar. Cierra la incidencia.
 
-Para qué sirve: cerrar la sesión de administración de forma limpia.
+------------------------------------------------------------
+Incidencias: soporte
+------------------------------------------------------------
+GET /api/incidencias                    admin, responsable
+  Filtros: estado (nombre o grupo: sin_asignar, en_curso, finalizada), area, prioridad, tipo, sla (vencido, por-vencer, en-plazo, incumplido, riesgo), tecnico, buscar, desde, hasta.
+  Devuelve la lista y los contadores de las tarjetas de resumen.
 
-GET /api/incidencias
+GET /api/incidencias/asignadas          tecnico
+  Las incidencias asignadas al técnico de la sesión (filtro por grupo de estado).
 
-Para qué sirve: obtener el inventario completo para el panel de administración, admitiendo parámetros de consulta (query params) para filtrar.
+GET /api/incidencias/:codigo            Soporte; el solicitante dueño ve la versión sin datos internos
+  Detalle: solicitante, equipo, técnico, SLA, comentarios (los internos solo para soporte) e historial (solo soporte).
 
-Filtros recomendados: ?area=...&estado=...&prioridad=...&tipo=...&desde=YYYY-MM-DD&hasta=YYYY-MM-DD&buscar=....
+PATCH /api/incidencias/:codigo/textos   tecnico asignado
+  Recibe: diagnostico, respuesta_soporte, notas_internas (máximo 1500 cada uno). Registra «edicion» en el historial.
 
-Qué devuelve: lista filtrada y ordenada de incidencias y avisos de proveedores.
+POST /api/incidencias/:codigo/estado    tecnico asignado (según transiciones_estado), admin
+  Recibe: estado y, al resolver, diagnostico y respuesta_soporte.
+  Para pedir información al usuario hace falta antes un comentario público.
+  Fija o anula fecha_resolucion. Si vuelve a la cola, libera al técnico.
 
-GET /api/incidencias/:id
+GET /api/incidencias/:codigo/tecnicos   responsable, admin
+  Técnicos aptos con su carga, nivel, especialidad y el motivo si no son aptos, y la sugerencia.
 
-Para qué sirve: consultar el detalle completo de un registro concreto (incluyendo notas_internas y respuesta_soporte) al abrir su ficha en el panel.
+POST /api/incidencias/:codigo/asignacion     responsable, admin
+  Recibe: tecnico_id, motivo. Comprueba aptitud y carga. Registra «asignacion» o «reasignacion» con los id de los técnicos.
 
-PATCH /api/incidencias/:id
+POST /api/incidencias/:codigo/escalado       tecnico asignado
+  Recibe: nivel (superior al actual), motivo (mínimo 10 caracteres). Pasa a «Escalada» y libera al técnico.
 
-Para qué sirve: actualizar parcialmente un ticket sin reenviar todo el documento.
+POST /api/incidencias/:codigo/aplazamiento   responsable, admin
+  Recibe: motivo. Solo desde «Nueva» o «Escalada». Pasa a «Pendiente de asignación».
 
-Casos de uso: cambiar estado (Pendiente, En revisión, Resuelto), ajustar prioridad (Baja, Media, Alta), escribir respuesta_soporte o notas_internas, y fijar fecha_resolucion automáticamente cuando pase a Resuelto.
+POST /api/incidencias/:codigo/cierre         responsable, admin
+  Solo desde «Resuelta». Pasa a «Cerrada».
 
-DELETE /api/incidencias/:id
+PATCH /api/incidencias/:codigo/prioridad     responsable, admin
+  Recibe: prioridad. Recalcula las fechas límite del SLA con la fila vigente.
 
-Para qué sirve: eliminar registros duplicados o de prueba desde el panel de administración.
+PATCH /api/incidencias/:codigo/equipo        tecnico asignado, responsable, admin
+  Recibe: equipo_codigo (o vacío para quitarlo). Equipo del inventario que no esté retirado. Solo con la incidencia abierta. Registra «equipo» en el historial.
 
-Endpoints de métricas y gráficas
-GET /api/metricas/resumen
+------------------------------------------------------------
+Avisos de proveedor
+------------------------------------------------------------
+POST /api/avisos                        admin
+  Recibe: proveedor_nombre, proveedor_contacto, prioridad, equipo_codigo (opcional), titulo, descripcion. origen = manual.
 
-Para qué sirve: alimentar las tarjetas superiores del panel (total abiertas, en revisión, resueltas y avisos de proveedores activos).
+POST /api/avisos-correo                 Servicio de automatización (clave secreta en cabecera, no sesión)
+  Recibe: proveedor, asunto, resumen, referencia_correo (Message-ID). Si la referencia ya existe devuelve el aviso existente (sin duplicar).
+  Se crea con origen = correo y pendiente_revision = 1.
 
-GET /api/metricas/por-area
+PATCH /api/avisos/:codigo/revision      admin
+  Confirma o corrige un aviso llegado por correo (pendiente_revision = 0).
 
-Para qué sirve: devolver el conteo de registros agrupados por cada una de las 5 áreas para la gráfica por área.
+------------------------------------------------------------
+Usuarios (solo admin)
+------------------------------------------------------------
+GET /api/usuarios                       Filtros: rol, activo, buscar.
+POST /api/usuarios                      Alta con contraseña temporal (se guarda con hash; debe_cambiar_password = 1). Correo único: 409 si se repite.
+PATCH /api/usuarios/:id                 Edición, perfil de técnico incluido. Bloquea quitarse el rol de admin a uno mismo y cambiar el rol de un técnico con incidencias activas.
+PATCH /api/usuarios/:id/activo          Activar o desactivar. Desactivar revoca sus sesiones. Bloqueado para uno mismo y para técnicos con incidencias activas.
+POST /api/usuarios/:id/password-temporal     Genera una contraseña temporal nueva.
 
-GET /api/metricas/volumen-mensual
+------------------------------------------------------------
+Inventario de equipos
+------------------------------------------------------------
+GET /api/equipos                        Soporte. Filtros: tipo, estado, propiedad, sede, asignacion, con_incidencias_abiertas, buscar. Incluye los contadores de las tarjetas.
+GET /api/equipos/mios                   Solicitante. Sus equipos no retirados (para el formulario de incidencia).
+GET /api/equipos/:codigo                Soporte. Ficha con las incidencias del equipo.
+POST /api/equipos                       admin, responsable, tecnico. Código único en mayúsculas. Un técnico no puede darlo de alta como retirado.
+PATCH /api/equipos/:codigo              admin, responsable, tecnico. El código no se cambia. Un equipo retirado no puede tener usuario.
+                                        Solo admin y responsable pueden pasarlo a «Retirado» o modificar uno retirado.
 
-Para qué sirve: agrupar incidencias y avisos por mes para mostrar tendencias de carga de trabajo.
+------------------------------------------------------------
+Sedes (solo admin)
+------------------------------------------------------------
+GET /api/sedes                          admin. Todas, con su estado y cuántos usuarios y equipos tiene cada una.
+POST /api/sedes                         Recibe: nombre (máximo 60, único sin distinguir mayúsculas).
+PATCH /api/sedes/:id                    Recibe: nombre (renombrar) o activa. No se puede desactivar la última sede activa.
+                                        Desactivar no cambia a quien ya la tiene; solo deja de ofrecerse en altas nuevas.
 
-GET /api/metricas/tiempos-resolucion
+------------------------------------------------------------
+SLA
+------------------------------------------------------------
+GET /api/sla                            Soporte. Plazos vigentes por prioridad.
+PUT /api/sla                            admin. Recibe las horas de las tres prioridades. Inserta filas nuevas con vigente_desde = ahora; no cambia las incidencias existentes.
 
-Para qué sirve: calcular promedios o distribuciones de tiempo entre fecha_creacion y fecha_resolucion (por área o prioridad) para la gráfica de tiempos de resolución.
+------------------------------------------------------------
+Informes y métricas
+------------------------------------------------------------
+GET /api/informes?desde=YYYY-MM-DD&hasta=YYYY-MM-DD      responsable, admin
+  Bloques: indicadores generales, por área, por prioridad, por técnico y equipos con más incidencias.
+  La exportación a CSV se sigue haciendo en el navegador a partir de este JSON.
+
+GET /api/metricas/resumen               admin, responsable. Contadores de las tarjetas (también incluidos en GET /api/incidencias).
+GET /api/metricas/tiempos-resolucion    admin, responsable. Promedios entre fecha_creacion y fecha_resolucion por área o prioridad.

@@ -110,7 +110,7 @@ function filaSolicitante(incidencia) {
         ["Teléfono de empresa", u.telefono_empresa || "—"],
         ["Empresa / sede", [u.empresa, u.sede].filter(Boolean).join(" · ") || "—"],
         ["Sección", u.seccion || "—"],
-        ["Equipo", descripcionEquipo(incidencia.equipo_codigo || u.equipo_codigo)]
+        ["Equipo", descripcionEquipo(incidencia.equipo_codigo)]
     ];
 }
 
@@ -144,12 +144,30 @@ function activarPestanas(contenedorBotones, alCambiar) {
         botones.forEach(b => {
             const activo = b.dataset.panel === id;
             b.setAttribute("aria-selected", activo ? "true" : "false");
+            // Solo la pestaña activa entra en el orden de tabulación; las demás, con flechas
+            b.tabIndex = activo ? 0 : -1;
             const panel = document.getElementById(b.dataset.panel);
             if (panel) panel.hidden = !activo;
         });
         if (alCambiar) alCambiar(id);
     }
     botones.forEach(b => b.addEventListener("click", () => seleccionar(b.dataset.panel)));
+    // Teclado: flechas izquierda/derecha, Inicio y Fin
+    contenedorBotones.addEventListener("keydown", function (e) {
+        const actual = botones.indexOf(document.activeElement);
+        if (actual < 0) return;
+        const destinos = {
+            ArrowRight: (actual + 1) % botones.length,
+            ArrowLeft: (actual - 1 + botones.length) % botones.length,
+            Home: 0,
+            End: botones.length - 1
+        };
+        if (!(e.key in destinos)) return;
+        e.preventDefault();
+        const destino = botones[destinos[e.key]];
+        destino.focus();
+        seleccionar(destino.dataset.panel);
+    });
     if (botones.length) seleccionar(botones[0].dataset.panel);
     return seleccionar;
 }

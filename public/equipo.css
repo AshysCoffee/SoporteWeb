@@ -332,3 +332,142 @@
     font-weight: 600;
     background: none;
 }
+
+/* ---------- Inventario ---------- */
+.admin-filtros.filtros-inventario {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.filtros-inventario .filtro-buscador {
+    grid-column: span 2;
+    min-width: 0;
+}
+
+@media (max-width: 600px) {
+    .filtros-inventario .filtro-buscador {
+        grid-column: auto;
+    }
+}
+
+/* Enlaces dentro de fichas y formularios con los colores de la paleta */
+.modal-contenido a,
+.form-group small a {
+    color: var(--accent-duck);
+    font-weight: 600;
+}
+
+.modal-contenido a:hover,
+.form-group small a:hover {
+    color: var(--accent-duck-border);
+}
+
+/* Agrupa los campos del formulario sin cambiar su aspecto */
+fieldset.sin-borde {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.aviso-permiso {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-left: 4px solid var(--accent-duck);
+    border-radius: 8px;
+    background-color: var(--accent-soft);
+    color: var(--text-dark-contrast);
+}
+
+/* ---------- Pestañas del panel de administración ---------- */
+.barra-pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--accent-duck);
+}
+
+.barra-pestanas .pestanas {
+    margin-bottom: 0;
+}
+
+/* Siempre a mano: la barra se queda arriba al desplazarse */
+.pestanas-fijas {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding-top: 10px;
+    background-color: var(--bg-cream-light);
+}
+
+.pestana-enlace {
+    margin-bottom: 8px;
+    color: var(--accent-duck);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.pestana-enlace:hover,
+.pestana-enlace:focus-visible {
+    color: var(--accent-duck-border);
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    /* En móvil las pestañas se desplazan en horizontal en una sola fila */
+    .barra-pestanas .pestanas {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    .barra-pestanas .pestanas button {
+        flex: 0 0 auto;
+    }
+}
+
+/* ---------- Sedes ---------- */
+.estado-sede {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.estado-sede.activa {
+    background-color: #DCF2E3;
+    color: #1E6B3A;
+}
+
+.estado-sede.desactivada {
+    background-color: var(--neutral-soft);
+    color: var(--text-secondary);
+}
+
+.fila-sede-inactiva td:first-child {
+    color: var(--text-secondary);
+}
+
+.mensaje-seccion:empty {
+    display: none;
+}
+
+.mensaje-seccion {
+    margin: 0 0 12px;
+    font-weight: 600;
+    color: var(--accent-duck-border);
+}
+
+.modal-incidencia.modal-pequeno {
+    max-width: 520px;
+}
+
+/* Al saltar a una sección, que la barra fija no tape su título */
+.admin-container .admin-listado {
+    scroll-margin-top: 72px;
+}

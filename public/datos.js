@@ -543,9 +543,143 @@ const CLAVE_EQUIPOS = "pompom_equipos";
 const TIPOS_EQUIPO = ["Sobremesa", "Portátil", "Monitor", "Impresora", "Servidor", "Red", "Periférico", "Móvil"];
 // Los equipos no se borran: se pasan a «Retirado» para conservar su historial
 const ESTADOS_EQUIPO = ["En uso", "En almacén", "En reparación", "Retirado"];
+// De quién es el equipo: así también se inventarían móviles personales y equipos de clientes
+const PROPIEDADES_EQUIPO = ["Empresa", "Personal", "Cliente"];
+// Roles que gestionan el inventario y, de ellos, los que pueden retirar
+// un equipo o modificar uno ya retirado
+const ROLES_EDITAR_EQUIPO = ["admin", "responsable", "tecnico"];
+const ROLES_RETIRAR_EQUIPO = ["admin", "responsable"];
 
 function obtenerEquipos() { return leerLista(CLAVE_EQUIPOS); }
 function guardarEquipos(lista) { localStorage.setItem(CLAVE_EQUIPOS, JSON.stringify(lista)); }
+
+// ---------- Sedes (catálogo) ----------
+// Cada sede: { id, nombre, activa }. Las sedes no se borran: se desactivan.
+// Una sede desactivada no se ofrece para nuevas asignaciones, pero quien ya
+// la tiene la conserva. Usuarios y equipos guardan el nombre de la sede
+// (en SQL Server, sede_id), por eso renombrar actualiza también a ambos.
+const CLAVE_SEDES = "pompom_sedes";
+const MAX_NOMBRE_SEDE = 60;
+
+// Admite el formato anterior (lista de nombres) y, si no hay catálogo,
+// lo deduce de las sedes que usan las cuentas
+function obtenerCatalogoSedes() {
+    let lista = leerLista(CLAVE_SEDES);
+    if (!lista.length) lista = [...new Set(obtenerUsuarios().map(u => u.sede).filter(Boolean))];
+    return lista.map((sede, i) => typeof sede === "string"
+        ? { id: i + 1, nombre: sede, activa: true }
+        : { id: sede.id, nombre: sede.nombre, activa: sede.activa !== false });
+}
+
+function guardarCatalogoSedes(lista) {
+    localStorage.setItem(CLAVE_SEDES, JSON.stringify(lista));
+}
+
+// Nombres de las sedes activas (o de todas)
+function obtenerSedes(incluirInactivas) {
+    return obtenerCatalogoSedes()
+        .filter(s => incluirInactivas || s.activa)
+        .map(s => s.nombre);
+}
+
+// Solo las activas sirven para nuevas asignaciones
+function sedeValida(sede) {
+    return obtenerSedes(false).includes(sede);
+}
+
+// Cuántas cuentas y equipos usan una sede
+function usoDeSede(nombre) {
+    return {
+        usuarios: obtenerUsuarios().filter(u => u.sede === nombre).length,
+        equipos: obtenerEquipos().filter(e => e.sede === nombre).length
+    };
+}
+
+// Rellena un <select> de sedes: las activas y, si se pide, también las
+// desactivadas (para filtrar). Si el valor guardado no está en la lista se
+// añade igualmente para no perderlo al editar.
+function rellenarSelectorSedes(select, textoVacio, valorActual, incluirInactivas) {
+    select.replaceChildren();
+    if (textoVacio !== null) select.appendChild(new Option(textoVacio, ""));
+    const catalogo = obtenerCatalogoSedes();
+    const visibles = catalogo.filter(s => s.activa || incluirInactivas);
+    if (valorActual && !visibles.some(s => s.nombre === valorActual)) {
+        const enCatalogo = catalogo.find(s => s.nombre === valorActual);
+        visibles.push(enCatalogo || { nombre: valorActual, activa: false });
+    }
+    visibles.forEach(s => {
+        select.appendChild(new Option(s.nombre + (s.activa ? "" : " (desactivada)"), s.nombre));
+    });
+    select.value = valorActual || "";
+}
+
+function comprobarAdminSedes(actor) {
+    return actor && actor.rol === "admin"
+        ? null
+        : { ok: false, error: "Solo administración puede gestionar las sedes." };
+}
+
+function validarNombreSede(nombre, idPropio) {
+    const limpio = String(nombre || "").trim().replace(/\s+/g, " ");
+    if (!limpio) return { ok: false, error: "Escribe el nombre de la sede." };
+    if (limpio.length > MAX_NOMBRE_SEDE) {
+        return { ok: false, error: "El nombre admite " + MAX_NOMBRE_SEDE + " caracteres como máximo." };
+    }
+    const repetida = obtenerCatalogoSedes().some(s =>
+        s.id !== idPropio && s.nombre.toLocaleLowerCase("es") === limpio.toLocaleLowerCase("es"));
+    if (repetida) return { ok: false, error: "Ya existe una sede llamada «" + limpio + "»." };
+    return { ok: true, nombre: limpio };
+}
+
+// Devuelven { ok, sede } o { ok: false, error }
+function crearSede(nombre, actor) {
+    const sinPermiso = comprobarAdminSedes(actor);
+    if (sinPermiso) return sinPermiso;
+    const v = validarNombreSede(nombre, null);
+    if (!v.ok) return v;
+    const lista = obtenerCatalogoSedes();
+    const sede = { id: siguienteId(lista), nombre: v.nombre, activa: true };
+    lista.push(sede);
+    guardarCatalogoSedes(lista);
+    return { ok: true, sede: sede };
+}
+
+function renombrarSede(id, nombre, actor) {
+    const sinPermiso = comprobarAdminSedes(actor);
+    if (sinPermiso) return sinPermiso;
+    const lista = obtenerCatalogoSedes();
+    const sede = lista.find(s => s.id === id);
+    if (!sede) return { ok: false, error: "La sede ya no existe." };
+    const v = validarNombreSede(nombre, id);
+    if (!v.ok) return v;
+    if (v.nombre === sede.nombre) return { ok: true, sede: sede, sinCambios: true };
+
+    const anterior = sede.nombre;
+    sede.nombre = v.nombre;
+    guardarCatalogoSedes(lista);
+
+    // Cuentas y equipos guardan el nombre: se actualizan con él
+    const ahora = new Date().toISOString();
+    guardarUsuarios(obtenerUsuarios().map(u => u.sede === anterior
+        ? Object.assign({}, u, { sede: v.nombre, fecha_actualizacion: ahora }) : u));
+    guardarEquipos(obtenerEquipos().map(e => e.sede === anterior
+        ? Object.assign({}, e, { sede: v.nombre, fecha_actualizacion: ahora }) : e));
+    return { ok: true, sede: sede };
+}
+
+function cambiarEstadoSede(id, activa, actor) {
+    const sinPermiso = comprobarAdminSedes(actor);
+    if (sinPermiso) return sinPermiso;
+    const lista = obtenerCatalogoSedes();
+    const sede = lista.find(s => s.id === id);
+    if (!sede) return { ok: false, error: "La sede ya no existe." };
+    if (!activa && lista.filter(s => s.activa).length === 1 && sede.activa) {
+        return { ok: false, error: "Tiene que quedar al menos una sede activa." };
+    }
+    sede.activa = !!activa;
+    guardarCatalogoSedes(lista);
+    return { ok: true, sede: sede };
+}
 
 function normalizarCodigoEquipo(codigo) {
     return String(codigo || "").trim().toUpperCase();
@@ -585,14 +719,34 @@ function ipValida(ip) {
     return partes.length === 4 && partes.every(p => /^\d{1,3}$/.test(p) && Number(p) <= 255);
 }
 
-// Crea (codigoOriginal = null) o modifica un equipo. Devuelve { ok, equipo } o { ok: false, error }
-function guardarEquipo(datos, codigoOriginal) {
+// Crea (codigoOriginal = null) o modifica un equipo. actor: usuario que hace
+// el cambio (los técnicos no pueden retirar equipos ni tocar uno retirado).
+// Devuelve { ok, equipo } o { ok: false, error }
+function guardarEquipo(datos, codigoOriginal, actor) {
     const codigo = normalizarCodigoEquipo(datos.codigo);
     if (!/^[A-Z0-9][A-Z0-9-]{1,19}$/.test(codigo)) {
         return { ok: false, error: "El código solo puede tener letras, números y guiones (2 a 20 caracteres)." };
     }
     if (!TIPOS_EQUIPO.includes(datos.tipo)) return { ok: false, error: "Elige un tipo de equipo." };
     if (!ESTADOS_EQUIPO.includes(datos.estado)) return { ok: false, error: "Elige un estado." };
+    const propiedad = datos.propiedad || "Empresa";
+    if (!PROPIEDADES_EQUIPO.includes(propiedad)) return { ok: false, error: "Elige de quién es el equipo." };
+    const sede = String(datos.sede || "").trim();
+    if (sede && !sedeValida(sede) && !(codigoOriginal && (buscarEquipo(codigoOriginal) || {}).sede === sede)) {
+        return { ok: false, error: "Elige una sede de la lista." };
+    }
+    const anterior = codigoOriginal ? buscarEquipo(codigoOriginal) : null;
+    if (!actor || !ROLES_EDITAR_EQUIPO.includes(actor.rol)) {
+        return { ok: false, error: "No tienes permiso para modificar el inventario." };
+    }
+    if (!ROLES_RETIRAR_EQUIPO.includes(actor.rol)) {
+        if (anterior && anterior.estado === "Retirado") {
+            return { ok: false, error: "Este equipo está retirado: solo administración o la responsable pueden modificarlo." };
+        }
+        if (datos.estado === "Retirado") {
+            return { ok: false, error: "Solo administración o la responsable pueden retirar un equipo." };
+        }
+    }
     if (!String(datos.marca || "").trim() || !String(datos.modelo || "").trim()) {
         return { ok: false, error: "Indica la marca y el modelo." };
     }
@@ -625,6 +779,7 @@ function guardarEquipo(datos, codigoOriginal) {
     const equipo = {
         codigo: codigo,
         tipo: datos.tipo,
+        propiedad: propiedad,
         marca: texto(datos.marca, 60),
         modelo: texto(datos.modelo, 80),
         numero_serie: texto(datos.numero_serie, 60),
@@ -634,7 +789,7 @@ function guardarEquipo(datos, codigoOriginal) {
         almacenamiento: texto(datos.almacenamiento, 60),
         direccion_ip: ip,
         usuario_id: usuarioId,
-        sede: texto(datos.sede, 60),
+        sede: sede.slice(0, 60),
         estado: datos.estado,
         fecha_adquisicion: texto(datos.fecha_adquisicion, 10),
         notas: texto(datos.notas, 500),
@@ -651,6 +806,50 @@ function guardarEquipo(datos, codigoOriginal) {
     }
     guardarEquipos(lista);
     return { ok: true, equipo: original ? lista[indice] : equipo };
+}
+
+// Comprueba el equipo indicado en una incidencia: vacío o un equipo del
+// inventario que no esté retirado. Si se pasa usuarioId, además tiene que
+// estar asignado a esa persona (lo que puede elegir un solicitante).
+// Devuelve { ok, codigo } (codigo = "" si no hay equipo) o { ok: false, error }
+function validarEquipoIncidencia(codigo, usuarioId) {
+    const buscado = normalizarCodigoEquipo(codigo);
+    if (!buscado) return { ok: true, codigo: "" };
+    const equipo = buscarEquipo(buscado);
+    if (!equipo) {
+        return { ok: false, error: "El equipo " + buscado + " no está en el inventario." };
+    }
+    if (equipo.estado === "Retirado") {
+        return { ok: false, error: "El equipo " + buscado + " está retirado." };
+    }
+    if (usuarioId !== undefined && equipo.usuario_id !== usuarioId) {
+        return { ok: false, error: "Ese equipo no está asignado a tu cuenta." };
+    }
+    return { ok: true, codigo: buscado };
+}
+
+// El técnico asignado (o la responsable o administración) enlaza la
+// incidencia con un equipo del inventario, por ejemplo tras darlo de alta.
+function cambiarEquipoIncidencia(codigo, equipoCodigo, actorId) {
+    const incidencia = buscarIncidencia(codigo);
+    if (!incidencia) return { ok: false, error: "La incidencia no existe." };
+    const actor = obtenerUsuarios().find(u => u.id === actorId);
+    const esSuya = incidencia.tecnico_asignado_id === actorId;
+    if (!actor || !(esSuya || ROLES_RETIRAR_EQUIPO.includes(actor.rol))) {
+        return { ok: false, error: "Solo el técnico asignado puede cambiar el equipo de esta incidencia." };
+    }
+    if (ESTADOS_FINALES.includes(incidencia.estado)) {
+        return { ok: false, error: "La incidencia ya está resuelta o cerrada." };
+    }
+    const v = validarEquipoIncidencia(equipoCodigo);
+    if (!v.ok) return v;
+    const anterior = incidencia.equipo_codigo || "";
+    if (anterior === v.codigo) return { ok: true, sinCambios: true };
+    modificarIncidencia(codigo, { equipo_codigo: v.codigo });
+    registrarHistorial(codigo, actorId, "equipo",
+        v.codigo ? "Equipo afectado: " + descripcionEquipo(v.codigo) + "." : "Se quita el equipo afectado.",
+        anterior || null, v.codigo || null);
+    return { ok: true };
 }
 
 // ---------- SLA (acuerdos de nivel de servicio) ----------

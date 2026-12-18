@@ -127,18 +127,7 @@ if (usuarioActual) {
   document.getElementById("enviando-como").textContent =
     "Enviando como: " + datosEnvio;
 
-  // Equipo precargado desde la cuenta
-  document.getElementById("equipo_codigo").value =
-    usuarioActual.equipo_codigo || "";
-
-  // Sugerencias: equipos del inventario asignados a este usuario
-  const listaEquipos = document.getElementById("mis-equipos");
-  equiposDeUsuario(usuarioActual.id).forEach((equipo) => {
-    const opcion = document.createElement("option");
-    opcion.value = equipo.codigo;
-    opcion.textContent = equipo.tipo + " " + equipo.marca + " " + equipo.modelo;
-    listaEquipos.appendChild(opcion);
-  });
+  pintarMisEquipos();
 
   // Los clientes solo pueden usar algunas áreas
   if (usuarioActual.rol === "cliente") {
@@ -223,6 +212,22 @@ document.addEventListener("keydown", function (event) {
   }
 });
 
+// Desplegable con los equipos del inventario asignados a la persona.
+// Si solo tiene uno, queda elegido.
+function pintarMisEquipos() {
+  const usuario = obtenerUsuarioSesion();
+  const selector = document.getElementById("equipo_codigo");
+  const equipos = usuario ? equiposDeUsuario(usuario.id) : [];
+  selector.replaceChildren(new Option("Ninguno / no aparece en la lista", ""));
+  equipos.forEach((equipo) => {
+    selector.appendChild(new Option(
+      equipo.codigo + " · " + equipo.tipo + " " + equipo.marca + " " + equipo.modelo,
+      equipo.codigo
+    ));
+  });
+  selector.value = equipos.length === 1 ? equipos[0].codigo : "";
+}
+
 // ==========================================
 // REGISTRO DE NUEVAS INCIDENCIAS
 // ==========================================
@@ -234,7 +239,7 @@ formularioIncidencia.addEventListener("submit", function (event) {
 
   const area = document.getElementById("area").value;
   const prioridad = document.getElementById("prioridad").value;
-  const equipoCodigo = document.getElementById("equipo_codigo").value.trim();
+  const equipoElegido = document.getElementById("equipo_codigo").value;
   const titulo = document.getElementById("titulo").value.trim();
   const descripcion = document.getElementById("descripcion").value.trim();
 
@@ -250,6 +255,20 @@ formularioIncidencia.addEventListener("submit", function (event) {
     alert("Por favor, completa todos los campos obligatorios.");
     return;
   }
+
+  if (titulo.length > 150 || descripcion.length > 4000) {
+    alert("El asunto admite 150 caracteres y la descripción 4000.");
+    return;
+  }
+
+  // Solo equipos del inventario asignados a esta persona (o ninguno)
+  const equipoValido = validarEquipoIncidencia(equipoElegido, usuario.id);
+  if (!equipoValido.ok) {
+    alert(equipoValido.error);
+    pintarMisEquipos();
+    return;
+  }
+  const equipoCodigo = equipoValido.codigo;
 
   // Validación en el momento del envío (el desplegable ya se limita,
   // pero no hay que fiarse solo de la interfaz)
@@ -300,6 +319,7 @@ formularioIncidencia.addEventListener("submit", function (event) {
 
     // Limpiar el formulario
     formularioIncidencia.reset();
+    pintarMisEquipos();
   } catch (error) {
     console.error("Error al guardar la incidencia:", error);
     alert("No se ha podido guardar la solicitud. Inténtalo de nuevo.");

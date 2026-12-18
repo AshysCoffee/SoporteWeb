@@ -147,10 +147,58 @@ function pintarModal() {
     q("mt-seccion-escalar").hidden = !(editable && superiores.length);
     q("mt-motivo-escalado").value = "";
 
+    q("mt-seccion-equipo").hidden = !editable;
+    pintarSelectorEquipo(i);
+
     q("form-comentario").hidden = !editable;
     renderComentarios(q("mt-comentarios"), i.codigo, true);
     renderHistorial(q("mt-historial"), i.codigo);
 }
+
+// Equipos del solicitante primero y después el resto del inventario en servicio
+function pintarSelectorEquipo(i) {
+    const selector = q("mt-equipo");
+    const propios = i.usuario_id ? equiposDeUsuario(i.usuario_id) : [];
+    const resto = obtenerEquipos()
+        .filter(e => e.estado !== "Retirado" && !propios.some(p => p.codigo === e.codigo))
+        .sort((a, b) => a.codigo.localeCompare(b.codigo, "es", { numeric: true }));
+    const texto = e => e.codigo + " · " + e.tipo + " " + e.marca + " " + e.modelo +
+        (e.usuario_id ? " · " + nombreUsuarioPorId(e.usuario_id) : "");
+
+    selector.replaceChildren(new Option("Ninguno", ""));
+    [["Equipos del solicitante", propios], ["Resto del inventario", resto]].forEach(([titulo, lista]) => {
+        if (!lista.length) return;
+        const grupo = document.createElement("optgroup");
+        grupo.label = titulo;
+        lista.forEach(e => grupo.appendChild(new Option(texto(e), e.codigo)));
+        selector.appendChild(grupo);
+    });
+
+    const actual = normalizarCodigoEquipo(i.equipo_codigo);
+    // Si el equipo actual ya no está en servicio se muestra igualmente
+    if (actual && !selector.querySelector('option[value="' + CSS.escape(actual) + '"]')) {
+        selector.appendChild(new Option(actual + " (retirado o fuera del inventario)", actual));
+    }
+    selector.value = actual;
+
+    q("mt-ficha-equipo").hidden = !actual;
+    q("mt-separador-equipo").hidden = !actual;
+    q("mt-ficha-equipo").href = "inventario.html?equipo=" + encodeURIComponent(actual);
+}
+
+q("mt-guardar-equipo").addEventListener("click", function () {
+    const r = cambiarEquipoIncidencia(codigoAbierto, q("mt-equipo").value, tecnicoActual.id);
+    if (!r.ok) return mostrarAvisoForm(mensajeModal, r.error, "error");
+    mostrarAvisoForm(mensajeModal, r.sinCambios ? "El equipo no ha cambiado." : "Equipo guardado.", "ok");
+    pintarModal();
+    refrescarTodo();
+});
+
+// Al volver de dar de alta un equipo en otra pestaña, la lista se actualiza
+window.addEventListener("focus", function () {
+    const i = modal.open && buscarIncidencia(codigoAbierto);
+    if (i) pintarSelectorEquipo(i);
+});
 
 function textosActuales() {
     return {

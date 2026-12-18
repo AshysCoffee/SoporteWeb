@@ -98,17 +98,18 @@
 
                 <!-- EQUIPO -->
                 <div class="form-group">
-                    <label for="equipo_codigo">Código del equipo (opcional)</label>
-                    <input type="text" id="equipo_codigo" name="equipo_codigo" placeholder="Ej. PC-025"
-                        list="mis-equipos" autocomplete="off">
-                    <datalist id="mis-equipos"></datalist>
+                    <label for="equipo_codigo">Equipo afectado (opcional)</label>
+                    <select id="equipo_codigo" name="equipo_codigo" aria-describedby="ayuda-equipo"></select>
+                    <small id="ayuda-equipo">Si tu equipo no aparece en la lista, elige «Ninguno» y descríbelo:
+                        soporte lo dará de alta.</small>
                 </div>
 
                 <!-- ASUNTO -->
                 <div class="form-group">
                     <label for="titulo">Asunto</label>
 
-                    <input type="text" id="titulo" name="titulo" placeholder="Resume brevemente el problema" required>
+                    <input type="text" id="titulo" name="titulo" placeholder="Resume brevemente el problema"
+                        maxlength="150" required>
                 </div>
 
                 <!-- DESCRIPCIÓN -->
@@ -116,7 +117,7 @@
                     <label for="descripcion">Descripción detallada</label>
 
                     <textarea id="descripcion" name="descripcion" rows="5" placeholder="Explica qué ha ocurrido..."
-                        required></textarea>
+                        maxlength="4000" required></textarea>
                 </div>
 
                 <!-- BOTÓN -->
