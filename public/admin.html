@@ -5,16 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
-    <title>Panel de administración | Soporte Técnico Pompom</title>
+    <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+    <title>Administración | Pompom Soporte</title>
 
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="admin.css">
-    <link rel="stylesheet" href="equipo.css">
-    <link rel="stylesheet" href="app.css">
+    <link rel="stylesheet" href="estilos.css">
     <script src="usuarios.js"></script>
     <script src="auth-guard.js" data-roles="admin"></script>
     <script src="datos.js"></script>
+    <script src="operativa.js"></script>
     <script src="equipo-ui.js"></script>
 </head>
 
@@ -39,7 +37,7 @@
         <section class="admin-intro admin-intro-acciones">
             <div>
                 <h2>Administración del servicio</h2>
-                <p>Solicitudes, cuentas de usuario, sedes y plazos de atención.</p>
+                <p>Solicitudes, cuentas de usuario, sedes, plazos de atención y problemas frecuentes del portal.</p>
             </div>
             <button type="button" id="restaurar-demo" class="btn-secundario">
                 Restaurar datos de demostración
@@ -57,6 +55,8 @@
                     aria-controls="seccion-sedes">Sedes</button>
                 <button type="button" role="tab" id="pestana-sla" data-panel="seccion-sla"
                     aria-controls="seccion-sla">Plazos (SLA)</button>
+                <button type="button" role="tab" id="pestana-plantillas" data-panel="seccion-plantillas"
+                    aria-controls="seccion-plantillas">Problemas frecuentes</button>
             </div>
         </div>
 
@@ -275,6 +275,43 @@
                     <button type="submit" class="btn-principal">Guardar plazos</button>
                 </div>
             </form>
+
+        </section>
+
+        <section class="admin-listado" id="seccion-plantillas" role="tabpanel" aria-labelledby="pestana-plantillas">
+
+            <div class="admin-cabecera-seccion">
+                <h2>Problemas frecuentes (plantillas del portal)</h2>
+                <div class="fila-acciones">
+                    <button type="button" id="nueva-plantilla" class="btn-principal">Nueva plantilla</button>
+                </div>
+            </div>
+
+            <p class="texto-suave">
+                Son las tarjetas que ve el solicitante al abrir una incidencia. Cada una propone pasos para probar antes,
+                hace las preguntas que el técnico necesita y le da al técnico una lista de comprobación.
+                «Resueltos sin incidencia» cuenta las veces que alguien pulsó «Esto lo ha resuelto».
+            </p>
+
+            <p id="mensaje-plantillas" class="aviso-form" role="status"></p>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Plantilla</th>
+                            <th scope="col">Área</th>
+                            <th scope="col">Prioridad sugerida</th>
+                            <th scope="col">Preguntas</th>
+                            <th scope="col">Incidencias</th>
+                            <th scope="col">Resueltos sin incidencia</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col"><span class="solo-lectores">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-plantillas"></tbody>
+                </table>
+            </div>
 
         </section>
 
@@ -715,9 +752,82 @@
         </div>
     </dialog>
 
+    <!-- ==========================================
+     MODAL: PLANTILLA DE PROBLEMA FRECUENTE
+========================================== -->
+
+    <dialog id="modal-plantilla" aria-labelledby="plantilla-titulo-dialogo">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <div>
+                    <h2 id="plantilla-titulo-dialogo">Nueva plantilla</h2>
+                    <p>Escribe como habla quien tiene el problema, no como lo llama soporte.</p>
+                </div>
+                <button type="button" id="plantilla-cerrar" class="btn-cerrar-modal" aria-label="Cerrar ventana">&times;</button>
+            </div>
+            <form id="form-plantilla" novalidate>
+                <div class="form-group">
+                    <label for="pl-titulo">Título de la tarjeta *</label>
+                    <input type="text" id="pl-titulo" maxlength="80" required placeholder="Ej.: No me llega el correo">
+                </div>
+                <div class="form-group">
+                    <label for="pl-resumen">Texto corto bajo el título</label>
+                    <input type="text" id="pl-resumen" maxlength="160" placeholder="Ej.: Correos que no entran o tardan">
+                </div>
+                <div class="form-fila">
+                    <div class="form-group">
+                        <label for="pl-area">Área *</label>
+                        <select id="pl-area" required>
+                            <option value="">Elige un área</option>
+                            <option value="hardware">Hardware y equipamiento</option>
+                            <option value="software">Software y aplicaciones</option>
+                            <option value="redes">Redes y conectividad</option>
+                            <option value="cuentas">Cuentas y permisos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="pl-prioridad">Prioridad sugerida *</label>
+                        <select id="pl-prioridad" required>
+                            <option value="Baja">Baja</option>
+                            <option value="Media" selected>Media</option>
+                            <option value="Alta">Alta</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="pl-preguntas">Preguntas para el solicitante (una por línea, máximo 8)</label>
+                    <textarea id="pl-preguntas" rows="5" aria-describedby="pl-ayuda-preguntas"></textarea>
+                    <pre class="ayuda-formato" id="pl-ayuda-preguntas">* delante = obligatoria
+| detrás = opciones, separadas por ;
+Ejemplo:
+* ¿Qué mensaje sale? | Contraseña incorrecta; Cuenta bloqueada; Otro
+¿Desde cuándo pasa?</pre>
+                </div>
+                <div class="form-group">
+                    <label for="pl-pasos-usuario">Pruébalo antes de enviar (un paso por línea, máximo 6)</label>
+                    <textarea id="pl-pasos-usuario" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="pl-pasos-diagnostico">Comprobaciones para el técnico (una por línea, máximo 10)</label>
+                    <textarea id="pl-pasos-diagnostico" rows="4"></textarea>
+                </div>
+                <label class="casilla">
+                    <input type="checkbox" id="pl-solo-empleados">
+                    Solo para empleados (los clientes no la ven)
+                </label>
+                <div class="form-usuario-acciones">
+                    <p id="mensaje-plantilla" class="aviso-form error" role="alert"></p>
+                    <button type="button" class="btn-secundario" id="plantilla-cancelar">Cancelar</button>
+                    <button type="submit">Guardar plantilla</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
     <script src="shell.js"></script>
     <script src="admin.js"></script>
     <script src="sedes.js"></script>
+    <script src="admin-plantillas.js"></script>
 
 </body>
 

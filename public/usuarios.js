@@ -129,6 +129,9 @@ function inicializarDatosDemo() {
                 localStorage.setItem("pompom_sedes", JSON.stringify(
                     Array.isArray(datos.sedes) ? datos.sedes : []
                 ));
+                // Los datos de la operativa (operativa.js) se vuelven a sembrar al leerlos
+                ["pompom_plantillas", "pompom_autoservicio", "pompom_articulos",
+                    "pompom_incidencias_graves", "pompom_altas_bajas"].forEach(c => localStorage.removeItem(c));
                 localStorage.setItem(CLAVE_VERSION_DEMO, VERSION_DATOS_DEMO);
                 return;
             }

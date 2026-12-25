@@ -7,11 +7,10 @@
     <meta name="description"
         content="Portal de soporte técnico Pompom para comunicar incidencias y seguir su estado.">
 
-    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
-    <title>Soporte Técnico Pompom</title>
+    <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+    <title>Inicio | Pompom Soporte</title>
 
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="app.css">
+    <link rel="stylesheet" href="estilos.css">
     <script src="usuarios.js"></script>
     <script src="auth-guard.js" data-roles="empleado,cliente"></script>
 </head>
@@ -22,10 +21,8 @@
         Versión de demostración · datos ficticios guardados solo en este navegador
     </div>
 
-    <!-- BARRA SUPERIOR (el menú lateral lo crea shell.js) -->
     <header class="app-barra">
         <div class="app-titulo">
-            <p class="app-miga">Soporte Técnico Pompom</p>
             <h1 id="titulo-vista">Inicio</h1>
         </div>
         <div class="app-acciones">
@@ -33,61 +30,46 @@
         </div>
     </header>
 
-    <!-- CONTENIDO PRINCIPAL: una vista visible cada vez (según el # de la dirección) -->
+    <!-- Una vista visible cada vez (según el # de la dirección) -->
     <main>
 
         <!-- INICIO -->
-        <section id="inicio" class="vista-portal" aria-labelledby="saludo">
-            <div class="portal-cabecera">
-                <div>
-                    <h2 id="saludo">Bienvenido al soporte técnico</h2>
-                    <p id="frase-saludo">Cuéntanos qué ocurre y sigue el estado de tus solicitudes desde aquí.</p>
-                </div>
-                <a class="btn-principal btn-con-icono" href="#nueva-incidencia">+ Nueva incidencia</a>
-            </div>
+        <section id="inicio" class="vista-portal" aria-labelledby="titulo-inicio">
+            <h2 id="titulo-inicio" class="solo-lectores">Inicio</h2>
 
-            <div class="admin-resumen portal-resumen" id="resumen-tarjetas"
-                aria-label="Resumen de tus incidencias. Pulsa una tarjeta para verlas.">
-                <button type="button" class="resumen-card resumen-total" data-filtro="abiertas">
-                    <span class="resumen-titulo">Abiertas</span>
-                    <span class="resumen-valor" id="res-abiertas">0</span>
-                </button>
-                <button type="button" class="resumen-card resumen-pendiente" data-filtro="espera">
-                    <span class="resumen-titulo">Esperan tu respuesta</span>
-                    <span class="resumen-valor" id="res-espera">0</span>
-                </button>
-                <button type="button" class="resumen-card resumen-proceso" data-filtro="en-curso">
-                    <span class="resumen-titulo">En manos de un técnico</span>
-                    <span class="resumen-valor" id="res-curso">0</span>
-                </button>
-                <button type="button" class="resumen-card resumen-resuelta" data-filtro="resueltas">
-                    <span class="resumen-titulo">Resueltas o cerradas</span>
-                    <span class="resumen-valor" id="res-resueltas">0</span>
-                </button>
-            </div>
+            <!-- Problemas generales en curso que afectan a esta persona -->
+            <div id="problemas-curso" class="problemas-curso" aria-live="polite"></div>
 
             <div class="portal-columnas">
-                <section class="panel-bloque" aria-labelledby="titulo-actividad">
+                <section class="panel-bloque" aria-labelledby="titulo-que-ocurre">
                     <div class="panel-bloque-cabecera">
-                        <h3 id="titulo-actividad">Tus últimas incidencias</h3>
-                        <a href="#mis-incidencias">Ver todas</a>
+                        <div>
+                            <h3 id="titulo-que-ocurre">¿Qué te ocurre?</h3>
+                            <p class="texto-suave">Elige lo que más se parezca y te preguntaremos solo lo necesario.</p>
+                        </div>
                     </div>
-                    <ul class="lista-actividad" id="actividad-reciente"></ul>
+                    <div class="plantillas" id="plantillas"></div>
                 </section>
 
-                <section class="panel-bloque" aria-labelledby="titulo-como">
-                    <div class="panel-bloque-cabecera">
-                        <h3 id="titulo-como">¿Cómo funciona?</h3>
-                    </div>
-                    <ol class="pasos-soporte">
-                        <li><strong>Comunícanos el problema.</strong> Elige el área y describe qué ocurre.</li>
-                        <li><strong>Lo asignamos a un técnico</strong> según el área, el nivel y la carga del equipo.</li>
-                        <li><strong>Te mantenemos informado.</strong> Si necesitamos algo, te escribiremos aquí.</li>
-                        <li><strong>Valora la atención</strong> cuando quede resuelta y la incidencia se cerrará.</li>
-                    </ol>
-                    <h4 class="subtitulo-bloque">Plazos objetivo de resolución</h4>
-                    <ul class="plazos-sla" id="plazos-sla"></ul>
-                </section>
+                <div style="display:grid;gap:20px">
+                    <section class="panel-bloque" aria-labelledby="titulo-actividad">
+                        <div class="panel-bloque-cabecera">
+                            <h3 id="titulo-actividad">Tus incidencias</h3>
+                            <a href="#mis-incidencias" id="enlace-ver-todas">Ver todas</a>
+                        </div>
+                        <ul class="mis-cortas" id="actividad-reciente"></ul>
+                    </section>
+
+                    <section class="panel-bloque" aria-labelledby="titulo-plazos">
+                        <div class="panel-bloque-cabecera">
+                            <h3 id="titulo-plazos">Plazos de resolución</h3>
+                        </div>
+                        <div class="panel-bloque-cuerpo">
+                            <ul class="plazos-sla" id="plazos-sla"></ul>
+                            <p class="texto-suave" style="margin-top:8px">Desde que envías la incidencia, según lo que te afecte.</p>
+                        </div>
+                    </section>
+                </div>
             </div>
         </section>
 
@@ -96,24 +78,47 @@
             <div class="portal-cabecera">
                 <div>
                     <h2 id="titulo-nueva">Comunicar una incidencia</h2>
-                    <p>Completa el formulario. Los campos marcados con * son obligatorios.</p>
+                    <p>Los campos marcados con * son obligatorios.</p>
                 </div>
             </div>
 
-            <div class="portal-columnas portal-columnas-formulario">
+            <div class="portal-columnas">
                 <div class="panel-bloque">
-                    <div id="confirmacion-ticket" aria-live="polite" hidden></div>
+                    <div id="confirmacion-ticket" class="confirmacion-ticket" aria-live="polite" hidden
+                        style="margin:16px 16px 0"></div>
 
-                    <form id="form-incidencia" novalidate>
+                    <form id="form-incidencia" class="formulario-guiado" novalidate>
+
+                        <div class="plantilla-elegida">
+                            <div>
+                                <span class="etiqueta-mayus">Problema</span>
+                                <strong id="plantilla-nombre" style="display:block">Otro problema</strong>
+                            </div>
+                            <a href="#inicio">Elegir otro</a>
+                        </div>
 
                         <p id="enviando-como" class="aviso-remitente"></p>
 
+                        <!-- Si ya hay un problema general parecido, se avisa antes de escribir -->
+                        <div id="aviso-grave-form"></div>
+
+                        <!-- Pasos rápidos y artículos que pueden resolverlo sin incidencia -->
+                        <section id="prueba-antes" class="prueba-antes" aria-labelledby="titulo-prueba" hidden>
+                            <h3 id="titulo-prueba">Prueba esto antes</h3>
+                            <ol class="pasos-numerados" id="pasos-usuario"></ol>
+                            <ul class="articulos-ayuda" id="articulos-ayuda"></ul>
+                            <div class="fila-acciones">
+                                <button type="button" class="btn-secundario" id="lo-ha-resuelto">Esto lo ha resuelto</button>
+                                <span class="texto-suave">Si no, sigue con el formulario.</span>
+                            </div>
+                        </section>
+                        <p id="gracias-autoservicio" class="nota nota-ok" role="status" hidden></p>
+
                         <div class="form-fila">
-                            <!-- ÁREA -->
                             <div class="form-group">
-                                <label for="area">Área afectada *</label>
+                                <label for="area">Área *</label>
                                 <select id="area" name="area" required aria-describedby="descripcion-area">
-                                    <option value="">Selecciona un área</option>
+                                    <option value="">Elige un área</option>
                                     <option value="hardware">Hardware y equipamiento</option>
                                     <option value="software">Software y aplicaciones</option>
                                     <option value="redes">Redes y conectividad</option>
@@ -122,39 +127,36 @@
                                 <small id="descripcion-area" aria-live="polite"></small>
                             </div>
 
-                            <!-- PRIORIDAD -->
                             <div class="form-group">
-                                <label for="prioridad">Prioridad estimada *</label>
-                                <select id="prioridad" name="prioridad" required aria-describedby="ayuda-prioridad">
-                                    <option value="">Selecciona una prioridad</option>
-                                    <option value="Baja">Baja</option>
-                                    <option value="Media">Media</option>
-                                    <option value="Alta">Alta</option>
+                                <label for="prioridad">¿Cuánto te afecta? *</label>
+                                <select id="prioridad" name="prioridad" required>
+                                    <option value="">Elige una opción</option>
+                                    <option value="Alta">No puedo trabajar</option>
+                                    <option value="Media">Puedo trabajar con dificultad</option>
+                                    <option value="Baja">Es una molestia o una consulta</option>
                                 </select>
-                                <small id="ayuda-prioridad">Alta: no puedes trabajar. Media: te molesta pero puedes seguir. Baja: consulta o mejora.</small>
                             </div>
                         </div>
 
-                        <!-- EQUIPO -->
+                        <!-- Preguntas de la plantilla elegida -->
+                        <div id="preguntas-guia" class="preguntas-guia"></div>
+
                         <div class="form-group">
-                            <label for="equipo_codigo">Equipo afectado (opcional)</label>
+                            <label for="equipo_codigo">Equipo afectado</label>
                             <select id="equipo_codigo" name="equipo_codigo" aria-describedby="ayuda-equipo"></select>
-                            <small id="ayuda-equipo">Si tu equipo no aparece en la lista, elige «Ninguno» y descríbelo:
-                                soporte lo dará de alta.</small>
+                            <small id="ayuda-equipo">Si no aparece, elige «Ninguno» y descríbelo: soporte lo dará de alta.</small>
                         </div>
 
-                        <!-- ASUNTO -->
                         <div class="form-group">
                             <label for="titulo">Asunto *</label>
-                            <input type="text" id="titulo" name="titulo" placeholder="Resume brevemente el problema"
+                            <input type="text" id="titulo" name="titulo" placeholder="Resume el problema en una línea"
                                 maxlength="150" required>
                         </div>
 
-                        <!-- DESCRIPCIÓN -->
                         <div class="form-group">
-                            <label for="descripcion">Descripción detallada *</label>
-                            <textarea id="descripcion" name="descripcion" rows="6"
-                                placeholder="Explica qué ha ocurrido, desde cuándo y qué has probado..."
+                            <label for="descripcion">¿Qué ocurre? *</label>
+                            <textarea id="descripcion" name="descripcion" rows="5"
+                                placeholder="Qué estabas haciendo, qué ha pasado y desde cuándo."
                                 maxlength="4000" required aria-describedby="contador-descripcion"></textarea>
                             <small id="contador-descripcion" class="contador-caracteres">0 / 4000</small>
                         </div>
@@ -162,20 +164,18 @@
                         <p id="mensaje-formulario" class="mensaje-formulario" role="alert"></p>
 
                         <div class="form-acciones">
-                            <button type="submit">Enviar solicitud</button>
+                            <button type="submit">Enviar incidencia</button>
                             <a href="#inicio" class="btn-enlace">Cancelar</a>
                         </div>
                     </form>
-
                 </div>
 
                 <aside class="panel-bloque panel-consejos" aria-labelledby="titulo-consejos">
                     <h3 id="titulo-consejos">Para resolverlo antes</h3>
                     <ul>
-                        <li>Indica <strong>qué estabas haciendo</strong> cuando apareció el problema.</li>
                         <li>Copia el <strong>mensaje de error</strong> exacto, si lo hay.</li>
                         <li>Di si le pasa <strong>a más compañeros</strong> o solo a ti.</li>
-                        <li>Cuenta qué <strong>has probado ya</strong> (reiniciar, otro navegador...).</li>
+                        <li>Cuenta qué <strong>has probado ya</strong>.</li>
                     </ul>
                     <p class="texto-suave">Nunca escribas contraseñas en la incidencia: soporte no te las pedirá.</p>
                 </aside>
@@ -189,7 +189,7 @@
                     <h2 id="titulo-mis">Mis incidencias</h2>
                     <p>Pulsa una incidencia para ver su detalle y hablar con soporte.</p>
                 </div>
-                <a class="btn-principal btn-con-icono" href="#nueva-incidencia">+ Nueva incidencia</a>
+                <a class="btn-principal" href="#inicio">Nueva incidencia</a>
             </div>
 
             <div class="panel-bloque">
@@ -202,7 +202,7 @@
                         <button type="button" data-filtro-lista="todas" aria-pressed="false">Todas</button>
                     </div>
                     <input type="search" id="buscar-mis-incidencias" aria-label="Buscar en mis incidencias"
-                        placeholder="Buscar por código o asunto...">
+                        placeholder="Buscar por código o asunto">
                 </div>
                 <div id="lista-mis-incidencias" aria-live="polite"></div>
             </div>
@@ -210,12 +210,12 @@
 
     </main>
 
-    <!-- PIE DE PÁGINA -->
     <footer>
-        <p>&copy; 2026 Soporte Técnico Pompom. Todos los derechos reservados.</p>
+        <p>© 2026 Pompom Soporte · Versión de demostración</p>
     </footer>
 
     <script src="datos.js"></script>
+    <script src="operativa.js"></script>
     <script src="shell.js"></script>
     <script src="script.js"></script>
 

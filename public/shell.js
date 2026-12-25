@@ -1,13 +1,15 @@
 // ==========================================
 // ARMAZÓN DE LA APLICACIÓN
-// Menú lateral, barra superior con buscador y notificaciones.
+// Barra superior (marca, menú, buscador, notificaciones y usuario) y, en la
+// página principal de cada rol del equipo, una columna de vistas con contadores.
 //
-// Se carga en todas las páginas con sesión, DESPUÉS de datos.js y ANTES
-// del script propio de cada página. Cada página puede registrar:
-//   Pompom.abrirIncidencia = function (codigo) { ... }
-// para que el buscador y las notificaciones abran la ficha sin recargar.
-// Enlaces que entiende: pagina.html?incidencia=POM-0001 y ?vista=<filtro>
-// (la vista pulsa la tarjeta de resumen con ese data-filtro).
+// Se carga en todas las páginas con sesión, DESPUÉS de datos.js y operativa.js
+// y ANTES del script propio de cada página. Cada página puede registrar:
+//   Pompom.abrirIncidencia = function (codigo) { ... }  abre una ficha sin recargar
+//   Pompom.aplicarVista = function (vista) { ... return true; }  aplica una vista
+// y llamar a Pompom.marcarVista(vista) para resaltar la vista activa.
+// Enlaces que entiende: pagina.html?incidencia=POM-0001 y ?vista=<vista>.
+// La columna de vistas aparece si el <body> tiene data-lateral.
 // ==========================================
 
 window.Pompom = window.Pompom || {};
@@ -15,35 +17,22 @@ window.Pompom = window.Pompom || {};
 // ---------- Iconos (SVG propios, sin recursos externos) ----------
 
 const ICONOS = {
-    inicio: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
-    mas: '<path d="M12 5v14M5 12h14"/>',
-    bandeja: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/>',
-    usuarios: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.5 3.5 5.2"/>',
-    caja: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
     campana: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     buscar: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
     salir: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-    escudo: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/>',
-    auriculares: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
-    alerta: '<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/>',
-    escalar: '<path d="M12 19V5M6 11l6-6 6 6"/>',
-    check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
-    pausa: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
-    rayo: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-    reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    grafico: '<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>',
+    vistas: '<path d="M4 5h6v14H4zM14 5h6M14 10h6M14 15h6"/>',
+    bandeja: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/>',
     monitor: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
-    comentario: '<path d="M4 5h16v11H9l-5 4z"/>',
-    cerrar: '<path d="M6 6l12 12M18 6 6 18"/>',
-    bandera: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+    alerta: '<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/>',
+    libro: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
     lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'
 };
 
 // Devuelve el SVG del icono (texto fijo, nunca datos del usuario)
 function icono(nombre, clase) {
     return '<svg class="icono' + (clase ? " " + clase : "") + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ' +
-        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
         (ICONOS[nombre] || "") + "</svg>";
 }
 
@@ -57,6 +46,7 @@ function inicialesDe(nombre) {
 function fechaRelativa(iso) {
     const ms = Date.now() - new Date(iso).getTime();
     if (isNaN(ms)) return "";
+    if (ms < 0) return "en " + duracionTexto(-ms);
     const min = Math.floor(ms / 60000);
     if (min < 1) return "ahora mismo";
     if (min < 60) return "hace " + min + " min";
@@ -80,159 +70,164 @@ function fechaRelativa(iso) {
     const esSolicitante = usuario.rol === "empleado" || usuario.rol === "cliente";
     const esEquipoSoporte = !esSolicitante;
     const paginaActual = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    const hayOperativa = typeof obtenerGraves === "function";
 
     document.body.classList.add("app");
 
-    // ---------- Menú lateral ----------
+    // Las resueltas sin respuesta del solicitante se cierran solas (lo hará el servidor)
+    if (typeof cerrarResueltasSinRespuesta === "function") cerrarResueltasSinRespuesta();
 
+    // ---------- Enlaces de cada rol ----------
     // contador: función que devuelve un número (se recalcula al cambiar datos)
+
     function enlacesDeRol() {
-        const propias = () => obtenerIncidenciasDatos().filter(i => i.usuario_id === usuario.id);
-        const asignadas = () => obtenerIncidenciasDatos().filter(i => i.tecnico_asignado_id === usuario.id);
         const todas = () => obtenerIncidenciasDatos();
+        const propias = () => todas().filter(i => i.usuario_id === usuario.id);
+        const asignadas = () => todas().filter(i => i.tecnico_asignado_id === usuario.id);
         const abierta = i => !ESTADOS_FINALES.includes(i.estado);
+        const sinAsignar = () => todas().filter(i => ESTADOS_SIN_ASIGNAR.includes(i.estado)).length;
 
         if (esSolicitante) {
             return {
                 principal: [
-                    { texto: "Inicio", icono: "inicio", href: "index.html#inicio" },
-                    { texto: "Nueva incidencia", icono: "mas", href: "index.html#nueva-incidencia" },
-                    { texto: "Mis incidencias", icono: "bandeja", href: "index.html#mis-incidencias",
+                    { texto: "Inicio", href: "index.html#inicio" },
+                    { texto: "Nueva incidencia", href: "index.html#nueva-incidencia" },
+                    { texto: "Mis incidencias", href: "index.html#mis-incidencias",
                         contador: () => propias().filter(abierta).length, titulo: "abiertas" }
                 ],
                 vistas: []
             };
         }
 
-        const inventario = { texto: "Inventario", icono: "caja", href: "inventario.html" };
+        const conocimiento = { texto: "Conocimiento", href: "conocimiento.html",
+            contador: hayOperativa && usuario.rol !== "tecnico"
+                ? () => obtenerArticulos(false).filter(articuloPorRevisar).length : null,
+            titulo: "artículos por revisar" };
+        const personal = { texto: "Altas y bajas", href: "personal.html",
+            contador: hayOperativa ? () => tareasPendientesDe(usuario.id).length : null,
+            titulo: "tareas tuyas pendientes" };
+        const inventario = { texto: "Inventario", href: "inventario.html" };
 
         if (usuario.rol === "tecnico") {
+            const mias = () => asignadas().filter(i => ESTADOS_ACTIVOS.includes(i.estado));
             return {
                 principal: [
-                    { texto: "Mis incidencias", icono: "bandeja", href: "tecnico.html",
-                        contador: () => asignadas().filter(i => ESTADOS_ACTIVOS.includes(i.estado)).length, titulo: "activas" },
-                    inventario
+                    { texto: "Bandeja", href: "tecnico.html", contador: () => mias().length, titulo: "activas" },
+                    conocimiento, personal, inventario
                 ],
                 vistas: [
-                    { texto: "En proceso", icono: "rayo", href: "tecnico.html?vista=En proceso",
+                    { grupo: "Mis incidencias" },
+                    { texto: "Activas", vista: "Activas", contador: () => mias().length },
+                    { texto: "En proceso", vista: "En proceso",
                         contador: () => asignadas().filter(i => i.estado === "En proceso").length },
-                    { texto: "Esperando al usuario", icono: "pausa", href: "tecnico.html?vista=Pendiente del usuario",
+                    { texto: "Esperando al usuario", vista: "Pendiente del usuario",
                         contador: () => asignadas().filter(i => i.estado === "Pendiente del usuario").length },
-                    { texto: "Resueltas", icono: "check", href: "tecnico.html?vista=grupo:finalizadas",
+                    { texto: "SLA en riesgo", vista: "riesgo", alerta: true,
+                        contador: () => mias().filter(i => slaCoincide(i, "riesgo")).length },
+                    { texto: "Reabiertas", vista: "reabiertas",
+                        contador: () => mias().filter(i => i.reaperturas > 0).length },
+                    { texto: "Resueltas y cerradas", vista: "grupo:finalizadas",
                         contador: () => asignadas().filter(i => ESTADOS_FINALES.includes(i.estado)).length }
                 ]
             };
         }
 
         const principal = [];
-        if (usuario.rol === "admin") {
-            principal.push({ texto: "Administración", icono: "escudo", href: "admin.html",
-                contador: () => todas().filter(i => ESTADOS_SIN_ASIGNAR.includes(i.estado)).length, titulo: "sin asignar" });
-        }
-        principal.push({ texto: "Panel de soporte", icono: "auriculares", href: "responsable.html",
-            contador: usuario.rol === "admin" ? null
-                : () => todas().filter(i => ESTADOS_SIN_ASIGNAR.includes(i.estado)).length, titulo: "sin asignar" });
-        principal.push(inventario);
+        if (usuario.rol === "admin") principal.push({ texto: "Administración", href: "admin.html" });
+        principal.push({ texto: "Panel de soporte", href: "responsable.html", contador: sinAsignar, titulo: "sin asignar" });
+        principal.push(conocimiento, personal, inventario);
 
         return {
             principal: principal,
             vistas: [
-                { texto: "Sin asignar", icono: "bandeja", href: "responsable.html?vista=cola",
-                    contador: () => todas().filter(i => ESTADOS_SIN_ASIGNAR.includes(i.estado)).length },
-                { texto: "Escaladas", icono: "escalar", href: "responsable.html?vista=escaladas",
+                { grupo: "Asignación" },
+                { texto: "Sin asignar", vista: "cola", contador: sinAsignar },
+                { texto: "Escaladas", vista: "escaladas",
                     contador: () => todas().filter(i => i.estado === "Escalada").length },
-                { texto: "SLA en riesgo", icono: "reloj", href: "responsable.html?vista=riesgo", alerta: true,
+                { grupo: "Supervisión" },
+                { texto: "Abiertas", vista: "abiertas", contador: () => todas().filter(abierta).length },
+                { texto: "SLA en riesgo", vista: "riesgo", alerta: true,
                     contador: () => todas().filter(i => abierta(i) && slaCoincide(i, "riesgo")).length },
-                { texto: "Prioridad alta", icono: "bandera", href: "responsable.html?vista=alta",
-                    contador: () => todas().filter(i => abierta(i) && i.prioridad === "Alta").length }
+                { texto: "Prioridad alta", vista: "alta",
+                    contador: () => todas().filter(i => abierta(i) && i.prioridad === "Alta").length },
+                { texto: "Reabiertas", vista: "reabiertas",
+                    contador: () => todas().filter(i => abierta(i) && i.reaperturas > 0).length },
+                { grupo: "Servicio" },
+                { texto: "Incidencias graves", vista: "graves", alerta: true,
+                    contador: hayOperativa ? () => gravesActivas().length : null },
+                { texto: "Equipo técnico", vista: "equipo" },
+                { texto: "Informes", vista: "informes" }
             ]
         };
     }
 
     const enlaces = enlacesDeRol();
-    const lateral = document.createElement("aside");
-    lateral.className = "app-lateral";
-    lateral.id = "app-lateral";
-    lateral.setAttribute("aria-label", "Menú principal");
+    const elementosContador = [];
+
+    function añadirContador(a, enlace) {
+        if (!enlace.contador) return;
+        const cuenta = document.createElement("span");
+        cuenta.className = "app-contador" + (enlace.alerta ? " app-contador-alerta" : "");
+        a.appendChild(cuenta);
+        elementosContador.push({ el: cuenta, fn: enlace.contador, titulo: enlace.titulo || "" });
+    }
+
+    function crearEnlace(enlace) {
+        const a = document.createElement("a");
+        a.href = enlace.href;
+        const texto = document.createElement("span");
+        texto.textContent = enlace.texto;
+        a.appendChild(texto);
+        añadirContador(a, enlace);
+        return a;
+    }
+
+    // ---------- Barra superior ----------
 
     const marca = document.createElement("a");
     marca.className = "app-marca";
     marca.href = esSolicitante ? "index.html#inicio" : paginaInicio(usuario);
-    marca.innerHTML = '<img src="assets/images/logo.svg" alt="" width="32" height="32">' +
-        '<span><strong>Pompom Soporte</strong><small>Centro de servicio TIC</small></span>';
-    lateral.appendChild(marca);
+    marca.innerHTML = '<img src="assets/images/logo.svg" alt="" width="24" height="24">' +
+        "<span>Pompom</span><small>Soporte</small>";
+    barra.insertBefore(marca, barra.firstChild);
 
-    if (esSolicitante) {
-        const nueva = document.createElement("a");
-        nueva.className = "app-btn-nueva";
-        nueva.href = "index.html#nueva-incidencia";
-        nueva.innerHTML = icono("mas") + "<span>Nueva incidencia</span>";
-        lateral.appendChild(nueva);
+    const nav = document.createElement("nav");
+    nav.className = "app-nav";
+    nav.setAttribute("aria-label", "Menú principal");
+    enlaces.principal.forEach(e => nav.appendChild(crearEnlace(e)));
+    marca.after(nav);
+
+    // Botón de menú (móvil) con el mismo menú en una lista desplegable
+    const botonMenu = document.createElement("button");
+    botonMenu.type = "button";
+    botonMenu.className = "app-btn-icono app-btn-menu";
+    botonMenu.setAttribute("aria-label", "Menú");
+    botonMenu.setAttribute("aria-expanded", "false");
+    botonMenu.setAttribute("aria-controls", "app-nav-movil");
+    botonMenu.innerHTML = icono("menu");
+    barra.insertBefore(botonMenu, barra.firstChild);
+
+    const navMovil = document.createElement("nav");
+    navMovil.className = "app-nav-movil";
+    navMovil.id = "app-nav-movil";
+    navMovil.setAttribute("aria-label", "Menú principal");
+    navMovil.hidden = true;
+    enlaces.principal.forEach(e => navMovil.appendChild(crearEnlace(e)));
+    document.body.appendChild(navMovil);
+
+    function abrirMenuMovil(abrir) {
+        navMovil.hidden = !abrir;
+        botonMenu.setAttribute("aria-expanded", String(abrir));
     }
-
-    const elementosContador = [];
-
-    function crearGrupo(titulo, lista) {
-        if (!lista.length) return;
-        const nav = document.createElement("nav");
-        nav.className = "app-menu";
-        nav.setAttribute("aria-label", titulo);
-        const cabecera = document.createElement("p");
-        cabecera.className = "app-menu-titulo";
-        cabecera.textContent = titulo;
-        nav.appendChild(cabecera);
-        lista.forEach(enlace => {
-            const a = document.createElement("a");
-            a.href = enlace.href;
-            a.innerHTML = icono(enlace.icono);
-            const texto = document.createElement("span");
-            texto.className = "app-menu-texto";
-            texto.textContent = enlace.texto;
-            a.appendChild(texto);
-            if (enlace.contador) {
-                const cuenta = document.createElement("span");
-                cuenta.className = "app-contador" + (enlace.alerta ? " app-contador-alerta" : "");
-                a.appendChild(cuenta);
-                elementosContador.push({ el: cuenta, fn: enlace.contador, titulo: enlace.titulo || "" });
-            }
-            nav.appendChild(a);
-        });
-        lateral.appendChild(nav);
-    }
-
-    crearGrupo("Menú", enlaces.principal);
-    crearGrupo("Vistas rápidas", enlaces.vistas);
-
-    // Pie del menú: la persona conectada
-    const pie = document.createElement("div");
-    pie.className = "app-lateral-pie";
-    const avatar = document.createElement("span");
-    avatar.className = "avatar";
-    avatar.setAttribute("aria-hidden", "true");
-    avatar.textContent = inicialesDe(usuario.nombre_completo);
-    const quien = document.createElement("span");
-    quien.className = "app-quien";
-    const nombre = document.createElement("strong");
-    nombre.textContent = usuario.nombre_completo;
-    const rol = document.createElement("small");
-    rol.textContent = NOMBRES_ROL[usuario.rol] || usuario.rol;
-    quien.append(nombre, rol);
-    pie.append(avatar, quien);
-    lateral.appendChild(pie);
-
-    document.body.insertBefore(lateral, document.body.firstChild);
-
-    const fondo = document.createElement("div");
-    fondo.className = "app-fondo-lateral";
-    fondo.hidden = true;
-    document.body.appendChild(fondo);
+    botonMenu.addEventListener("click", () => abrirMenuMovil(navMovil.hidden));
+    navMovil.addEventListener("click", e => { if (e.target.closest("a")) abrirMenuMovil(false); });
 
     // Enlace activo: misma página (y mismo # en el portal)
     function marcarEnlaceActivo() {
-        lateral.querySelectorAll(".app-menu a").forEach(a => {
+        document.querySelectorAll(".app-nav a, .app-nav-movil a").forEach(a => {
             const url = new URL(a.href, location.href);
             const pagina = (url.pathname.split("/").pop() || "index.html").toLowerCase();
-            let activo = pagina === paginaActual && !url.search;
+            let activo = pagina === paginaActual;
             if (activo && url.hash) activo = url.hash === (location.hash || "#inicio");
             if (activo) a.setAttribute("aria-current", "page");
             else a.removeAttribute("aria-current");
@@ -240,6 +235,87 @@ function fechaRelativa(iso) {
     }
     marcarEnlaceActivo();
     window.addEventListener("hashchange", marcarEnlaceActivo);
+
+    // ---------- Columna de vistas ----------
+
+    const conLateral = esEquipoSoporte && document.body.hasAttribute("data-lateral") && enlaces.vistas.length;
+    let lateral = null;
+    let botonLateral = null;
+    let fondo = null;
+
+    if (conLateral) {
+        document.body.classList.add("con-lateral");
+        lateral = document.createElement("aside");
+        lateral.className = "app-lateral";
+        lateral.id = "app-lateral";
+        lateral.setAttribute("aria-label", "Vistas");
+
+        let grupoActual = null;
+        enlaces.vistas.forEach(v => {
+            if (v.grupo) {
+                grupoActual = document.createElement("nav");
+                grupoActual.className = "app-menu";
+                grupoActual.setAttribute("aria-label", v.grupo);
+                const titulo = document.createElement("p");
+                titulo.className = "app-menu-titulo";
+                titulo.textContent = v.grupo;
+                grupoActual.appendChild(titulo);
+                lateral.appendChild(grupoActual);
+                return;
+            }
+            const a = crearEnlace({ texto: v.texto, href: paginaActual + "?vista=" + encodeURIComponent(v.vista),
+                contador: v.contador, alerta: v.alerta });
+            a.dataset.vista = v.vista;
+            grupoActual.appendChild(a);
+        });
+
+        const main = document.querySelector("body > main");
+        document.body.insertBefore(lateral, main);
+
+        // En pantallas estrechas la columna se abre con un botón
+        botonLateral = document.createElement("button");
+        botonLateral.type = "button";
+        botonLateral.className = "app-btn-icono app-btn-lateral";
+        botonLateral.setAttribute("aria-label", "Mostrar vistas");
+        botonLateral.setAttribute("aria-controls", "app-lateral");
+        botonLateral.setAttribute("aria-expanded", "false");
+        botonLateral.innerHTML = icono("vistas");
+        nav.after(botonLateral);
+
+        fondo = document.createElement("div");
+        fondo.className = "app-fondo-lateral";
+        fondo.hidden = true;
+        document.body.appendChild(fondo);
+
+        botonLateral.addEventListener("click", () => abrirLateral(!lateral.classList.contains("abierta")));
+        fondo.addEventListener("click", () => abrirLateral(false));
+
+        // Las vistas se aplican sin recargar si la página sabe hacerlo
+        lateral.addEventListener("click", e => {
+            const a = e.target.closest("a[data-vista]");
+            if (!a) return;
+            abrirLateral(false);
+            if (Pompom.aplicarVista && Pompom.aplicarVista(a.dataset.vista)) {
+                e.preventDefault();
+                Pompom.marcarVista(a.dataset.vista);
+            }
+        });
+    }
+
+    function abrirLateral(abrir) {
+        if (!lateral) return;
+        lateral.classList.toggle("abierta", abrir);
+        fondo.hidden = !abrir;
+        botonLateral.setAttribute("aria-expanded", String(abrir));
+    }
+
+    Pompom.marcarVista = function (vista) {
+        if (!lateral) return;
+        lateral.querySelectorAll("a[data-vista]").forEach(a => {
+            if (a.dataset.vista === vista) a.setAttribute("aria-current", "true");
+            else a.removeAttribute("aria-current");
+        });
+    };
 
     function actualizarContadores() {
         elementosContador.forEach(c => {
@@ -252,27 +328,6 @@ function fechaRelativa(iso) {
     }
     Pompom.actualizarContadores = actualizarContadores;
 
-    // ---------- Barra superior ----------
-
-    const botonLateral = document.createElement("button");
-    botonLateral.type = "button";
-    botonLateral.className = "app-btn-icono app-btn-lateral";
-    botonLateral.setAttribute("aria-label", "Abrir menú");
-    botonLateral.setAttribute("aria-controls", "app-lateral");
-    botonLateral.setAttribute("aria-expanded", "false");
-    botonLateral.innerHTML = icono("menu");
-    barra.insertBefore(botonLateral, barra.firstChild);
-
-    function abrirLateral(abrir) {
-        lateral.classList.toggle("abierta", abrir);
-        fondo.hidden = !abrir;
-        botonLateral.setAttribute("aria-expanded", String(abrir));
-        botonLateral.setAttribute("aria-label", abrir ? "Cerrar menú" : "Abrir menú");
-    }
-    botonLateral.addEventListener("click", () => abrirLateral(!lateral.classList.contains("abierta")));
-    fondo.addEventListener("click", () => abrirLateral(false));
-    lateral.addEventListener("click", e => { if (e.target.closest("a")) abrirLateral(false); });
-
     const acciones = barra.querySelector(".app-acciones");
 
     // ---------- Buscador ----------
@@ -280,7 +335,7 @@ function fechaRelativa(iso) {
     const buscador = document.createElement("div");
     buscador.className = "app-buscador";
     buscador.setAttribute("role", "search");
-    buscador.innerHTML = icono("buscar", "app-buscador-icono") +
+    buscador.innerHTML = icono("buscar") +
         '<input type="search" id="buscador-global" autocomplete="off" role="combobox" ' +
         'aria-autocomplete="list" aria-expanded="false" aria-controls="resultados-busqueda">' +
         '<kbd aria-hidden="true">/</kbd>' +
@@ -289,9 +344,9 @@ function fechaRelativa(iso) {
 
     const campo = buscador.querySelector("input");
     const resultados = buscador.querySelector("#resultados-busqueda");
-    campo.placeholder = esEquipoSoporte ? "Buscar incidencia o equipo…" : "Buscar en mis incidencias…";
+    campo.placeholder = esEquipoSoporte ? "Buscar incidencia, equipo o artículo" : "Buscar en mis incidencias";
     campo.setAttribute("aria-label", esEquipoSoporte
-        ? "Buscar incidencias por código o título, y equipos por código"
+        ? "Buscar incidencias por código o título, equipos por código y artículos de conocimiento"
         : "Buscar en mis incidencias por código o título");
 
     // Incidencias que esta persona puede abrir desde su panel
@@ -315,12 +370,11 @@ function fechaRelativa(iso) {
         }
     }
 
-    function crearResultado(href, iconoNombre, principal, secundario, alPulsar) {
+    function crearResultado(href, principal, secundario, alPulsar) {
         const a = document.createElement("a");
         a.href = href;
         a.className = "app-resultado";
         a.setAttribute("role", "option");
-        a.innerHTML = icono(iconoNombre);
         const textos = document.createElement("span");
         const p = document.createElement("strong");
         p.textContent = principal;
@@ -337,6 +391,13 @@ function fechaRelativa(iso) {
         campo.setAttribute("aria-expanded", "false");
     }
 
+    function tituloGrupo(texto) {
+        const t = document.createElement("p");
+        t.className = "app-desplegable-titulo";
+        t.textContent = texto;
+        resultados.appendChild(t);
+    }
+
     function buscar() {
         const texto = campo.value.trim().toLowerCase();
         resultados.replaceChildren();
@@ -350,29 +411,33 @@ function fechaRelativa(iso) {
             ? obtenerEquipos().filter(e => e.codigo.toLowerCase().includes(texto) ||
                 (e.marca + " " + e.modelo).toLowerCase().includes(texto)).slice(0, 4)
             : [];
+        const articulos = esEquipoSoporte && hayOperativa
+            ? obtenerArticulos(false).filter(a => (a.titulo + " " + a.sintoma).toLowerCase().includes(texto)).slice(0, 4)
+            : [];
 
         if (incidencias.length) {
-            const t = document.createElement("p");
-            t.className = "app-desplegable-titulo";
-            t.textContent = "Incidencias";
-            resultados.appendChild(t);
+            tituloGrupo("Incidencias");
             incidencias.forEach(i => {
-                resultados.appendChild(crearResultado(urlIncidencia(i.codigo), "bandeja",
+                resultados.appendChild(crearResultado(urlIncidencia(i.codigo),
                     i.codigo + " · " + i.titulo, i.estado + " · " + fechaRelativa(i.fecha_creacion),
                     e => { cerrarResultados(); campo.value = ""; irAIncidencia(i.codigo, e); }));
             });
         }
         if (equipos.length) {
-            const t = document.createElement("p");
-            t.className = "app-desplegable-titulo";
-            t.textContent = "Equipos";
-            resultados.appendChild(t);
+            tituloGrupo("Equipos");
             equipos.forEach(e => {
-                resultados.appendChild(crearResultado("inventario.html?equipo=" + encodeURIComponent(e.codigo), "monitor",
+                resultados.appendChild(crearResultado("inventario.html?equipo=" + encodeURIComponent(e.codigo),
                     e.codigo + " · " + e.tipo + " " + e.marca + " " + e.modelo, e.estado + (e.sede ? " · " + e.sede : "")));
             });
         }
-        if (!incidencias.length && !equipos.length) {
+        if (articulos.length) {
+            tituloGrupo("Base de conocimiento");
+            articulos.forEach(a => {
+                resultados.appendChild(crearResultado("conocimiento.html?articulo=" + a.id,
+                    a.titulo, nombreAreaDatos(a.area)));
+            });
+        }
+        if (!incidencias.length && !equipos.length && !articulos.length) {
             const vacio = document.createElement("p");
             vacio.className = "app-desplegable-vacio";
             vacio.textContent = "Sin resultados para «" + campo.value.trim() + "».";
@@ -408,7 +473,8 @@ function fechaRelativa(iso) {
     });
 
     // ---------- Notificaciones ----------
-    // Se deducen del historial y los comentarios; se guarda solo hasta cuándo se han leído.
+    // Se deducen del historial, los comentarios, las incidencias graves y las
+    // altas y bajas; se guarda solo hasta cuándo se han leído.
 
     const CLAVE_AVISOS_LEIDOS = "pompom_avisos_leidos";
 
@@ -432,47 +498,75 @@ function fechaRelativa(iso) {
         incidencias.forEach(i => { porCodigo[i.codigo] = i; });
         const eventos = [];
         const ajeno = id => id !== usuario.id;
-        const añadir = (codigo, fecha, iconoNombre, texto) => {
+        const deIncidencia = (codigo, fecha, texto) => {
             const i = porCodigo[codigo];
-            if (i) eventos.push({ codigo: codigo, fecha: fecha, icono: iconoNombre, texto: texto, titulo: i.titulo });
+            if (i) eventos.push({ href: urlIncidencia(codigo), codigo: codigo, fecha: fecha, texto: texto,
+                detalle: codigo + " · " + i.titulo });
         };
+        const otro = (href, fecha, texto, detalle) => eventos.push({ href: href, fecha: fecha, texto: texto, detalle: detalle });
 
         if (esSolicitante) {
             obtenerHistorial().forEach(h => {
                 const i = porCodigo[h.codigo];
                 if (!i || i.usuario_id !== usuario.id || !ajeno(h.actor_id)) return;
-                if (h.tipo === "estado") añadir(h.codigo, h.fecha, h.a === "Resuelta" ? "check" : "rayo",
-                    "Tu incidencia ha pasado a «" + h.a + "»");
-                else if (h.tipo === "asignacion" || h.tipo === "reasignacion") añadir(h.codigo, h.fecha, "usuarios",
-                    "Un técnico se ha hecho cargo de tu incidencia");
+                if (h.tipo === "estado" && h.a === "Resuelta") deIncidencia(h.codigo, h.fecha, "Resuelta: confirma si está solucionado");
+                else if (h.tipo === "estado") deIncidencia(h.codigo, h.fecha, "Tu incidencia ha pasado a «" + h.a + "»");
+                else if (h.tipo === "asignacion" || h.tipo === "reasignacion") deIncidencia(h.codigo, h.fecha, "Un técnico se ha hecho cargo de tu incidencia");
             });
             obtenerComentarios().forEach(c => {
                 const i = porCodigo[c.codigo];
                 if (i && i.usuario_id === usuario.id && c.tipo === "publico" && ajeno(c.autor_id)) {
-                    añadir(c.codigo, c.fecha, "comentario", "Soporte te ha respondido");
+                    deIncidencia(c.codigo, c.fecha, "Soporte te ha respondido");
                 }
             });
+            if (hayOperativa) {
+                obtenerGraves().forEach(g => {
+                    const afectado = g.afectados.some(a => a.usuario_id === usuario.id) ||
+                        g.incidencias.some(c => porCodigo[c] && porCodigo[c].usuario_id === usuario.id);
+                    const visible = gravesParaUsuario(usuario).some(x => x.id === g.id);
+                    if (visible) otro("index.html#inicio", g.fecha_inicio, "Problema en curso: " + g.titulo, g.codigo);
+                    if (afectado) {
+                        g.actualizaciones.slice(1).forEach(a =>
+                            otro("index.html#inicio", a.fecha, "Novedades sobre «" + g.titulo + "»", a.texto));
+                    }
+                });
+            }
         } else if (usuario.rol === "tecnico") {
             obtenerHistorial().forEach(h => {
                 if ((h.tipo === "asignacion" || h.tipo === "reasignacion") && h.a === usuario.nombre_completo && ajeno(h.actor_id)) {
-                    añadir(h.codigo, h.fecha, "bandeja", "Te han asignado una incidencia");
+                    deIncidencia(h.codigo, h.fecha, "Te han asignado una incidencia");
+                }
+                const i = porCodigo[h.codigo];
+                if (h.tipo === "reapertura" && i && i.tecnico_asignado_id === usuario.id) {
+                    deIncidencia(h.codigo, h.fecha, "El solicitante dice que sigue pasando");
                 }
             });
             obtenerComentarios().forEach(c => {
                 const i = porCodigo[c.codigo];
                 if (i && i.tecnico_asignado_id === usuario.id && ajeno(c.autor_id)) {
-                    añadir(c.codigo, c.fecha, "comentario", "Nuevo comentario de " + nombreUsuarioPorId(c.autor_id));
+                    deIncidencia(c.codigo, c.fecha, "Nuevo comentario de " + nombreUsuarioPorId(c.autor_id));
                 }
             });
         } else {
             obtenerHistorial().forEach(h => {
                 if (!ajeno(h.actor_id)) return;
-                if (h.tipo === "creacion") añadir(h.codigo, h.fecha, "mas", "Nueva incidencia de " + nombreUsuarioPorId(h.actor_id));
-                else if (h.tipo === "escalado") añadir(h.codigo, h.fecha, "escalar", "Incidencia escalada" + (h.a ? " a " + h.a : ""));
-                else if (h.tipo === "estado" && h.a === "Pendiente de asignación") añadir(h.codigo, h.fecha, "alerta", "Pendiente de asignar de nuevo");
+                if (h.tipo === "creacion") deIncidencia(h.codigo, h.fecha, "Nueva incidencia de " + nombreUsuarioPorId(h.actor_id));
+                else if (h.tipo === "escalado") deIncidencia(h.codigo, h.fecha, "Incidencia escalada" + (h.a ? " a " + h.a : ""));
+                else if (h.tipo === "devolucion") deIncidencia(h.codigo, h.fecha, "Escalado devuelto a " + h.a);
+                else if (h.tipo === "reapertura") deIncidencia(h.codigo, h.fecha, "Reabierta por el solicitante");
+                else if (h.tipo === "estado" && h.a === "Pendiente de asignación") deIncidencia(h.codigo, h.fecha, "Pendiente de asignar de nuevo");
             });
         }
-        return eventos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 20);
+
+        // Tareas de altas y bajas asignadas a esta persona
+        if (esEquipoSoporte && hayOperativa) {
+            tareasPendientesDe(usuario.id).forEach(r => {
+                otro("personal.html?proceso=" + r.proceso.id, r.proceso.fecha_solicitud,
+                    "Tarea de " + (r.proceso.tipo === "alta" ? "alta" : "baja") + ": " + r.tarea.texto,
+                    r.proceso.codigo + " · " + r.proceso.persona_nombre);
+            });
+        }
+        return eventos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 25);
     }
 
     const avisos = document.createElement("div");
@@ -496,8 +590,7 @@ function fechaRelativa(iso) {
         const nuevos = eventos.filter(e => new Date(e.fecha).getTime() > limite).length;
         puntoAvisos.hidden = nuevos === 0;
         puntoAvisos.textContent = nuevos > 9 ? "9+" : String(nuevos);
-        botonAvisos.setAttribute("aria-label", nuevos
-            ? "Notificaciones: " + nuevos + " sin leer" : "Notificaciones");
+        botonAvisos.setAttribute("aria-label", nuevos ? "Notificaciones: " + nuevos + " sin leer" : "Notificaciones");
 
         listaAvisos.replaceChildren();
         if (!eventos.length) {
@@ -508,9 +601,8 @@ function fechaRelativa(iso) {
             return;
         }
         eventos.forEach(ev => {
-            const enlace = crearResultado(urlIncidencia(ev.codigo), ev.icono, ev.texto,
-                ev.codigo + " · " + ev.titulo + " · " + fechaRelativa(ev.fecha),
-                e => { cerrarAvisos(); irAIncidencia(ev.codigo, e); });
+            const enlace = crearResultado(ev.href, ev.texto, ev.detalle + " · " + fechaRelativa(ev.fecha),
+                ev.codigo ? e => { cerrarAvisos(); irAIncidencia(ev.codigo, e); } : () => cerrarAvisos());
             enlace.removeAttribute("role");
             if (new Date(ev.fecha).getTime() > limite) enlace.classList.add("no-leido");
             listaAvisos.appendChild(enlace);
@@ -540,16 +632,16 @@ function fechaRelativa(iso) {
 
     // ---------- Usuario y cierre de sesión ----------
 
-    const chip = document.createElement("div");
+    const chip = document.createElement("span");
     chip.className = "app-usuario";
-    const avatarChip = avatar.cloneNode(true);
-    const textosChip = quien.cloneNode(true);
-    chip.append(avatarChip, textosChip);
+    const nombre = document.createElement("strong");
+    nombre.textContent = usuario.nombre_completo;
+    chip.append(nombre, " · " + (usuario.rol === "tecnico" && usuario.nivel_soporte
+        ? usuario.nivel_soporte : NOMBRES_ROL[usuario.rol] || usuario.rol));
     const salir = document.getElementById("cerrar-sesion");
     acciones.insertBefore(chip, salir);
     if (salir) {
         salir.classList.add("app-btn-icono", "app-btn-salir");
-        salir.setAttribute("aria-label", "Cerrar sesión");
         salir.title = "Cerrar sesión";
         salir.innerHTML = icono("salir") + '<span class="app-salir-texto">Salir</span>';
     }
@@ -558,11 +650,13 @@ function fechaRelativa(iso) {
     document.addEventListener("click", e => {
         if (!buscador.contains(e.target)) cerrarResultados();
         if (!avisos.contains(e.target)) cerrarAvisos();
+        if (!navMovil.contains(e.target) && !botonMenu.contains(e.target)) abrirMenuMovil(false);
     });
     document.addEventListener("keydown", e => {
         if (e.key !== "Escape") return;
         if (!panelAvisos.hidden) { cerrarAvisos(); botonAvisos.focus(); }
-        if (lateral.classList.contains("abierta")) { abrirLateral(false); botonLateral.focus(); }
+        if (!navMovil.hidden) { abrirMenuMovil(false); botonMenu.focus(); }
+        if (lateral && lateral.classList.contains("abierta")) { abrirLateral(false); botonLateral.focus(); }
     });
 
     // ---------- Refresco y enlaces profundos ----------
@@ -571,33 +665,16 @@ function fechaRelativa(iso) {
         actualizarContadores();
         actualizarAvisos();
     }
+    Pompom.refrescar = refrescar;
 
-    // Tras cualquier cambio (cerrar una ficha, guardar, volver a la pestaña...)
+    // Tras cualquier cambio (cerrar una ventana, guardar, volver a la pestaña...)
     document.addEventListener("close", () => setTimeout(refrescar, 0), true);
     document.addEventListener("submit", () => setTimeout(refrescar, 0), true);
     window.addEventListener("focus", refrescar);
     window.addEventListener("storage", refrescar);
 
-    // Vistas rápidas dentro de la misma página: pulsan la tarjeta sin recargar
-    lateral.addEventListener("click", e => {
-        const a = e.target.closest("a");
-        if (!a) return;
-        const url = new URL(a.href, location.href);
-        const pagina = (url.pathname.split("/").pop() || "index.html").toLowerCase();
-        const vista = url.searchParams.get("vista");
-        if (vista && pagina === paginaActual && aplicarVista(vista)) e.preventDefault();
-    });
-
-    function aplicarVista(vista) {
-        const tarjeta = Array.from(document.querySelectorAll("#resumen-tarjetas [data-filtro]"))
-            .find(b => b.dataset.filtro === vista);
-        if (!tarjeta) return false;
-        tarjeta.click();
-        return true;
-    }
-
     // Espera a que se hayan ejecutado todos los scripts de la página («load»)
-    // y a que estén los datos; así su Pompom.abrirIncidencia y sus tarjetas ya existen.
+    // y a que estén los datos; así su Pompom.abrirIncidencia y sus vistas ya existen.
     const paginaCargada = new Promise(resolver => {
         if (document.readyState === "complete") resolver();
         else window.addEventListener("load", resolver, { once: true });
@@ -607,7 +684,7 @@ function fechaRelativa(iso) {
         const parametros = new URLSearchParams(location.search);
         const vista = parametros.get("vista");
         const codigo = parametros.get("incidencia");
-        if (vista) aplicarVista(vista);
+        if (vista && Pompom.aplicarVista && Pompom.aplicarVista(vista)) Pompom.marcarVista(vista);
         if (codigo && Pompom.abrirIncidencia) Pompom.abrirIncidencia(codigo);
         if (vista || codigo) {
             parametros.delete("vista");

@@ -1,19 +1,25 @@
 // ==========================================
-// PANEL DEL TÉCNICO
+// BANDEJA DEL TÉCNICO
+// Lista de sus incidencias a la izquierda y ficha a la derecha.
+// Sin ninguna abierta, la derecha muestra el resumen del día.
 // ==========================================
 
 let tecnicoActual = null;
 let codigoAbierto = null;
-
-const tablaTecnico = document.getElementById("tabla-tecnico");
-const mensajeVacio = document.getElementById("mensaje-vacio");
-const buscador = document.getElementById("buscar-incidencia");
-const filtroEstado = document.getElementById("filtro-estado");
-const filtroPrioridad = document.getElementById("filtro-prioridad");
-const modal = document.getElementById("modal-tecnico");
-const mensajeModal = document.getElementById("mt-mensaje");
+let vistaActual = "Activas";
 
 const q = id => document.getElementById(id);
+const lista = q("lista-tecnico");
+const mensajeFicha = q("f-mensaje");
+
+const NOMBRES_VISTA = {
+    "Activas": "Activas",
+    "En proceso": "En proceso",
+    "Pendiente del usuario": "Esperando al usuario",
+    "riesgo": "SLA en riesgo",
+    "reabiertas": "Reabiertas",
+    "grupo:finalizadas": "Resueltas y cerradas"
+};
 
 function refrescarTecnico() {
     tecnicoActual = obtenerUsuarioSesion();
@@ -23,237 +29,112 @@ function misIncidencias() {
     return obtenerIncidenciasDatos().filter(i => i.tecnico_asignado_id === tecnicoActual.id);
 }
 
-// ---------- Perfil y resumen ----------
-
-function pintarPerfil() {
-    const t = tecnicoActual;
-    q("saludo-tecnico").textContent = "Hola, " + (t.nombre_completo.split(" ")[0] || "técnico") + ".";
-    q("perfil-puesto").textContent = t.puesto || "Técnico de soporte";
-    q("perfil-nivel").textContent = t.nivel_soporte || "N1";
-    q("perfil-sede").textContent = t.sede || "—";
-    q("perfil-horario").textContent = t.horario || "—";
-    q("perfil-especialidades").innerHTML = chips((t.especialidades || []).map(nombreAreaDatos));
-    q("perfil-certificaciones").innerHTML = chips(t.certificaciones || [], "chip-gris");
-    q("perfil-disponible").value = t.disponible ? "si" : "no";
+function coincideVista(i, vista) {
+    if (vista === "Activas") return ESTADOS_ACTIVOS.includes(i.estado);
+    if (vista === "riesgo") return ESTADOS_ACTIVOS.includes(i.estado) && slaCoincide(i, "riesgo");
+    if (vista === "reabiertas") return ESTADOS_ACTIVOS.includes(i.estado) && i.reaperturas > 0;
+    return estadoCoincide(i.estado, vista);
 }
 
-function pintarResumen() {
-    const mias = misIncidencias();
-    const activas = mias.filter(i => ESTADOS_ACTIVOS.includes(i.estado)).length;
-    const max = tecnicoActual.max_tickets || 0;
-    q("res-activas").textContent = activas;
-    q("res-limite").textContent = "Límite: " + max;
-    q("res-proceso").textContent = mias.filter(i => i.estado === "En proceso").length;
-    q("res-espera").textContent = mias.filter(i => i.estado === "Pendiente del usuario").length;
-    q("res-resueltas").textContent = mias.filter(i => ESTADOS_FINALES.includes(i.estado)).length;
-    q("perfil-carga").innerHTML = barraCargaHTML(activas, max);
-}
+// ---------- Lista ----------
 
-// ---------- Tabla ----------
-
-function pintarTabla() {
-    const texto = buscador.value.trim().toLowerCase();
-    const estado = filtroEstado.value;
-    const prioridad = filtroPrioridad.value;
+function pintarLista() {
+    const texto = q("buscar-incidencia").value.trim().toLowerCase();
+    const orden = q("orden-lista").value;
 
     const filtradas = misIncidencias()
-        .filter(i => {
-            if (estado === "Activas") return ESTADOS_ACTIVOS.includes(i.estado);
-            return estadoCoincide(i.estado, estado);
-        })
-        .filter(i => prioridad === "Todas" || i.prioridad === prioridad)
+        .filter(i => coincideVista(i, vistaActual))
         .filter(i => !texto ||
             i.codigo.toLowerCase().includes(texto) ||
             (i.titulo || "").toLowerCase().includes(texto) ||
             nombreSolicitanteDatos(i).toLowerCase().includes(texto))
-        // Primero lo que vence antes; las cerradas y las que no tienen SLA, al final
-        .sort((a, b) =>
-            (limiteResolucionMs(a) - limiteResolucionMs(b)) ||
-            (PESO_PRIORIDAD[a.prioridad] - PESO_PRIORIDAD[b.prioridad]) ||
-            (new Date(a.fecha_creacion) - new Date(b.fecha_creacion)));
+        .sort((a, b) => {
+            if (orden === "antiguas") return new Date(a.fecha_creacion) - new Date(b.fecha_creacion);
+            if (orden === "recientes") return new Date(b.fecha_creacion) - new Date(a.fecha_creacion);
+            // Por plazo: primero lo que vence antes; luego prioridad y antigüedad
+            return (limiteResolucionMs(a) - limiteResolucionMs(b)) ||
+                (PESO_PRIORIDAD[a.prioridad] - PESO_PRIORIDAD[b.prioridad]) ||
+                (new Date(a.fecha_creacion) - new Date(b.fecha_creacion));
+        });
 
-    tablaTecnico.innerHTML = filtradas.map(i =>
-        "<tr>" +
-        "<td><span class=\"codigo-ticket\">" + escaparHTML(i.codigo) + "</span></td>" +
-        "<td>" + escaparHTML(i.titulo) + "</td>" +
-        "<td>" + escaparHTML(nombreAreaDatos(i.area)) + "</td>" +
-        "<td>" + badgePrioridad(i.prioridad) + "</td>" +
-        "<td>" + badgeEstado(i.estado) + "</td>" +
-        "<td>" + badgeSLA(slaResolucion(i)) + "</td>" +
-        "<td>" + escaparHTML(nombreSolicitanteDatos(i)) + "</td>" +
-        '<td><button type="button" class="btn-ver-detalle" data-codigo="' + escaparHTML(i.codigo) + '">Ver detalle</button></td>' +
-        "</tr>"
-    ).join("");
-
-    mensajeVacio.style.display = filtradas.length ? "none" : "block";
-    marcarTarjetaActiva(q("resumen-tarjetas"), estado);
+    q("titulo-lista").textContent = NOMBRES_VISTA[vistaActual] || "Incidencias";
+    q("total-lista").textContent = filtradas.length + (filtradas.length === 1 ? " incidencia" : " incidencias");
+    lista.innerHTML = filtradas.length
+        ? filtradas.map(i => itemIncidenciaHTML(i, { seleccionada: i.codigo === codigoAbierto, mostrarSolicitante: true })).join("")
+        : '<p class="texto-vacio">No hay incidencias en esta vista.</p>';
 }
 
 function refrescarTodo() {
     refrescarTecnico();
-    pintarResumen();
-    pintarTabla();
+    pintarLista();
+    if (codigoAbierto) pintarFicha(); else pintarResumenDia();
+    if (Pompom.actualizarContadores) Pompom.actualizarContadores();
 }
 
-// ---------- Modal ----------
+// Vistas de la columna lateral (shell.js)
+Pompom.aplicarVista = function (vista) {
+    if (!NOMBRES_VISTA[vista]) return false;
+    vistaActual = vista;
+    q("buscar-incidencia").value = "";
+    pintarLista();
+    return true;
+};
 
-function abrirModal(codigo) {
-    const i = buscarIncidencia(codigo);
-    if (!i || i.tecnico_asignado_id !== tecnicoActual.id) return;
-    codigoAbierto = codigo;
-    mostrarAvisoForm(mensajeModal, "");
-    pintarModal();
-    if (!modal.open) modal.showModal();
+// ---------- Resumen del día ----------
+
+function pintarResumenDia() {
+    const t = tecnicoActual;
+    const mias = misIncidencias();
+    const activas = mias.filter(i => ESTADOS_ACTIVOS.includes(i.estado));
+    const riesgo = activas.filter(i => slaCoincide(i, "riesgo"));
+    const espera = activas.filter(i => i.estado === "Pendiente del usuario");
+    const reabiertas = activas.filter(i => i.reaperturas > 0);
+
+    q("saludo-tecnico").textContent = "Tu día, " + (t.nombre_completo.split(" ")[0] || "");
+    q("fecha-hoy").textContent = new Date().toLocaleDateString("es-ES",
+        { weekday: "long", day: "numeric", month: "long" }) + " · " + (t.nivel_soporte || "N1") +
+        " · carga " + activas.length + " de " + (t.max_tickets || 0);
+
+    q("cifras-dia").innerHTML = [
+        ["Activas", activas.length, "", false],
+        ["SLA en riesgo", riesgo.length, "vencidas o por vencer", riesgo.length > 0],
+        ["Esperando al usuario", espera.length, "", false],
+        ["Reabiertas", reabiertas.length, "el usuario dijo que seguía", reabiertas.length > 0]
+    ].map(c => '<div class="cifra' + (c[3] ? " alerta" : "") + '"><div class="v">' + c[1] + '</div>' +
+        '<div class="l">' + escaparHTML(c[0]) + "</div>" + (c[2] ? '<div class="d">' + escaparHTML(c[2]) + "</div>" : "") +
+        "</div>").join("");
+
+    const vencen = activas.slice().sort((a, b) => limiteResolucionMs(a) - limiteResolucionMs(b)).slice(0, 5);
+    q("lista-vencen").innerHTML = vencen.length ? vencen.map(i =>
+        '<li><a href="?incidencia=' + encodeURIComponent(i.codigo) + '" data-codigo="' + escaparHTML(i.codigo) + '">' +
+        '<span class="codigo-ticket">' + escaparHTML(i.codigo) + "</span> " + escaparHTML(i.titulo) +
+        '<span class="meta">' + badgeSLA(slaResolucion(i)) + " · " + escaparHTML(i.estado) + "</span></a></li>"
+    ).join("") : '<li class="texto-suave">No tienes incidencias activas.</li>';
+
+    const tareas = tareasPendientesDe(t.id);
+    q("lista-tareas").innerHTML = tareas.length ? tareas.map(r =>
+        '<li><a href="personal.html?proceso=' + r.proceso.id + '">' + escaparHTML(r.tarea.texto) +
+        '<span class="meta">' + escaparHTML(r.proceso.codigo + " · " + r.proceso.persona_nombre) + " · antes del " +
+        escaparHTML(formatearFecha(r.tarea.fecha_limite + "T12:00:00")) +
+        (tareaVencida(r.tarea) ? ' · <span class="sla-vencido">vencida</span>' : "") + "</span></a></li>"
+    ).join("") : '<li class="texto-suave">No tienes tareas pendientes.</li>';
+
+    q("perfil").innerHTML = htmlPropiedades([
+        ["Puesto", t.puesto || "Técnico de soporte"],
+        ["Nivel", t.nivel_soporte || "N1"],
+        ["Sede", t.sede || "—"],
+        ["Horario", t.horario || "—"],
+        ["Especialidades", (t.especialidades || []).map(nombreAreaDatos).join(", ") || "—"]
+    ]);
+    q("perfil-disponible").value = t.disponible ? "si" : "no";
 }
 
-function pintarModal() {
-    const i = buscarIncidencia(codigoAbierto);
-    if (!i || i.tecnico_asignado_id !== tecnicoActual.id) {
-        // Ya no es suya (por ejemplo, tras escalar)
-        if (modal.open) modal.close();
-        return;
-    }
-    q("mt-codigo").textContent = "Código: " + i.codigo;
-    q("mt-general").innerHTML = htmlGrid([
-        ["Título", i.titulo],
-        ["Tipo", i.tipo === "aviso_proveedor" ? "Aviso de proveedor" : "Incidencia"],
-        ["Área", nombreAreaDatos(i.area)],
-        ["Prioridad", i.prioridad],
-        ["Estado", i.estado],
-        ["Nivel requerido", i.nivel_soporte],
-        ["Creada", formatearFechaHora(i.fecha_creacion)],
-        ["Última actualización", formatearFechaHora(i.fecha_actualizacion)]
-    ].concat(paresSLA(i)));
-    q("mt-descripcion").textContent = i.descripcion || "—";
-    q("mt-solicitante").innerHTML = htmlGrid(filaSolicitante(i));
-
-    const editable = ESTADOS_ACTIVOS.includes(i.estado);
-    q("mt-diagnostico").value = i.diagnostico || "";
-    q("mt-respuesta").value = i.respuesta_soporte || "";
-    q("mt-notas").value = i.notas_internas || "";
-    ["mt-diagnostico", "mt-respuesta", "mt-notas"].forEach(id => { q(id).disabled = !editable; });
-    q("mt-acciones-textos").hidden = !editable;
-
-    // Estados posibles
-    const siguientes = TRANSICIONES_TECNICO[i.estado] || [];
-    q("mt-nuevo-estado").innerHTML = siguientes.map(e =>
-        '<option value="' + escaparHTML(e) + '">' + escaparHTML(e) + "</option>").join("");
-    q("mt-seccion-estado").hidden = siguientes.length === 0;
-
-    // Niveles de escalado
-    const superiores = NIVELES.filter(n => nivelNumero(n) > nivelNumero(i.nivel_soporte));
-    q("mt-nivel-destino").innerHTML = superiores.map(n =>
-        '<option value="' + n + '">' + n + "</option>").join("");
-    q("mt-seccion-escalar").hidden = !(editable && superiores.length);
-    q("mt-motivo-escalado").value = "";
-
-    q("mt-seccion-equipo").hidden = !editable;
-    pintarSelectorEquipo(i);
-
-    q("form-comentario").hidden = !editable;
-    renderComentarios(q("mt-comentarios"), i.codigo, true);
-    renderHistorial(q("mt-historial"), i.codigo);
-}
-
-// Equipos del solicitante primero y después el resto del inventario en servicio
-function pintarSelectorEquipo(i) {
-    const selector = q("mt-equipo");
-    const propios = i.usuario_id ? equiposDeUsuario(i.usuario_id) : [];
-    const resto = obtenerEquipos()
-        .filter(e => e.estado !== "Retirado" && !propios.some(p => p.codigo === e.codigo))
-        .sort((a, b) => a.codigo.localeCompare(b.codigo, "es", { numeric: true }));
-    const texto = e => e.codigo + " · " + e.tipo + " " + e.marca + " " + e.modelo +
-        (e.usuario_id ? " · " + nombreUsuarioPorId(e.usuario_id) : "");
-
-    selector.replaceChildren(new Option("Ninguno", ""));
-    [["Equipos del solicitante", propios], ["Resto del inventario", resto]].forEach(([titulo, lista]) => {
-        if (!lista.length) return;
-        const grupo = document.createElement("optgroup");
-        grupo.label = titulo;
-        lista.forEach(e => grupo.appendChild(new Option(texto(e), e.codigo)));
-        selector.appendChild(grupo);
-    });
-
-    const actual = normalizarCodigoEquipo(i.equipo_codigo);
-    // Si el equipo actual ya no está en servicio se muestra igualmente
-    if (actual && !selector.querySelector('option[value="' + CSS.escape(actual) + '"]')) {
-        selector.appendChild(new Option(actual + " (retirado o fuera del inventario)", actual));
-    }
-    selector.value = actual;
-
-    q("mt-ficha-equipo").hidden = !actual;
-    q("mt-separador-equipo").hidden = !actual;
-    q("mt-ficha-equipo").href = "inventario.html?equipo=" + encodeURIComponent(actual);
-}
-
-q("mt-guardar-equipo").addEventListener("click", function () {
-    const r = cambiarEquipoIncidencia(codigoAbierto, q("mt-equipo").value, tecnicoActual.id);
-    if (!r.ok) return mostrarAvisoForm(mensajeModal, r.error, "error");
-    mostrarAvisoForm(mensajeModal, r.sinCambios ? "El equipo no ha cambiado." : "Equipo guardado.", "ok");
-    pintarModal();
-    refrescarTodo();
-});
-
-// Al volver de dar de alta un equipo en otra pestaña, la lista se actualiza
-window.addEventListener("focus", function () {
-    const i = modal.open && buscarIncidencia(codigoAbierto);
-    if (i) pintarSelectorEquipo(i);
-});
-
-function textosActuales() {
-    return {
-        diagnostico: q("mt-diagnostico").value,
-        respuesta_soporte: q("mt-respuesta").value,
-        notas_internas: q("mt-notas").value
-    };
-}
-
-q("form-textos").addEventListener("submit", function (e) {
+q("lista-vencen").addEventListener("click", function (e) {
+    const enlace = e.target.closest("[data-codigo]");
+    if (!enlace) return;
     e.preventDefault();
-    const r = guardarTextosTecnico(codigoAbierto, tecnicoActual.id, textosActuales());
-    if (!r.ok) return mostrarAvisoForm(mensajeModal, r.error, "error");
-    mostrarAvisoForm(mensajeModal, r.sinCambios ? "No había cambios que guardar." : "Textos guardados.", "ok");
-    pintarModal();
-    refrescarTodo();
+    abrirFicha(enlace.dataset.codigo);
 });
-
-q("mt-aplicar-estado").addEventListener("click", function () {
-    const nuevo = q("mt-nuevo-estado").value;
-    if (!nuevo) return;
-    const textos = textosActuales();
-    // Guarda antes los textos para que la validación de «Resuelta» los vea
-    const guardado = guardarTextosTecnico(codigoAbierto, tecnicoActual.id, textos);
-    if (!guardado.ok) return mostrarAvisoForm(mensajeModal, guardado.error, "error");
-    const r = cambiarEstadoTecnico(codigoAbierto, nuevo, tecnicoActual.id, textos);
-    if (!r.ok) return mostrarAvisoForm(mensajeModal, r.error, "error");
-    mostrarAvisoForm(mensajeModal, "Estado actualizado a «" + nuevo + "».", "ok");
-    pintarModal();
-    refrescarTodo();
-});
-
-q("mt-escalar").addEventListener("click", function () {
-    const codigo = codigoAbierto;
-    const r = escalarIncidencia(codigo, tecnicoActual.id, q("mt-nivel-destino").value, q("mt-motivo-escalado").value);
-    if (!r.ok) return mostrarAvisoForm(mensajeModal, r.error, "error");
-    modal.close();
-    refrescarTodo();
-    alert("La incidencia " + codigo + " se ha escalado y vuelve a la persona responsable.");
-});
-
-q("form-comentario").addEventListener("submit", function (e) {
-    e.preventDefault();
-    const texto = q("mt-comentario-texto").value;
-    if (!texto.trim()) return mostrarAvisoForm(mensajeModal, "Escribe un comentario.", "error");
-    const c = añadirComentario(codigoAbierto, tecnicoActual.id, q("mt-comentario-tipo").value, texto);
-    if (!c) return mostrarAvisoForm(mensajeModal, "No se pudo guardar el comentario.", "error");
-    registrarHistorial(codigoAbierto, tecnicoActual.id, "comentario",
-        "Comentario " + (c.tipo === "interno" ? "interno" : "público") + " añadido.", null, null);
-    q("mt-comentario-texto").value = "";
-    mostrarAvisoForm(mensajeModal, "Comentario añadido.", "ok");
-    pintarModal();
-});
-
-// ---------- Disponibilidad ----------
 
 q("perfil-disponible").addEventListener("change", function () {
     const usuarios = obtenerUsuarios();
@@ -267,38 +148,330 @@ q("perfil-disponible").addEventListener("change", function () {
         yo.disponible ? "Volverás a recibir asignaciones." : "No recibirás nuevas asignaciones. Tus incidencias actuales no cambian.", "ok");
 });
 
-// ---------- Eventos ----------
+// ---------- Ficha ----------
 
-tablaTecnico.addEventListener("click", function (e) {
-    const boton = e.target.closest("[data-codigo]");
-    if (boton) abrirModal(boton.dataset.codigo);
+function abrirFicha(codigo) {
+    const i = buscarIncidencia(codigo);
+    if (!i || i.tecnico_asignado_id !== tecnicoActual.id) return;
+    codigoAbierto = codigo;
+    mostrarAvisoForm(mensajeFicha, "");
+    cerrarFormularios();
+    q("resumen-dia").hidden = true;
+    q("ficha").hidden = false;
+    document.body.classList.add("viendo-ficha");
+    pintarFicha(true);
+    pintarLista();
+    q("detalle").scrollTop = 0;
+    q("f-titulo").focus({ preventScroll: true });
+}
+
+function cerrarFicha() {
+    codigoAbierto = null;
+    q("ficha").hidden = true;
+    q("resumen-dia").hidden = false;
+    document.body.classList.remove("viendo-ficha");
+    pintarResumenDia();
+    pintarLista();
+}
+
+function cerrarFormularios() {
+    q("f-escalar").hidden = true;
+    q("f-devolver").hidden = true;
+    q("f-abrir-escalar").setAttribute("aria-expanded", "false");
+    q("f-abrir-devolver").setAttribute("aria-expanded", "false");
+}
+
+function pintarFicha(reiniciarTextos) {
+    const i = buscarIncidencia(codigoAbierto);
+    if (!i || i.tecnico_asignado_id !== tecnicoActual.id) {
+        // Ya no es suya (por ejemplo, tras escalar o devolver)
+        cerrarFicha();
+        return;
+    }
+    const activa = ESTADOS_ACTIVOS.includes(i.estado);
+
+    q("f-codigo").textContent = i.codigo + " · abierta el " + formatearFechaHora(i.fecha_creacion);
+    q("f-titulo").textContent = i.titulo;
+
+    // Acciones
+    const siguientes = (TRANSICIONES_TECNICO[i.estado] || []).filter(e => e !== "Resuelta");
+    q("f-nuevo-estado").innerHTML = siguientes.map(e =>
+        '<option value="' + escaparHTML(e) + '">' + escaparHTML(e) + "</option>").join("");
+    q("f-zona-estado").hidden = !siguientes.length;
+    q("f-resolver").hidden = !(TRANSICIONES_TECNICO[i.estado] || []).includes("Resuelta");
+    const superiores = NIVELES.filter(n => nivelNumero(n) > nivelNumero(i.nivel_soporte));
+    q("f-abrir-escalar").hidden = !(activa && superiores.length);
+    q("f-abrir-devolver").hidden = !(activa && traspasoVigente(i));
+    q("f-crear-articulo").href = "conocimiento.html?desde=" + encodeURIComponent(i.codigo);
+    q("f-crear-articulo").hidden = !(ESTADOS_FINALES.includes(i.estado) || (i.diagnostico && i.respuesta_soporte));
+
+    q("esc-nivel").innerHTML = superiores.map(n => '<option value="' + n + '">' + n + "</option>").join("");
+    q("esc-impacto").innerHTML = '<option value="">Elige una opción</option>' +
+        IMPACTOS_TRASPASO.map(t => '<option>' + escaparHTML(t) + "</option>").join("");
+
+    // Avisos: incidencia grave, reabierta, espera al usuario
+    const avisos = [];
+    const grave = graveDeIncidencia(i.codigo);
+    if (grave && grave.estado === "activa") {
+        avisos.push('<div class="nota nota-peligro"><strong>Forma parte de la incidencia grave ' + escaparHTML(grave.codigo) +
+            "</strong>" + escaparHTML(grave.titulo) + ". Se resolverá a la vez que ella; no hace falta trabajarla por separado.</div>");
+    }
+    if (i.reaperturas > 0 && activa) {
+        avisos.push('<div class="nota nota-aviso"><strong>Reabierta ' + (i.reaperturas > 1 ? i.reaperturas + " veces" : "") +
+            "</strong>El solicitante indicó que el problema seguía. Su mensaje está en la conversación.</div>");
+    }
+    q("f-avisos").innerHTML = avisos.join("");
+    q("f-traspaso").innerHTML = htmlTraspasos(i);
+
+    q("f-descripcion").textContent = i.descripcion || "—";
+    q("f-respuestas").innerHTML = htmlPropiedades((i.respuestas || []).map(r => [r.pregunta, r.respuesta]));
+    q("f-respuestas").hidden = !(i.respuestas || []).length;
+
+    // Pasos de diagnóstico de la plantilla
+    const plantilla = i.plantilla_id ? buscarPlantilla(i.plantilla_id) : null;
+    const pasos = plantilla ? plantilla.pasos_diagnostico : [];
+    const hechos = i.pasos_hechos || [];
+    q("f-seccion-pasos").hidden = !pasos.length;
+    q("f-pasos").innerHTML = pasos.map((p, n) =>
+        '<label><input type="checkbox" data-paso="' + n + '"' + (hechos.includes(p) ? " checked" : "") +
+        (activa ? "" : " disabled") + "><span>" + escaparHTML(p) + "</span></label>").join("");
+
+    // Artículos relacionados
+    const articulos = articulosRelacionados(i, 3);
+    q("f-seccion-articulos").hidden = !articulos.length;
+    q("f-articulos").innerHTML = articulos.map(a =>
+        '<li><a href="conocimiento.html?articulo=' + a.id + '" target="_blank" rel="noopener">' + escaparHTML(a.titulo) +
+        '<span class="meta">' + escaparHTML(nombreAreaDatos(a.area)) +
+        (a.solucion_temporal ? " · tiene solución temporal" : "") +
+        (articuloPorRevisar(a) ? " · pendiente de revisar" : "") + "</span></a></li>").join("");
+
+    // Conversación
+    renderComentarios(q("f-comentarios"), i.codigo, true);
+    q("form-comentario").hidden = !activa;
+
+    if (reiniciarTextos) {
+        q("f-diagnostico").value = i.diagnostico || "";
+        q("f-respuesta").value = i.respuesta_soporte || "";
+        q("f-notas").value = i.notas_internas || "";
+    }
+    ["f-diagnostico", "f-respuesta", "f-notas"].forEach(id => { q(id).disabled = !activa; });
+    q("f-acciones-textos").hidden = !activa;
+
+    renderHistorial(q("f-historial"), i.codigo);
+
+    // Columna de datos
+    const sla = slaResolucion(i);
+    q("f-detalles").innerHTML = htmlPropiedades([
+        ["Estado", { html: badgeEstado(i.estado) }],
+        ["Prioridad", { html: badgePrioridad(i.prioridad) }],
+        ["SLA", { html: badgeSLA(sla) }],
+        ["Nivel", i.nivel_soporte],
+        ["Área", nombreAreaDatos(i.area)],
+        ["Plantilla", plantilla ? plantilla.titulo : "—"],
+        ["Actualizada", fechaCorta(i.fecha_actualizacion || i.fecha_creacion)]
+    ]);
+    q("f-solicitante").innerHTML = htmlPropiedades(filaSolicitante(i).filter(p => p[0] !== "Equipo"));
+    q("f-seccion-equipo").hidden = !activa;
+    pintarSelectorEquipo(i);
+}
+
+// Equipos del solicitante primero y después el resto del inventario en servicio
+function pintarSelectorEquipo(i) {
+    const selector = q("f-equipo");
+    const propios = i.usuario_id ? equiposDeUsuario(i.usuario_id) : [];
+    const resto = obtenerEquipos()
+        .filter(e => e.estado !== "Retirado" && !propios.some(p => p.codigo === e.codigo))
+        .sort((a, b) => a.codigo.localeCompare(b.codigo, "es", { numeric: true }));
+    const texto = e => e.codigo + " · " + e.tipo + " " + e.marca + " " + e.modelo +
+        (e.usuario_id ? " · " + nombreUsuarioPorId(e.usuario_id) : "");
+
+    selector.replaceChildren(new Option("Ninguno", ""));
+    [["Equipos del solicitante", propios], ["Resto del inventario", resto]].forEach(([titulo, equipos]) => {
+        if (!equipos.length) return;
+        const grupo = document.createElement("optgroup");
+        grupo.label = titulo;
+        equipos.forEach(e => grupo.appendChild(new Option(texto(e), e.codigo)));
+        selector.appendChild(grupo);
+    });
+
+    const actual = normalizarCodigoEquipo(i.equipo_codigo);
+    if (actual && !selector.querySelector('option[value="' + CSS.escape(actual) + '"]')) {
+        selector.appendChild(new Option(actual + " (retirado o fuera del inventario)", actual));
+    }
+    selector.value = actual;
+    q("f-ficha-equipo").hidden = !actual;
+    q("f-ficha-equipo").href = "inventario.html?equipo=" + encodeURIComponent(actual);
+}
+
+function textosActuales() {
+    return {
+        diagnostico: q("f-diagnostico").value,
+        respuesta_soporte: q("f-respuesta").value,
+        notas_internas: q("f-notas").value
+    };
+}
+
+function tras(r, textoOk) {
+    if (!r.ok) {
+        mostrarAvisoForm(mensajeFicha, r.error, "error");
+        return false;
+    }
+    mostrarAvisoForm(mensajeFicha, textoOk, "ok");
+    refrescarTodo();
+    return true;
+}
+
+// ---------- Acciones ----------
+
+q("f-aplicar-estado").addEventListener("click", function () {
+    const nuevo = q("f-nuevo-estado").value;
+    if (!nuevo) return;
+    const guardado = guardarTextosTecnico(codigoAbierto, tecnicoActual.id, textosActuales());
+    if (!guardado.ok) return mostrarAvisoForm(mensajeFicha, guardado.error, "error");
+    tras(cambiarEstadoTecnico(codigoAbierto, nuevo, tecnicoActual.id, textosActuales()),
+        "Estado cambiado a «" + nuevo + "».");
 });
 
-[buscador, filtroEstado, filtroPrioridad].forEach(el => {
-    el.addEventListener(el === buscador ? "input" : "change", pintarTabla);
+q("f-resolver").addEventListener("click", function () {
+    const textos = textosActuales();
+    if (!textos.diagnostico.trim() || !textos.respuesta_soporte.trim()) {
+        mostrarAvisoForm(mensajeFicha, "Para resolver, escribe el diagnóstico y la respuesta para el solicitante (más abajo).", "error");
+        q("f-diagnostico").focus();
+        return;
+    }
+    const guardado = guardarTextosTecnico(codigoAbierto, tecnicoActual.id, textos);
+    if (!guardado.ok) return mostrarAvisoForm(mensajeFicha, guardado.error, "error");
+    tras(cambiarEstadoTecnico(codigoAbierto, "Resuelta", tecnicoActual.id, textos),
+        "Resuelta. El solicitante tiene " + DIAS_CIERRE_AUTOMATICO + " días para confirmarlo; si no responde, se cerrará sola.");
 });
 
-// Tarjetas de resumen: filtran la tabla por ese estado y limpian el resto de filtros
-activarTarjetasFiltro(q("resumen-tarjetas"), function (filtro) {
-    filtroEstado.value = filtro;
-    buscador.value = "";
-    filtroPrioridad.value = "Todas";
-    pintarTabla();
-    desplazarHasta(tablaTecnico.closest(".admin-listado"));
+q("form-textos").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const r = guardarTextosTecnico(codigoAbierto, tecnicoActual.id, textosActuales());
+    tras(r, r.sinCambios ? "No había cambios que guardar." : "Guardado.");
 });
 
-activarCierreModal(modal, q("mt-cerrar"), q("mt-cerrar-pie"));
+q("f-guardar-equipo").addEventListener("click", function () {
+    const r = cambiarEquipoIncidencia(codigoAbierto, q("f-equipo").value, tecnicoActual.id);
+    tras(r, r.sinCambios ? "El equipo no ha cambiado." : "Equipo guardado.");
+});
+
+// Pasos de diagnóstico: se guardan al marcarlos
+q("f-pasos").addEventListener("change", function (e) {
+    const casilla = e.target.closest("input[data-paso]");
+    if (!casilla) return;
+    const i = buscarIncidencia(codigoAbierto);
+    const plantilla = i && buscarPlantilla(i.plantilla_id);
+    if (!plantilla) return;
+    const r = marcarPasoDiagnostico(codigoAbierto, tecnicoActual.id, plantilla.pasos_diagnostico[Number(casilla.dataset.paso)], casilla.checked);
+    if (!r.ok) mostrarAvisoForm(mensajeFicha, r.error, "error");
+});
+
+// Escalar: abre la ficha de traspaso con los pasos ya hechos
+q("f-abrir-escalar").addEventListener("click", function () {
+    const abrir = q("f-escalar").hidden;
+    cerrarFormularios();
+    if (!abrir) return;
+    const i = buscarIncidencia(codigoAbierto);
+    const hechos = (i.pasos_hechos || []);
+    q("esc-probado").value = hechos.length ? hechos.map(p => "- " + p).join("\n") + "\n" : "";
+    q("esc-motivo").value = "";
+    q("esc-adjuntos").value = "";
+    q("esc-impacto").value = "";
+    q("f-escalar").hidden = false;
+    this.setAttribute("aria-expanded", "true");
+    q("esc-probado").focus();
+});
+q("esc-cancelar").addEventListener("click", cerrarFormularios);
+
+q("f-escalar").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const codigo = codigoAbierto;
+    const nivel = q("esc-nivel").value;
+    const r = escalarIncidencia(codigo, tecnicoActual.id, nivel, {
+        probado: q("esc-probado").value,
+        motivo: q("esc-motivo").value,
+        impacto: q("esc-impacto").value,
+        adjuntos: q("esc-adjuntos").value
+    });
+    if (!r.ok) return mostrarAvisoForm(mensajeFicha, r.error, "error");
+    cerrarFicha();
+    refrescarTodo();
+    q("total-lista").textContent = codigo + " escalada a " + nivel + ". Vuelve a la responsable para asignarla.";
+});
+
+q("f-abrir-devolver").addEventListener("click", function () {
+    const abrir = q("f-devolver").hidden;
+    cerrarFormularios();
+    if (!abrir) return;
+    q("dev-motivo").value = "";
+    q("f-devolver").hidden = false;
+    this.setAttribute("aria-expanded", "true");
+    q("dev-motivo").focus();
+});
+q("dev-cancelar").addEventListener("click", cerrarFormularios);
+
+q("f-devolver").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const codigo = codigoAbierto;
+    const r = devolverEscalado(codigo, tecnicoActual.id, q("dev-motivo").value);
+    if (!r.ok) return mostrarAvisoForm(mensajeFicha, r.error, "error");
+    cerrarFicha();
+    refrescarTodo();
+    q("total-lista").textContent = codigo + " devuelta al nivel anterior.";
+});
+
+q("form-comentario").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const texto = q("f-comentario-texto").value;
+    if (!texto.trim()) return mostrarAvisoForm(mensajeFicha, "Escribe un comentario.", "error");
+    const c = añadirComentario(codigoAbierto, tecnicoActual.id, q("f-comentario-tipo").value, texto);
+    if (!c) return mostrarAvisoForm(mensajeFicha, "No se pudo guardar el comentario.", "error");
+    registrarHistorial(codigoAbierto, tecnicoActual.id, "comentario",
+        "Comentario " + (c.tipo === "interno" ? "interno" : "público") + " añadido.", null, null);
+    q("f-comentario-texto").value = "";
+    tras({ ok: true }, c.tipo === "interno" ? "Nota interna añadida." : "Mensaje enviado al solicitante.");
+});
+
+// ---------- Eventos de la lista ----------
+
+lista.addEventListener("click", function (e) {
+    const item = e.target.closest("[data-codigo]");
+    if (item) abrirFicha(item.dataset.codigo);
+});
+q("buscar-incidencia").addEventListener("input", pintarLista);
+q("orden-lista").addEventListener("change", pintarLista);
+q("f-volver").addEventListener("click", cerrarFicha);
+
+// Al volver de otra pestaña (alta de un equipo, un artículo...) se repinta
+window.addEventListener("focus", function () {
+    if (!tecnicoActual) return;
+    refrescarTecnico();
+    pintarLista();
+    if (codigoAbierto) pintarFicha(false);
+});
+
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && codigoAbierto && !e.target.closest("input, textarea, select")) cerrarFicha();
+});
 
 // El buscador y las notificaciones de la barra superior abren aquí la ficha (shell.js)
-Pompom.abrirIncidencia = abrirModal;
-activarRespuestasPredefinidas(q("mt-plantilla"), q("mt-comentario-texto"), q("mt-comentario-tipo"),
+Pompom.abrirIncidencia = function (codigo) {
+    const i = buscarIncidencia(codigo);
+    if (i && !coincideVista(i, vistaActual)) {
+        vistaActual = ESTADOS_FINALES.includes(i.estado) ? "grupo:finalizadas" : "Activas";
+        Pompom.marcarVista(vistaActual);
+    }
+    abrirFicha(codigo);
+};
+activarRespuestasPredefinidas(q("f-plantilla"), q("f-comentario-texto"), q("f-comentario-tipo"),
     () => buscarIncidencia(codigoAbierto));
 activarCierreSesionEquipo();
 
 inicializarDatosDemo().then(() => {
     refrescarTecnico();
     if (!tecnicoActual) return;
-    pintarPerfil();
-    pintarResumen();
-    pintarTabla();
+    Pompom.marcarVista(vistaActual);
+    pintarLista();
+    pintarResumenDia();
 });

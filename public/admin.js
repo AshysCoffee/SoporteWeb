@@ -1165,6 +1165,8 @@ document.getElementById("confirmar-restaurar").addEventListener(
             guardarHistorial(Array.isArray(datos.historial) ? datos.historial : []);
             guardarEquipos(Array.isArray(datos.equipos) ? datos.equipos : []);
             localStorage.setItem(CLAVE_SEDES, JSON.stringify(Array.isArray(datos.sedes) ? datos.sedes : []));
+            // Plantillas, artículos, incidencias graves y altas/bajas vuelven a sembrarse
+            CLAVES_OPERATIVA.forEach(clave => localStorage.removeItem(clave));
             localStorage.setItem(CLAVE_VERSION_DEMO, VERSION_DATOS_DEMO);
 
         } catch (error) {
@@ -1277,7 +1279,8 @@ const PESTANAS_ADMIN = {
     solicitudes: "seccion-solicitudes",
     usuarios: "seccion-usuarios",
     sedes: "seccion-sedes",
-    sla: "seccion-sla"
+    sla: "seccion-sla",
+    plantillas: "seccion-plantillas"
 };
 const barraPestanas = document.querySelector(".barra-pestanas");
 

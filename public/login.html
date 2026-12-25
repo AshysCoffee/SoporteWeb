@@ -4,8 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
-    <title>Acceso administración | Soporte Técnico Pompom</title>
+    <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+    <title>Iniciar sesión | Pompom Soporte</title>
+    <link rel="stylesheet" href="estilos.css">
     <link rel="stylesheet" href="login.css">
     <script src="usuarios.js"></script>
     <script>
@@ -27,19 +28,21 @@
     </script>
 </head>
 
-<body>
+<body class="pagina-login">
 
     <main class="login-contenedor">
         <section class="login-tarjeta">
             <div class="login-marca">
-                <img src="assets/images/logo.svg" alt="" width="56" height="56">
-                <h1>Soporte Técnico Pompom</h1>
-                <p>Acceso al portal de soporte</p>
+                <img src="assets/images/logo.svg" alt="" width="30" height="30">
+                <div>
+                    <h1>Pompom Soporte</h1>
+                    <p>Servicio de soporte técnico</p>
+                </div>
             </div>
 
             <div class="login-intro" id="intro-login">
-                <h2>¡Hola de nuevo!</h2>
-                <p>Introduce tus credenciales para acceder al panel.</p>
+                <h2>Iniciar sesión</h2>
+                <p>Con tu correo de empresa.</p>
             </div>
 
             <form id="form-login">
@@ -101,7 +104,7 @@
             </details>
 
             <a class="login-volver" href="index.html">
-                Volver al portal principal
+                Ir al portal de incidencias
             </a>
         </section>
     </main>

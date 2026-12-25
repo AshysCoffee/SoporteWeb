@@ -348,9 +348,20 @@ function comentariosPublicosDelTecnico(codigo, tecnicoId) {
     );
 }
 
-// El técnico escala a un nivel superior: libera la incidencia y vuelve
-// a la cola del responsable con el nivel requerido más alto.
-function escalarIncidencia(codigo, actorId, nivelDestino, motivo) {
+// ---------- Escalado con ficha de traspaso ----------
+// Quien escala deja por escrito qué ha probado, por qué escala y a quién
+// afecta, para que el siguiente nivel no repita el diagnóstico.
+
+const IMPACTOS_TRASPASO = [
+    "Solo al solicitante",
+    "A varias personas",
+    "A toda una sede",
+    "A toda la empresa o a un cliente entero"
+];
+
+// traspaso: { probado, motivo, impacto, adjuntos }
+function escalarIncidencia(codigo, actorId, nivelDestino, traspaso) {
+    traspaso = traspaso || {};
     const incidencia = buscarIncidencia(codigo);
     if (!incidencia) return { ok: false, error: "La incidencia no existe." };
     if (incidencia.tecnico_asignado_id !== actorId) {
@@ -362,19 +373,101 @@ function escalarIncidencia(codigo, actorId, nivelDestino, motivo) {
     if (!NIVELES.includes(nivelDestino) || nivelNumero(nivelDestino) <= nivelNumero(incidencia.nivel_soporte)) {
         return { ok: false, error: "El nivel de destino debe ser superior al actual (" + incidencia.nivel_soporte + ")." };
     }
-    const motivoTexto = String(motivo || "").trim();
-    if (motivoTexto.length < 10) {
-        return { ok: false, error: "Explica el motivo del escalado (mínimo 10 caracteres)." };
+    const probado = String(traspaso.probado || "").trim().slice(0, 1500);
+    const motivo = String(traspaso.motivo || "").trim().slice(0, 800);
+    const adjuntos = String(traspaso.adjuntos || "").trim().slice(0, 800);
+    if (probado.length < 15) {
+        return { ok: false, error: "Indica qué has probado ya (mínimo 15 caracteres), para que el siguiente nivel no lo repita." };
     }
+    if (motivo.length < 10) {
+        return { ok: false, error: "Explica por qué escalas y qué necesitas del siguiente nivel (mínimo 10 caracteres)." };
+    }
+    if (!IMPACTOS_TRASPASO.includes(traspaso.impacto)) {
+        return { ok: false, error: "Indica a quién afecta el problema." };
+    }
+
     const nivelAnterior = incidencia.nivel_soporte;
+    const traspasos = (incidencia.traspasos || []).concat([{
+        fecha: new Date().toISOString(),
+        autor_id: actorId,
+        de_nivel: nivelAnterior,
+        a_nivel: nivelDestino,
+        probado: probado,
+        motivo: motivo,
+        impacto: traspaso.impacto,
+        adjuntos: adjuntos,
+        devolucion: null
+    }]);
     modificarIncidencia(codigo, {
         estado: "Escalada",
         tecnico_asignado_id: null,
-        nivel_soporte: nivelDestino
+        nivel_soporte: nivelDestino,
+        traspasos: traspasos
     });
     registrarHistorial(codigo, actorId, "escalado",
-        "Escalada de " + nivelAnterior + " a " + nivelDestino + " por " + nombreUsuarioPorId(actorId) + ". Motivo: " + motivoTexto,
+        "Escalada de " + nivelAnterior + " a " + nivelDestino + " por " + nombreUsuarioPorId(actorId) + ". Motivo: " + motivo,
         nivelAnterior, nivelDestino);
+    return { ok: true };
+}
+
+// Último traspaso recibido que sigue vigente (o null)
+function traspasoVigente(incidencia) {
+    const lista = incidencia.traspasos || [];
+    const ultimo = lista[lista.length - 1];
+    return ultimo && !ultimo.devolucion && ultimo.a_nivel === incidencia.nivel_soporte ? ultimo : null;
+}
+
+// El técnico que recibe una escalada que no procede la devuelve al nivel
+// anterior con un motivo. Vuelve a la cola para que se asigne de nuevo.
+function devolverEscalado(codigo, actorId, motivo) {
+    const incidencia = buscarIncidencia(codigo);
+    if (!incidencia) return { ok: false, error: "La incidencia no existe." };
+    if (incidencia.tecnico_asignado_id !== actorId) {
+        return { ok: false, error: "Esta incidencia no está asignada a tu usuario." };
+    }
+    if (!ESTADOS_ACTIVOS.includes(incidencia.estado)) {
+        return { ok: false, error: "Solo se pueden devolver incidencias activas." };
+    }
+    const traspaso = traspasoVigente(incidencia);
+    if (!traspaso) return { ok: false, error: "Esta incidencia no te ha llegado por un escalado." };
+    const motivoTexto = String(motivo || "").trim().slice(0, 800);
+    if (motivoTexto.length < 10) {
+        return { ok: false, error: "Explica por qué no procede el escalado (mínimo 10 caracteres)." };
+    }
+    // El traspaso vigente es siempre el último de la lista
+    const traspasos = incidencia.traspasos.slice();
+    traspasos[traspasos.length - 1] = Object.assign({}, traspaso, {
+        devolucion: { fecha: new Date().toISOString(), autor_id: actorId, motivo: motivoTexto }
+    });
+    modificarIncidencia(codigo, {
+        estado: "Pendiente de asignación",
+        tecnico_asignado_id: null,
+        nivel_soporte: traspaso.de_nivel,
+        traspasos: traspasos
+    });
+    registrarHistorial(codigo, actorId, "devolucion",
+        "Devuelta de " + traspaso.a_nivel + " a " + traspaso.de_nivel + " por " + nombreUsuarioPorId(actorId) +
+        ". Motivo: " + motivoTexto, traspaso.a_nivel, traspaso.de_nivel);
+    return { ok: true };
+}
+
+// ---------- Pasos de diagnóstico ----------
+// Se guardan los textos de los pasos hechos (no su posición), así no se
+// pierden si alguien edita la plantilla después.
+
+function marcarPasoDiagnostico(codigo, actorId, paso, hecho) {
+    const incidencia = buscarIncidencia(codigo);
+    if (!incidencia) return { ok: false, error: "La incidencia no existe." };
+    if (incidencia.tecnico_asignado_id !== actorId) {
+        return { ok: false, error: "Esta incidencia no está asignada a tu usuario." };
+    }
+    if (!ESTADOS_ACTIVOS.includes(incidencia.estado)) {
+        return { ok: false, error: "La incidencia no está activa." };
+    }
+    const texto = String(paso || "").trim();
+    const hechos = (incidencia.pasos_hechos || []).filter(p => p !== texto);
+    if (hecho) hechos.push(texto);
+    modificarIncidencia(codigo, { pasos_hechos: hechos });
     return { ok: true };
 }
 
@@ -509,7 +602,98 @@ function comentarioSolicitante(codigo, usuarioId, texto) {
     return { ok: true };
 }
 
+// ---------- Confirmar la solución o reabrir ----------
+// Cuando el técnico marca una incidencia como resuelta, el solicitante
+// confirma que funciona (se cierra) o dice que sigue pasando (se reabre la
+// misma incidencia). Si no responde en DIAS_CIERRE_AUTOMATICO, se cierra sola.
+
+const DIAS_CIERRE_AUTOMATICO = 5;
+
+function fechaCierreAutomatico(incidencia) {
+    if (incidencia.estado !== "Resuelta" || !incidencia.fecha_resolucion) return null;
+    return new Date(new Date(incidencia.fecha_resolucion).getTime() + DIAS_CIERRE_AUTOMATICO * 86400000);
+}
+
+// puntuacion es opcional (1-5); sin ella la incidencia se cierra igualmente
+function confirmarSolucion(codigo, usuarioId, puntuacion, comentario) {
+    const incidencia = buscarIncidencia(codigo);
+    if (!incidencia || incidencia.usuario_id !== usuarioId) {
+        return { ok: false, error: "No se ha encontrado la incidencia." };
+    }
+    if (incidencia.estado !== "Resuelta") {
+        return { ok: false, error: "Solo se puede confirmar una incidencia resuelta." };
+    }
+    const cambios = { estado: "Cerrada", confirmada_por_usuario: true };
+    const nota = parseInt(puntuacion, 10);
+    if (puntuacion !== "" && puntuacion !== null && puntuacion !== undefined) {
+        if (!(nota >= 1 && nota <= 5)) return { ok: false, error: "La puntuación va del 1 al 5." };
+        cambios.valoracion = {
+            puntuacion: nota,
+            comentario: String(comentario || "").trim().slice(0, 500),
+            fecha: new Date().toISOString()
+        };
+    }
+    modificarIncidencia(codigo, cambios);
+    registrarHistorial(codigo, usuarioId, "confirmacion",
+        "El solicitante confirma que el problema está solucionado" +
+        (cambios.valoracion ? " y valora la atención con " + nota + "/5." : "."), null, null);
+    registrarHistorial(codigo, usuarioId, "estado",
+        "Estado: Resuelta → Cerrada (confirmada por el solicitante).", "Resuelta", "Cerrada");
+    return { ok: true };
+}
+
+// «No, sigue pasando»: la misma incidencia vuelve a su técnico, o a la cola
+// si el técnico ya no está disponible. Queda contada como reapertura.
+function reabrirIncidencia(codigo, usuarioId, motivo) {
+    const incidencia = buscarIncidencia(codigo);
+    if (!incidencia || incidencia.usuario_id !== usuarioId) {
+        return { ok: false, error: "No se ha encontrado la incidencia." };
+    }
+    if (incidencia.estado !== "Resuelta") {
+        return { ok: false, error: "Solo se puede reabrir una incidencia resuelta." };
+    }
+    const texto = String(motivo || "").trim();
+    if (texto.length < 10) {
+        return { ok: false, error: "Cuéntanos qué sigue fallando (mínimo 10 caracteres)." };
+    }
+    const tecnico = obtenerUsuarios().find(u => u.id === incidencia.tecnico_asignado_id);
+    const vuelveAlTecnico = !!(tecnico && tecnico.activo);
+    const nuevoEstado = vuelveAlTecnico ? "En proceso" : "Pendiente de asignación";
+    modificarIncidencia(codigo, {
+        estado: nuevoEstado,
+        tecnico_asignado_id: vuelveAlTecnico ? tecnico.id : null,
+        fecha_resolucion: null,
+        reaperturas: (incidencia.reaperturas || 0) + 1
+    });
+    añadirComentario(codigo, usuarioId, "publico", "Sigue pasando: " + texto);
+    registrarHistorial(codigo, usuarioId, "reapertura",
+        "El solicitante indica que el problema sigue. Reabierta " +
+        (vuelveAlTecnico ? "y devuelta a " + tecnico.nombre_completo : "y enviada a la cola de asignación") + ".",
+        "Resuelta", nuevoEstado);
+    registrarHistorial(codigo, usuarioId, "estado",
+        "Estado: Resuelta → " + nuevoEstado + " (reabierta por el solicitante).", "Resuelta", nuevoEstado);
+    return { ok: true, estado: nuevoEstado };
+}
+
+// Cierra las resueltas que llevan más de DIAS_CIERRE_AUTOMATICO sin respuesta.
+// Lo hará el servidor con una tarea programada; aquí se lanza al abrir cualquier página.
+function cerrarResueltasSinRespuesta() {
+    const ahora = Date.now();
+    let cerradas = 0;
+    obtenerIncidenciasDatos().forEach(i => {
+        const limite = fechaCierreAutomatico(i);
+        if (!limite || limite.getTime() > ahora || i.tipo === "aviso_proveedor") return;
+        modificarIncidencia(i.codigo, { estado: "Cerrada", cierre_automatico: true });
+        registrarHistorial(i.codigo, null, "estado",
+            "Estado: Resuelta → Cerrada (cierre automático: sin respuesta del solicitante en " +
+            DIAS_CIERRE_AUTOMATICO + " días).", "Resuelta", "Cerrada");
+        cerradas++;
+    });
+    return cerradas;
+}
+
 // El solicitante valora una incidencia resuelta, lo que la cierra.
+// (Se mantiene por compatibilidad; el portal usa confirmarSolucion.)
 function valorarIncidencia(codigo, usuarioId, puntuacion, comentario) {
     const incidencia = buscarIncidencia(codigo);
     if (!incidencia || incidencia.usuario_id !== usuarioId) {

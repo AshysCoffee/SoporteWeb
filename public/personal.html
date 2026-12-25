@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+    <title>Altas y bajas | Pompom Soporte</title>
+
+    <link rel="stylesheet" href="estilos.css">
+    <script src="usuarios.js"></script>
+    <script src="auth-guard.js" data-roles="tecnico,responsable,admin"></script>
+    <script src="datos.js"></script>
+    <script src="operativa.js"></script>
+    <script src="equipo-ui.js"></script>
+</head>
+
+<body class="pagina-bandeja">
+
+    <header class="app-barra">
+        <div class="app-titulo">
+            <h1>Altas y bajas de empleados</h1>
+        </div>
+        <div class="app-acciones">
+            <button type="button" id="cerrar-sesion">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- LISTA -->
+        <section class="bandeja-lista" aria-labelledby="titulo-lista">
+            <div class="bandeja-lista-cab">
+                <h2 id="titulo-lista">Altas y bajas</h2>
+                <span class="texto-suave" id="total-lista" aria-live="polite"></span>
+                <button type="button" class="btn-principal" id="nuevo-proceso" hidden>Nueva solicitud</button>
+            </div>
+            <div class="bandeja-filtros">
+                <input type="search" id="buscar-proceso" aria-label="Buscar" placeholder="Nombre, código o sede">
+            </div>
+            <div class="bandeja-filtros">
+                <select id="filtro-estado" aria-label="Mostrar">
+                    <option value="abiertos">En curso</option>
+                    <option value="mias">Con tareas mías</option>
+                    <option value="completados">Completadas</option>
+                    <option value="">Todas</option>
+                </select>
+                <select id="filtro-tipo" aria-label="Tipo">
+                    <option value="">Altas y bajas</option>
+                    <option value="alta">Solo altas</option>
+                    <option value="baja">Solo bajas</option>
+                </select>
+            </div>
+            <div class="bandeja-items" id="lista-procesos" aria-label="Solicitudes"></div>
+        </section>
+
+        <!-- DETALLE -->
+        <section class="bandeja-detalle" id="detalle" aria-label="Detalle">
+
+            <!-- Resumen: se ve cuando no hay ninguna solicitud abierta -->
+            <div class="resumen-dia" id="resumen">
+                <div>
+                    <h2>Altas y bajas</h2>
+                    <p class="texto-suave">Cada incorporación o salida es una lista de tareas con responsable y fecha.
+                        Nadie empieza sin equipo ni se va con accesos abiertos.</p>
+                </div>
+
+                <div class="cifras-linea" id="cifras"></div>
+
+                <div class="portal-columnas">
+                    <section aria-labelledby="titulo-mis-tareas">
+                        <h3 class="titulo-seccion" id="titulo-mis-tareas">Tus tareas pendientes</h3>
+                        <ul class="lista-simple" id="lista-mis-tareas"></ul>
+                    </section>
+                    <section aria-labelledby="titulo-proximas">
+                        <h3 class="titulo-seccion" id="titulo-proximas">Próximas fechas</h3>
+                        <ul class="lista-simple" id="lista-proximas"></ul>
+                    </section>
+                </div>
+            </div>
+
+            <!-- SOLICITUD -->
+            <article id="ficha" aria-labelledby="p-titulo" hidden>
+                <div class="ficha-cab">
+                    <button type="button" class="btn-volver btn-secundario" id="p-volver">← Volver a la lista</button>
+                    <p class="codigo" id="p-codigo"></p>
+                    <h2 id="p-titulo" tabindex="-1"></h2>
+                    <p id="p-subtitulo"></p>
+                    <p id="mensaje-proceso" class="aviso-form" role="status"></p>
+                </div>
+                <div class="ficha-cuerpo">
+                    <div class="ficha-hilo">
+                        <div class="nota nota-peligro" id="p-urgente" hidden>
+                            <strong>Baja urgente</strong>
+                            Los accesos deben quedar cortados hoy mismo.
+                        </div>
+                        <div class="nota" id="p-notas" hidden></div>
+                        <section aria-labelledby="titulo-tareas">
+                            <h3 class="titulo-seccion" id="titulo-tareas">Tareas</h3>
+                            <p class="texto-suave" id="p-progreso"></p>
+                            <div class="tabla-contenedor">
+                                <table class="tabla-tareas">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Hecha</th>
+                                            <th scope="col">Tarea</th>
+                                            <th scope="col">Responsable</th>
+                                            <th scope="col">Antes del</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="p-tareas"></tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                    <aside class="ficha-datos" aria-label="Datos de la solicitud">
+                        <section>
+                            <h3 class="titulo-seccion">Datos</h3>
+                            <dl class="propiedades" id="p-propiedades"></dl>
+                        </section>
+                    </aside>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <!-- NUEVA SOLICITUD -->
+    <dialog id="modal-proceso" aria-labelledby="nuevo-titulo">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <div>
+                    <h2 id="nuevo-titulo">Nueva solicitud</h2>
+                    <p>Las tareas y sus responsables se crean solos; después se pueden reasignar.</p>
+                </div>
+                <button type="button" id="nuevo-cerrar" class="btn-cerrar-modal" aria-label="Cerrar ventana">&times;</button>
+            </div>
+            <form id="form-proceso" novalidate>
+                <fieldset class="form-group">
+                    <legend>Tipo *</legend>
+                    <div class="opciones-check">
+                        <label><input type="radio" name="n-tipo" value="alta" checked> Alta (incorporación)</label>
+                        <label><input type="radio" name="n-tipo" value="baja"> Baja (salida)</label>
+                    </div>
+                </fieldset>
+
+                <div id="campos-alta" class="form-bloque">
+                    <div class="form-group">
+                        <label for="n-nombre">Nombre y apellidos *</label>
+                        <input type="text" id="n-nombre" maxlength="100" autocomplete="off">
+                    </div>
+                    <div class="form-fila">
+                        <div class="form-group">
+                            <label for="n-sede">Sede *</label>
+                            <select id="n-sede"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="n-puesto">Puesto o departamento</label>
+                            <input type="text" id="n-puesto" maxlength="100">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="campos-baja" class="form-bloque" hidden>
+                    <div class="form-group">
+                        <label for="n-usuario">Persona que causa baja *</label>
+                        <select id="n-usuario"></select>
+                        <small id="n-equipos"></small>
+                    </div>
+                    <label class="casilla">
+                        <input type="checkbox" id="n-urgente">
+                        Urgente: cortar todos los accesos hoy mismo
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="n-fecha" id="n-fecha-etiqueta">Fecha de incorporación *</label>
+                    <input type="date" id="n-fecha" required>
+                </div>
+                <div class="form-group">
+                    <label for="n-notas">Notas para el equipo</label>
+                    <textarea id="n-notas" maxlength="800" rows="3"
+                        placeholder="Ej.: necesita acceso al ERP en modo consulta"></textarea>
+                </div>
+                <div class="form-usuario-acciones">
+                    <p id="mensaje-nuevo" class="aviso-form error" role="alert"></p>
+                    <button type="button" class="btn-secundario" id="nuevo-cancelar">Cancelar</button>
+                    <button type="submit">Crear solicitud</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <script src="shell.js"></script>
+    <script src="personal.js"></script>
+</body>
+
+</html>

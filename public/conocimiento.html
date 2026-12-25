@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+    <title>Conocimiento | Pompom Soporte</title>
+
+    <link rel="stylesheet" href="estilos.css">
+    <script src="usuarios.js"></script>
+    <script src="auth-guard.js" data-roles="tecnico,responsable,admin"></script>
+    <script src="datos.js"></script>
+    <script src="operativa.js"></script>
+    <script src="equipo-ui.js"></script>
+</head>
+
+<body class="pagina-bandeja">
+
+    <header class="app-barra">
+        <div class="app-titulo">
+            <h1>Base de conocimiento</h1>
+        </div>
+        <div class="app-acciones">
+            <button type="button" id="cerrar-sesion">Cerrar sesión</button>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- LISTA -->
+        <section class="bandeja-lista" aria-labelledby="titulo-lista">
+            <div class="bandeja-lista-cab">
+                <h2 id="titulo-lista">Artículos</h2>
+                <span class="texto-suave" id="total-lista" aria-live="polite"></span>
+                <button type="button" class="btn-principal" id="nuevo-articulo">Nuevo artículo</button>
+            </div>
+            <div class="bandeja-filtros">
+                <input type="search" id="buscar-articulo" aria-label="Buscar artículos"
+                    placeholder="Síntoma, causa o solución">
+            </div>
+            <div class="bandeja-filtros">
+                <select id="filtro-area" aria-label="Área">
+                    <option value="">Todas las áreas</option>
+                    <option value="hardware">Hardware</option>
+                    <option value="software">Software</option>
+                    <option value="redes">Redes</option>
+                    <option value="cuentas">Cuentas</option>
+                </select>
+                <select id="filtro-estado" aria-label="Mostrar">
+                    <option value="">Vigentes</option>
+                    <option value="revisar">Por revisar</option>
+                    <option value="portal">Visibles en el portal</option>
+                    <option value="archivados">Archivados</option>
+                </select>
+            </div>
+            <div class="bandeja-items" id="lista-articulos" aria-label="Artículos"></div>
+        </section>
+
+        <!-- DETALLE -->
+        <section class="bandeja-detalle" id="detalle" aria-label="Detalle">
+
+            <!-- Resumen: se ve cuando no hay ningún artículo abierto -->
+            <div class="resumen-dia" id="resumen">
+                <div>
+                    <h2>Base de conocimiento</h2>
+                    <p class="texto-suave">Soluciones que ya funcionaron. Lo que es visible en el portal se
+                        ofrece a los solicitantes antes de abrir una incidencia.</p>
+                </div>
+
+                <div class="cifras-linea" id="cifras"></div>
+
+                <div class="portal-columnas">
+                    <section aria-labelledby="titulo-sin-articulo">
+                        <h3 class="titulo-seccion" id="titulo-sin-articulo">Resueltas que aún no tienen artículo</h3>
+                        <p class="texto-suave">Incidencias resueltas en los últimos 30 días con diagnóstico y
+                            respuesta. Si se repiten, conviene documentarlas.</p>
+                        <ul class="lista-simple" id="lista-sin-articulo"></ul>
+                    </section>
+                    <div>
+                        <section aria-labelledby="titulo-por-revisar">
+                            <h3 class="titulo-seccion" id="titulo-por-revisar">Por revisar</h3>
+                            <ul class="lista-simple" id="lista-por-revisar"></ul>
+                        </section>
+                        <section aria-labelledby="titulo-consultados">
+                            <h3 class="titulo-seccion" id="titulo-consultados">Más consultados</h3>
+                            <ul class="lista-simple" id="lista-consultados"></ul>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ARTÍCULO -->
+            <article id="ficha" aria-labelledby="a-titulo" hidden>
+                <div class="ficha-cab">
+                    <button type="button" class="btn-volver btn-secundario" id="a-volver">← Volver a la lista</button>
+                    <p class="codigo" id="a-codigo"></p>
+                    <h2 id="a-titulo" tabindex="-1"></h2>
+                    <div class="ficha-acciones">
+                        <button type="button" class="btn-secundario" id="a-editar">Editar</button>
+                        <button type="button" class="btn-secundario" id="a-revisado">Marcar como revisado</button>
+                        <button type="button" class="btn-secundario" id="a-util">Me ha servido</button>
+                        <button type="button" class="btn-secundario btn-peligro derecha" id="a-archivar">Archivar</button>
+                    </div>
+                    <p id="mensaje-articulo" class="aviso-form" role="status"></p>
+                </div>
+                <div class="ficha-cuerpo">
+                    <div class="ficha-hilo">
+                        <div class="nota nota-aviso" id="a-aviso-revision" hidden></div>
+                        <div class="articulo" id="a-cuerpo"></div>
+                    </div>
+                    <aside class="ficha-datos" aria-label="Datos del artículo">
+                        <section>
+                            <h3 class="titulo-seccion">Datos</h3>
+                            <dl class="propiedades" id="a-propiedades"></dl>
+                        </section>
+                    </aside>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <!-- EDITOR -->
+    <dialog id="modal-articulo" aria-labelledby="editor-titulo">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <div>
+                    <h2 id="editor-titulo">Nuevo artículo</h2>
+                    <p id="editor-subtitulo">Escribe para quien lo lea dentro de seis meses sin contexto.</p>
+                </div>
+                <button type="button" id="editor-cerrar" class="btn-cerrar-modal" aria-label="Cerrar ventana">&times;</button>
+            </div>
+            <form id="form-articulo" novalidate>
+                <div class="form-group">
+                    <label for="e-titulo">Título *</label>
+                    <input type="text" id="e-titulo" maxlength="120" required
+                        placeholder="Ej.: Outlook no sincroniza tras cambiar la contraseña">
+                </div>
+                <div class="form-fila">
+                    <div class="form-group">
+                        <label for="e-area">Área *</label>
+                        <select id="e-area" required>
+                            <option value="">Elige un área</option>
+                            <option value="hardware">Hardware y equipamiento</option>
+                            <option value="software">Software y aplicaciones</option>
+                            <option value="redes">Redes y conectividad</option>
+                            <option value="cuentas">Cuentas y permisos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="e-plantilla">Problema frecuente relacionado</label>
+                        <select id="e-plantilla"></select>
+                        <small>Se ofrecerá al elegir esa tarjeta en el portal.</small>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="e-sintoma">Síntoma: lo que ve el usuario *</label>
+                    <textarea id="e-sintoma" maxlength="1500" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="e-causa">Causa</label>
+                    <textarea id="e-causa" maxlength="1500" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="e-solucion">Solución paso a paso *</label>
+                    <textarea id="e-solucion" maxlength="3000" rows="5" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="e-temporal">Solución temporal (mientras se arregla)</label>
+                    <textarea id="e-temporal" maxlength="800" rows="2"></textarea>
+                </div>
+                <label class="casilla">
+                    <input type="checkbox" id="e-visible">
+                    Visible para los solicitantes en el portal (escríbelo sin jerga)
+                </label>
+                <input type="hidden" id="e-origen">
+                <p id="e-origen-texto" class="texto-suave" hidden></p>
+                <div class="form-usuario-acciones">
+                    <p id="mensaje-editor" class="aviso-form error" role="alert"></p>
+                    <button type="button" class="btn-secundario" id="editor-cancelar">Cancelar</button>
+                    <button type="submit">Guardar artículo</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <script src="shell.js"></script>
+    <script src="conocimiento.js"></script>
+</body>
+
+</html>

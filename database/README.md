@@ -17,6 +17,7 @@ Desde la raíz del proyecto, en este orden:
 sqlcmd -S .\SQLEXPRESS -E -C -b -i database\01_crear_bd.sql
 sqlcmd -S .\SQLEXPRESS -E -C -b -i database\02_tablas.sql
 sqlcmd -S .\SQLEXPRESS -E -C -b -i database\03_datos_demo.sql   # solo en desarrollo
+sqlcmd -S .\SQLEXPRESS -E -C -b -i database\04_operativa.sql
 ```
 
 | Script | Qué hace | ¿Producción? |
@@ -24,6 +25,7 @@ sqlcmd -S .\SQLEXPRESS -E -C -b -i database\03_datos_demo.sql   # solo en desarr
 | `01_crear_bd.sql` | Crea la base `PompomSoporte` y desactiva la caché de identidad (evita saltos de 1.000 en los códigos tras un reinicio). | Sí |
 | `02_tablas.sql` | Crea todas las tablas, restricciones e índices; rellena los catálogos y los plazos de SLA iniciales. Versión de esquema 2. | Sí |
 | `03_datos_demo.sql` | Carga los datos de `public/pompom-mockdata.json`: 12 usuarios, 6 sedes, 20 equipos, 17 incidencias, 12 comentarios y 57 entradas de historial. | **No** |
+| `04_operativa.sql` | Añade las tablas de la operativa diaria (plantillas, traspasos, incidencias graves, conocimiento, altas y bajas) y cuatro columnas a `incidencias`. Versión de esquema 4. Solo exige la versión 2: no depende de los datos de demostración. Ver apartado 12. | Sí |
 | `generar_datos_demo.js` | Vuelve a generar `03_datos_demo.sql` si cambia el JSON: `node database/generar_datos_demo.js`. | — |
 
 Funcionamiento de los scripts:
@@ -399,7 +401,7 @@ ejecuta en producción.
 | Ficha del técnico (`tecnico.html`, `tecnico.js`) | Apartado «Equipo afectado»: el técnico asignado enlaza la incidencia con un equipo del inventario (`cambiarEquipoIncidencia`), con su entrada en el historial. |
 | Sedes (`admin.html`, pestaña Sedes) | Administración crea, renombra, desactiva y reactiva sedes. No se borran; siempre queda al menos una activa; las desactivadas no se ofrecen en altas nuevas, pero quien ya la tiene la conserva. |
 | Datos de prueba | `usuarios` ya no tiene `equipo_codigo`; `equipos` lleva `propiedad`; hay catálogo `sedes` con estado. Versión de datos 5. |
-| Armazón común (`shell.js`, `app.css`) | Menú lateral según el rol, buscador de incidencias y equipos, y campana de notificaciones. El buscador solo ofrece lo que cada rol puede abrir (solicitante: sus incidencias; técnico: las asignadas; responsable y administración: todas). La API tendrá que aplicar el mismo filtro. |
+| Armazón común (`shell.js`, `estilos.css`) | Menú lateral según el rol, buscador de incidencias y equipos, y campana de notificaciones. El buscador solo ofrece lo que cada rol puede abrir (solicitante: sus incidencias; técnico: las asignadas; responsable y administración: todas). La API tendrá que aplicar el mismo filtro. |
 | Notificaciones | Se deducen del historial y de los comentarios públicos (nunca de los internos para el solicitante). Solo se guarda la fecha de la última lectura (`pompom_avisos_leidos`). |
 | Respuestas predefinidas (`equipo-ui.js`) | Textos fijos en el código. Si se quieren editar desde administración, irían en una tabla nueva `respuestas_predefinidas` (sección 11). |
 
@@ -422,7 +424,34 @@ ejecuta en producción.
 | Pausa del SLA en «Pendiente del usuario» | Sin cambios de tablas: `estados.pausa_sla` ya existe |
 | Empresas o secciones como catálogo | Tablas nuevas `empresas` / `secciones` y columnas `empresa_id` / `seccion_id` con NULL. Se rellenan con un `UPDATE` y el texto antiguo se deja de usar. |
 | Adjuntos | Tabla nueva `adjuntos` (los ficheros fuera de la base) |
-| Base de conocimiento | Tablas nuevas, independientes |
+| Base de conocimiento | Hecho en `04_operativa.sql` (apartado 12) |
 | Nuevo estado o nueva área | `INSERT` en el catálogo y, si hace falta, en `transiciones_estado` |
 | Lectura de notificaciones | `ALTER TABLE usuarios ADD avisos_leidos_hasta DATETIME2(3) NULL` en un script de versión 3. No borra nada: las filas existentes quedan con `NULL` (= todo sin leer). |
 | Respuestas predefinidas editables | Tabla nueva `respuestas_predefinidas` (`titulo`, `texto`, `activa`), sin tocar las existentes |
+
+---
+
+## 12. Operativa diaria (`04_operativa.sql`, versión 4)
+
+Seis funciones pensadas para los problemas de cada día del soporte. En el navegador viven en `public/operativa.js` y en `datos.js`; estas son sus tablas.
+
+| Función | Tablas | Notas |
+| :--- | :--- | :--- |
+| Problemas frecuentes (portal guiado) | `plantillas`, `plantilla_preguntas`, `plantilla_pasos`, `incidencia_respuestas`, `autoservicio`; columna `incidencias.plantilla_id` | Las respuestas copian el texto de la pregunta: si la plantilla cambia, la incidencia conserva lo que se preguntó. `plantilla_preguntas.opciones` es una lista JSON (`ISJSON`). `autoservicio` cuenta los «Esto lo ha resuelto» (problemas que no llegaron a ser incidencia). |
+| Confirmar o reabrir | columnas `incidencias.reaperturas`, `confirmada_por_usuario`, `cierre_automatico`; filas nuevas en `transiciones_estado` (roles 4 y 5: Resuelta → Cerrada / En proceso / Pendiente de asignación) | El cierre automático a los 5 días lo hará una tarea del servidor; el historial lo registra con `actor_id` NULL. |
+| Escalado con ficha de traspaso | `traspasos`, `incidencia_pasos_hechos` | Un traspaso por escalado. La devolución («no procede») se guarda en la misma fila (`devolucion_*`). `impacto` admite los mismos cuatro valores que `IMPACTOS_TRASPASO`. |
+| Incidencias graves | `incidencias_graves`, `grave_sedes`, `grave_actualizaciones`, `grave_afectados`, `grave_incidencias` | Sin filas en `grave_sedes` = todas las sedes. Una incidencia solo puede vincularse a una grave (`UQ_grave_incidencias_incidencia`). Al resolver la grave, el servidor resuelve las vinculadas en la misma transacción. |
+| Base de conocimiento | `articulos` | Código `KB-001` calculado. `fecha_revision` (90 días tras cada revisión) marca los artículos «por revisar». Archivar = `activo = 0`. |
+| Altas y bajas | `procesos_personal`, `tareas_proceso` | Solo una baja abierta por persona (índice filtrado). Las acciones `recoger_equipo` y `desactivar_cuenta` se ejecutan en el servidor al marcar la tarea, en la misma transacción. |
+
+Nuevos tipos de `historial_incidencias.tipo`: `confirmacion`, `reapertura`, `devolucion`, `articulo` y `grave`. La columna es texto libre, así que no hace falta cambiar la tabla.
+
+Claves del navegador y su tabla:
+
+| `localStorage` | Tabla |
+| :--- | :--- |
+| `pompom_plantillas` | `plantillas` + `plantilla_preguntas` + `plantilla_pasos` |
+| `pompom_autoservicio` | `autoservicio` |
+| `pompom_articulos` | `articulos` |
+| `pompom_incidencias_graves` | `incidencias_graves` y sus cuatro tablas ligadas |
+| `pompom_altas_bajas` | `procesos_personal` + `tareas_proceso` |

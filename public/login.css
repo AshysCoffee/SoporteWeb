@@ -1,253 +1,70 @@
-/* Paleta: mismos valores que el :root de styles.css (login no carga styles.css) */
-:root {
-    --bg-surface: #FFFCF7;         /* Papel */
-    --bg-cream-light: #F6EFE4;     /* Papel de fondo */
-    --bg-cream-warm: #EFE5D6;      /* Papel más hondo */
-    --accent-duck: #B3471F;        /* Terracota (blanco encima: 5,5:1) */
-    --accent-duck-border: #8E3415; /* Terracota oscura (blanco encima: 7,9:1) */
-    --text-primary: #2B211A;       /* Tinta café (13,8:1) */
-    --text-dark-contrast: #1D1611;
-    --text-secondary: #5C4B3E;
-    --text-muted: #6E5C4D;         /* 5,6:1 sobre el papel */
-    --border-subtle: #D3C2AB;
-    --borde-campo: #958068;        /* Borde de campos: 3,7:1, visible */
+/* ==========================================
+   ACCESO (login.html)
+   Usa las variables y la base de estilos.css; aquí solo va la composición.
+   ========================================== */
 
-    --text-on-accent: #FFFFFF;
-    --accent-soft: #F7DDCD;
-    --neutral-soft: #F3ECE2;
-    --calendula: #F3B23C;
-    --calendula-suave: #FCEBC7;
-    --espresso: #2A1F19;
-
-    --fuente-titulos: "Fraunces", Georgia, serif;
-    --fuente-texto: "Atkinson Hyperlegible Next", "Segoe UI", sans-serif;
-    --fuente-codigo: "Atkinson Hyperlegible Mono", Consolas, monospace;
-}
-
-@font-face {
-    font-family: "Fraunces";
-    src: url("assets/fonts/Fraunces.ttf") format("truetype");
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Atkinson Hyperlegible Next";
-    src: url("assets/fonts/AtkinsonHyperlegibleNext.ttf") format("truetype");
-    font-weight: 200 800;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Atkinson Hyperlegible Mono";
-    src: url("assets/fonts/AtkinsonHyperlegibleMono.ttf") format("truetype");
-    font-weight: 200 800;
-    font-style: normal;
-    font-display: swap;
-}
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
+body.pagina-login {
     min-height: 100vh;
-    font-family: var(--fuente-texto);
-    font-size: 15px;
-    color: var(--text-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     padding: 40px 20px;
-    background-color: #F5F1EA;
+    background: var(--fondo);
 }
 
-button,
-input,
-select,
-textarea {
-    font-family: inherit;
-}
-
-.login-contenedor {
-    width: 100%;
-    max-width: 420px;
-}
+.login-contenedor { width: 100%; max-width: 400px; }
 
 .login-tarjeta {
-    padding: 32px 36px 28px;
-    border: 1px solid #E3D9CA;
-    border-top: 3px solid #E3A03A;      /* Firma de la marca */
-    border-radius: 8px;
-    background-color: var(--bg-surface);
-    box-shadow: 0 1px 2px rgba(34, 26, 21, 0.05);
+    display: grid;
+    gap: 20px;
+    padding: 28px;
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
 }
 
 .login-marca {
-    display: grid;
-    grid-template-columns: auto 1fr;
+    display: flex;
     align-items: center;
-    column-gap: 12px;
-    padding-bottom: 22px;
-    margin-bottom: 24px;
-    border-bottom: 1px solid #E3D9CA;
+    gap: 10px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--linea);
 }
+.login-marca img { width: 30px; height: 30px; }
+.login-marca h1 { font-size: 15px; font-weight: 700; }
+.login-marca p { font-size: 13px; color: var(--texto-3); }
 
-.login-marca img {
-    grid-row: span 2;
-    width: 36px;
-    height: 36px;
-}
+.login-intro h2 { font-size: 20px; letter-spacing: -0.01em; }
+.login-intro p { color: var(--texto-2); font-size: 14px; margin-top: 2px; }
 
-.login-marca h1 {
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.25;
-}
+#form-login,
+#form-cambio { display: grid; gap: 14px; }
 
-.login-marca p {
-    color: var(--text-muted);
-    font-size: 13px;
-}
+.login-campo { display: grid; gap: 4px; }
+.login-campo label { font-size: 13px; font-weight: 600; }
 
-.login-intro {
-    margin-bottom: 22px;
-}
-
-.login-intro h2 {
-    font-family: var(--fuente-titulos);
-    font-size: 24px;
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    font-variation-settings: "SOFT" 0, "WONK" 0;
-    margin-bottom: 6px;
-}
-
-.login-intro p {
-    color: var(--text-muted);
-    font-size: 14px;
-    line-height: 1.5;
-}
-
-.login-campo {
-    margin-bottom: 16px;
-}
-
-.login-campo label {
-    display: block;
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 6px;
-}
-
-.login-campo input {
-    width: 100%;
-    height: 40px;
-    padding: 0 12px;
-    border: 1px solid var(--borde-campo);
-    border-radius: 6px;
-    font-size: 15px;
-    background-color: #FFFFFF;
-    color: var(--text-primary);
-}
-
-.login-campo input::placeholder { color: var(--text-muted); }
-
-.login-campo input:focus {
-    outline: none;
-    border-color: var(--accent-duck);
-    box-shadow: 0 0 0 3px rgba(179, 71, 31, 0.14);
-}
-
-.login-tarjeta button {
-    width: 100%;
-    height: 40px;
-    background-color: var(--accent-duck);
-    color: var(--text-on-accent);
-    border: 1px solid var(--accent-duck);
-    border-radius: 6px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.login-tarjeta button:hover {
-    background-color: #9A3B18;
-    border-color: #9A3B18;
-}
-
-.login-tarjeta button:focus-visible,
-.login-volver:focus-visible,
-.login-demo summary:focus-visible {
-    outline: 2px solid var(--accent-duck);
-    outline-offset: 2px;
-}
+.login-tarjeta button[type="submit"] { width: 100%; min-height: 38px; }
 
 #mensaje-login,
-#mensaje-cambio {
-    min-height: 20px;
-    margin-bottom: 10px;
-    color: #B3261E;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.login-volver {
-    display: block;
-    text-align: center;
-    margin-top: 20px;
-    color: var(--text-secondary);
-    font-size: 14px;
-    text-underline-offset: 3px;
-}
-
-.login-volver:hover { color: var(--accent-duck); }
+#mensaje-cambio { color: var(--peligro); font-size: 13px; }
+#mensaje-login:empty,
+#mensaje-cambio:empty { display: none; }
 
 .login-demo {
-    margin-top: 20px;
-    padding: 10px 12px;
-    background-color: #F5F1EA;
-    border: 1px solid #E3D9CA;
-    border-radius: 6px;
+    border-top: 1px solid var(--linea);
+    padding-top: 14px;
     font-size: 13px;
+    color: var(--texto-2);
 }
-
-.login-demo summary {
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.login-demo p,
-.login-demo ul {
-    margin-top: 10px;
-}
-
-.login-demo ul {
-    padding-left: 18px;
-}
-
-.login-demo .login-demo-grupo {
-    margin-top: 14px;
-    font-weight: 600;
-}
-
-.login-demo li {
-    margin-bottom: 6px;
-    overflow-wrap: anywhere;
-}
-
+.login-demo summary { cursor: pointer; font-weight: 600; color: var(--texto); }
+.login-demo p { margin-top: 8px; }
+.login-demo ul { display: grid; gap: 4px; margin-top: 6px; }
+.login-demo .login-demo-grupo { font-weight: 600; color: var(--texto); margin-top: 12px; }
 .login-demo code {
-    font-family: var(--fuente-codigo);
+    font-family: var(--mono);
     font-size: 12px;
+    background: var(--hundido);
+    border-radius: 3px;
+    padding: 0 4px;
 }
 
-@media (max-width: 480px) {
-    .login-tarjeta {
-        padding: 26px 22px;
-    }
-}
+.login-volver { font-size: 13px; justify-self: start; }

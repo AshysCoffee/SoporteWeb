@@ -83,6 +83,7 @@ function bloqueIndicadores(lista) {
             ["SLA de asignación cumplido", cumplimiento(conSLA, slaAsignacion)],
             ["SLA de resolución cumplido", cumplimiento(conSLA, slaResolucion)],
             ["Abiertas con SLA vencido", conSLA.filter(i => slaResolucion(i).clave === "vencido").length],
+            ["Reabiertas por el solicitante", porcentaje(lista.filter(i => i.reaperturas > 0).length, lista.length)],
             ["Satisfacción media", satisfaccion(lista)]
         ]
     };
@@ -149,6 +150,54 @@ function bloqueEquipos(lista) {
     };
 }
 
+// Calidad de la resolución: ¿se cierran de verdad o en falso?
+function bloqueCalidad(lista) {
+    const resueltasAlgunaVez = lista.filter(i => ESTADOS_FINALES.includes(i.estado) || i.reaperturas > 0);
+    const cerradas = lista.filter(i => i.estado === "Cerrada");
+    return {
+        titulo: "Calidad de la resolución",
+        descripcion: "Una reapertura es una incidencia que se dio por resuelta y el solicitante dijo que seguía pasando.",
+        cabeceras: ["Indicador", "Valor"],
+        filas: [
+            ["Resueltas alguna vez", resueltasAlgunaVez.length],
+            ["Reabiertas al menos una vez", porcentaje(lista.filter(i => i.reaperturas > 0).length, resueltasAlgunaVez.length)],
+            ["Reaperturas en total", lista.reduce((n, i) => n + (i.reaperturas || 0), 0)],
+            ["Cerradas con confirmación del solicitante", porcentaje(cerradas.filter(i => i.confirmada_por_usuario || i.valoracion).length, cerradas.length)],
+            ["Cerradas automáticamente (sin respuesta)", porcentaje(cerradas.filter(i => i.cierre_automatico).length, cerradas.length)],
+            ["Esperando confirmación ahora", lista.filter(i => i.estado === "Resuelta").length],
+            ["Escaladas", lista.filter(i => (i.traspasos || []).length).length],
+            ["Escalados devueltos por no proceder", lista.reduce((n, i) => n + (i.traspasos || []).filter(t => t.devolucion).length, 0)]
+        ]
+    };
+}
+
+// Qué problemas se repiten: indica qué artículos de conocimiento hacen falta
+function bloquePlantillas(lista) {
+    const desde = campoDesde.value ? new Date(campoDesde.value + "T00:00:00") : null;
+    const hasta = campoHasta.value ? new Date(campoHasta.value + "T00:00:00") : null;
+    if (hasta) hasta.setDate(hasta.getDate() + 1);
+    const autoservicio = obtenerAutoservicio().filter(a => {
+        const f = new Date(a.fecha);
+        return (!desde || f >= desde) && (!hasta || f < hasta);
+    });
+    const articulos = obtenerArticulos(false);
+    const filas = obtenerPlantillas(true).map(p => {
+        const deP = lista.filter(i => i.plantilla_id === p.id);
+        const resueltasSolas = autoservicio.filter(a => a.plantilla_id === p.id).length;
+        const conArticulo = articulos.filter(a => a.plantilla_id === p.id).length;
+        return [p.titulo + (p.activa ? "" : " (desactivada)"), deP.length, resueltasSolas,
+            porcentaje(deP.filter(i => i.reaperturas > 0).length, deP.length), conArticulo || "Ninguno"];
+    }).filter(f => f[1] > 0 || f[2] > 0).sort((a, b) => b[1] - a[1]);
+    filas.push(["Sin plantilla («Otro problema»)", lista.filter(i => !i.plantilla_id && i.tipo !== "aviso_proveedor").length,
+        autoservicio.filter(a => !a.plantilla_id).length, "—", "—"]);
+    return {
+        titulo: "Problemas frecuentes",
+        descripcion: "Incidencias por plantilla y problemas que el usuario resolvió solo con los pasos del portal («Esto lo ha resuelto»).",
+        cabeceras: ["Plantilla", "Incidencias", "Resueltos sin incidencia", "Reabiertas", "Artículos"],
+        filas: filas
+    };
+}
+
 function bloquePorSemana(lista) {
     return {
         titulo: "Por semana",
@@ -212,6 +261,8 @@ function pintarInformes() {
         areas: bloquePorArea(lista),
         prioridades: bloquePorPrioridad(lista),
         tecnicos: bloquePorTecnico(lista),
+        calidad: bloqueCalidad(lista),
+        plantillas: bloquePlantillas(lista),
         equipos: bloqueEquipos(lista)
     };
 
@@ -286,8 +337,4 @@ document.getElementById("inf-todo").addEventListener("click", function () {
     pintarInformes();
 });
 
-// Se recalcula cada vez que se abre la pestaña, para reflejar los últimos cambios
-document.querySelector('#pestanas button[data-panel="panel-informes"]')
-    .addEventListener("click", pintarInformes);
-
-inicializarDatosDemo().then(pintarInformes);
+// Se recalcula cada vez que se abre la vista «Informes» (responsable.js)

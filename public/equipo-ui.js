@@ -106,8 +106,62 @@ function renderHistorial(contenedor, codigo) {
         "<li>" + escaparHTML(h.detalle) +
         '<span class="meta"><time datetime="' + escaparHTML(h.fecha) + '" title="' +
         escaparHTML(formatearFechaHora(h.fecha)) + '">' + escaparHTML(fechaCorta(h.fecha)) + "</time> · " +
-        escaparHTML(nombreUsuarioPorId(h.actor_id)) + "</span></li>"
+        // Sin autor: lo ha hecho el sistema (por ejemplo, un cierre automático)
+        escaparHTML(h.actor_id === null || h.actor_id === undefined ? "Sistema" : nombreUsuarioPorId(h.actor_id)) +
+        "</span></li>"
     ).join("") + "</ol>";
+}
+
+// Pares [etiqueta, valor] como contenido de un <dl class="propiedades">.
+// valor puede ser texto (se escapa) o { html } con HTML ya seguro.
+function htmlPropiedades(pares) {
+    return pares.map(p => "<dt>" + escaparHTML(p[0]) + "</dt><dd>" +
+        (p[1] && typeof p[1] === "object" && "html" in p[1] ? p[1].html : escaparHTML(p[1] === "" || p[1] === null || p[1] === undefined ? "—" : p[1])) +
+        "</dd>").join("");
+}
+
+// Elemento de una lista de incidencias (bandeja del técnico, cola...)
+function itemIncidenciaHTML(i, opciones) {
+    opciones = opciones || {};
+    const sla = slaResolucion(i);
+    const derecha = ESTADOS_FINALES.includes(i.estado)
+        ? escaparHTML(fechaCorta(i.fecha_resolucion || i.fecha_actualizacion || i.fecha_creacion))
+        : badgeSLA(sla);
+    const quien = opciones.mostrarSolicitante ? nombreSolicitanteDatos(i) : nombreUsuarioPorId(i.tecnico_asignado_id);
+    const marcas = [];
+    if (i.reaperturas > 0 && !ESTADOS_FINALES.includes(i.estado)) marcas.push("reabierta");
+    if (traspasoVigente(i)) marcas.push("escalada desde " + traspasoVigente(i).de_nivel);
+    return '<button type="button" class="item" data-codigo="' + escaparHTML(i.codigo) + '"' +
+        (opciones.seleccionada ? ' aria-current="true"' : "") + ">" +
+        '<span class="item-l1"><span class="codigo-ticket">' + escaparHTML(i.codigo) + "</span>" +
+        badgePrioridad(i.prioridad) + (marcas.length ? "<span>" + escaparHTML(marcas.join(" · ")) + "</span>" : "") +
+        '<span class="derecha">' + derecha + "</span></span>" +
+        '<span class="item-titulo">' + escaparHTML(i.titulo) + "</span>" +
+        '<span class="item-l3"><span>' + escaparHTML(quien + " · " + nombreAreaDatos(i.area)) + "</span>" +
+        badgeEstado(i.estado) + "</span></button>";
+}
+
+// Fichas de traspaso de los escalados (la más reciente primero)
+function htmlTraspasos(incidencia) {
+    const lista = (incidencia.traspasos || []).slice().reverse();
+    if (!lista.length) return "";
+    return lista.map((t, n) => {
+        const vigente = n === 0 && !t.devolucion && t.a_nivel === incidencia.nivel_soporte;
+        const filas = [
+            ["Qué se ha probado", t.probado],
+            ["Por qué se escala", t.motivo],
+            ["A quién afecta", t.impacto]
+        ];
+        if (t.adjuntos) filas.push(["Datos útiles", t.adjuntos]);
+        if (t.devolucion) {
+            filas.push(["Devuelta", nombreUsuarioPorId(t.devolucion.autor_id) + ", " +
+                formatearFechaHora(t.devolucion.fecha) + ": " + t.devolucion.motivo]);
+        }
+        return '<section class="traspaso' + (vigente ? "" : " devuelto") + '" aria-label="Ficha de traspaso">' +
+            "<strong>" + (vigente ? "Ficha de traspaso" : "Escalado anterior") + ": " + escaparHTML(t.de_nivel + " → " + t.a_nivel) + "</strong>" +
+            '<span class="texto-suave"> · ' + escaparHTML(nombreUsuarioPorId(t.autor_id) + ", " + formatearFechaHora(t.fecha)) + "</span>" +
+            "<dl>" + htmlPropiedades(filas) + "</dl></section>";
+    }).join("");
 }
 
 // ---------- Respuestas predefinidas ----------
